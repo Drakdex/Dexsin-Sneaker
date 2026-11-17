@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060607">
+  <meta name="theme-color" content="#050408">
   <meta name="description" content="รายละเอียดสินค้า สี ไซซ์ และสต็อกของ Dexsin Sneaker">
   <title>สินค้า — Dexsin Sneaker</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
@@ -16,11 +16,12 @@
   <link rel="stylesheet" href="/assets/css/editorial/store.css">
   <link rel="stylesheet" href="/assets/css/pages/commerce.css">
   <link rel="stylesheet" href="/assets/css/pages/product.css">
+  <link rel="stylesheet" href="/assets/css/editorial/aura.css">
   <script type="module" src="/assets/js/pages/product.js"></script>
 </head>
 <body>
   <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
-  <div class="ed-curtain" aria-hidden="true"><img class="ed-curtain__mark" src="/assets/images/brand/mark-shoe.png" width="277" height="255" alt=""></div>
+  <div class="ed-curtain" aria-hidden="true"><img class="ed-curtain__mark" src="/assets/images/brand/mark-shoe.svg" width="277" height="255" alt=""></div>
 
   <header class="ed-header">
     <div class="ed-wrap ed-header__inner">
@@ -68,9 +69,16 @@
 
     <div class="ed-wrap pd__layout">
       <section class="pd__gallery" aria-label="ภาพสินค้า">
-        <div class="pd__stage" data-stage>
-          <div class="pd__shoe" data-shoe></div>
+        <div class="pd__stage" data-stage data-aura data-spotlight>
+          <div class="ed-aura" aria-hidden="true">
+            <span class="ed-aura__orb pd__aura-color" data-aura-color></span>
+            <span class="ed-aura__orb pd__aura-color" data-aura-color></span>
+            <span class="ed-aura__orb ed-aura__orb--c"></span>
+          </div>
+          <span class="ed-spot" aria-hidden="true"></span>
+          <span class="pd__pedestal" aria-hidden="true"></span>
           <span class="pd__floor" aria-hidden="true"></span>
+          <div class="pd__shoe" data-shoe></div>
         </div>
         <p class="ed-caption pd__hint" data-stage-hint>เลื่อนเมาส์หรือลากบนภาพเพื่อเอียงดู · ภาพวาดซ้อนชั้น ไม่ใช่โมเดล 3D และไม่ใช่ภาพถ่ายจริง</p>
         <div class="pd__thumbs" data-thumbs hidden></div>
@@ -102,7 +110,7 @@
             <output data-qty-value aria-live="polite">1</output>
             <button type="button" data-qty-plus aria-label="เพิ่มจำนวน">+</button>
           </div>
-          <button class="ed-btn pd__add" type="button" data-add-cart>เพิ่มลงตะกร้า</button>
+          <button class="ed-btn ed-btn--aura pd__add" type="button" data-add-cart>เพิ่มลงตะกร้า</button>
           <button class="ed-iconbtn pd__wish" type="button" data-wish aria-pressed="false" aria-label="บันทึกไว้ในรายการโปรด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
         </div>
         <p class="pd__book-row" data-book-row hidden>
@@ -114,20 +122,20 @@
       </section>
     </div>
 
-    <section class="ed-wrap ed-section pd__about" aria-labelledby="about-title" data-about hidden>
+    <section class="ed-wrap ed-section pd__about" aria-labelledby="about-title" data-about data-seq hidden>
       <div class="ed-head">
         <p class="ed-meta ed-head__label">รายละเอียด</p>
-        <h2 class="ed-title ed-head__title" id="about-title">เกี่ยวกับรุ่นนี้</h2>
+        <h2 class="ed-title ed-head__title" id="about-title"><span class="ed-rise">เกี่ยวกับรุ่นนี้</span></h2>
       </div>
-      <p class="ed-lead pd__desc" data-description></p>
+      <div data-seq-items><p class="ed-lead pd__desc" data-description></p></div>
     </section>
 
-    <section class="ed-wrap ed-section" aria-labelledby="related-title" data-related-wrap hidden>
+    <section class="ed-wrap ed-section" aria-labelledby="related-title" data-related-wrap data-seq hidden>
       <div class="ed-head">
         <p class="ed-meta ed-head__label">ที่เกี่ยวข้อง</p>
-        <h2 class="ed-title ed-head__title" id="related-title">รุ่นที่อาจถูกใจ</h2>
+        <h2 class="ed-title ed-head__title" id="related-title"><span class="ed-rise">รุ่นที่อาจถูกใจ</span></h2>
       </div>
-      <div class="ed-tiles" data-related></div>
+      <div class="ed-tiles" data-related data-seq-items></div>
     </section>
 
     <dialog class="dx-modal" id="book-dialog" aria-labelledby="book-title" data-book-dialog>

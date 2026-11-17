@@ -42,13 +42,17 @@ node tools/preview/preview-server.js  # หน้าเว็บ + API จริ
 - หน้าเว็บ: ไฟล์ `public/<page>.html` เสิร์ฟที่ `/<page>` · สคริปต์ `public/assets/js/pages/<page>.js` · module กลางใน `js/core/`
 - หน้าใหม่ใช้โครง header/drawer/footer เดียวกัน — สร้างด้วย `tools/page-shell.py` (`page(path, title, desc, page_css, js, current, main)`) หรือคัดลอกจากหน้าที่มีอยู่
 
-## Design System v2 (Editorial) — `docs/DESIGN_SYSTEM_V2.md`
-HIGH-END SNEAKER EDITORIAL × LUXURY STREETWEAR × FUTURISTIC (เจ้าของอนุมัติแล้ว + ขอโทนเข้ม)
-- สี: carbon `#060607`, charcoal `#0D0D0F`, graphite `#151518`, ivory `#ECE7DD`, bone `#C4BDB0`, stone `#8F8A81`, Electric Purple `#8B5CF6` ใช้เป็นจุดเน้นเท่านั้น
-- ห้าม neon ม่วงทั้งหน้า ห้ามใช้ gradient เป็นตัวสร้างความหรู ไม่มีการ์ดล้อมทุกอย่าง (ใช้เส้นคั่นบาง + whitespace)
+## Design System v3 (Aura) — `docs/DESIGN_SYSTEM_V3.md` (คำสั่งเจ้าของ: `docs/context/DESIGN_DIRECTION_V3_AURA.md`)
+แนวคิด "รองเท้าบนแท่นแสง" — พื้นดำลึก สินค้าเป็นพระเอก แสง aura ม่วง → น้ำเงินไฟฟ้าเรืองจากหลัง/ใต้รองเท้า · ตัวอักษร เส้น ช่องว่างยังเรียบและคม (โครง layout ต่อยอดจาก v2 Editorial — `docs/DESIGN_SYSTEM_V2.md`)
+- สี **โทนม่วงดำ** (เจ้าของขอเพิ่มรอบที่ 2 — ไม่ใช้แสงน้ำเงิน/ฟ้า): void `#050408`, พื้นรอง `#0C0912`, ผิว `#15111D`, ตัวอักษร `#F5F3FF` / รอง `#A1A1AA`, ม่วง `#8B5CF6` / นีออน `#A855F7` / ไฟฟ้า `--ed-violet #7C3AED` / ลึก `--ed-plum #3B0764` / ประกาย `--ed-lilac #E9D5FF`, `--aura-1/2/3`
+- ปุ่มหลักทุกปุ่ม (`.ed-btn` ที่ไม่ใช่ `--line`) ในหน้าที่โหลด `aura.css` เป็นปุ่มแสงม่วงอัตโนมัติ · หน้าอื่นใส่ `.ed-aura--page` ก่อน `<main>` · โหลด `aura.css` เป็นไฟล์ CSS สุดท้าย
+- สัญลักษณ์รองเท้า: `images/brand/mark-shoe.svg` (เวกเตอร์ — ใช้แทน PNG ใน Intro และม่านเปลี่ยนหน้า)
+- แสงอยู่ใน `css/editorial/aura.css` + `js/core/aura.js` (`initAura`, `initSpotlight`, `startParticles`, `setStageAura`, `flash`, `auraRgba`) · ใช้ gradient/glow ได้ แต่ต้องอยู่หลังหรือใต้สินค้า ไม่ทำให้รก
+- Performance: animate เฉพาะ transform/opacity · ชั้น blur นิ่ง · ≤ 3 ชั้น aura ต่อจอ · `[data-aura]` หยุดเมื่อพ้นจอ · มือถือลด blur ปิด particle/spotlight
+- Accessibility: prefers-reduced-motion = แสงนิ่ง · ข้อความบนแสงต้องมี scrim (≥ 4.5:1) · focus ring ชัด
 - ฟอนต์ Prompt (display) + IBM Plex Sans Thai (body) · class `ed-*` (layout), `cx-*` (commerce), `dx-*` (toast/modal/table จาก ui.js)
-- Motion: `data-reveal`, `data-parallax`, `data-magnetic`, `data-tilt3d`, `a[data-cinematic]` (curtain) · เคารพ prefers-reduced-motion
-- ห้ามใช้หน้าตาแบบ Dashboard/SaaS template ในหน้าร้าน
+- Motion: `data-seq` (reveal เป็นลำดับทีละ section), `data-reveal`, `data-parallax`, `data-magnetic`, `data-tilt3d`, `data-spotlight`, `a[data-cinematic]` (ม่านแสง)
+- ห้ามใช้หน้าตาแบบ Dashboard/SaaS template ในหน้าร้าน · หน้า Admin ไม่เปลี่ยน (ปรับแค่สีเน้น)
 
 ## บัญชีทดสอบ (seed)
 `admin@dexsin.local / Admin@2026` · `member@dexsin.local / Member@2026` · `birthday@dexsin.local / Member@2026` (วันเกิด = วันที่ติดตั้ง)

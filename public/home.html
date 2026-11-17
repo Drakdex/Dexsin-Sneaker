@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060607">
+  <meta name="theme-color" content="#050408">
   <meta name="description" content="Dexsin Sneaker ร้านรองเท้าหลายแบรนด์ Nike, Adidas, Jordan, New Balance, ASICS, Puma, Converse, Vans, Timberland">
   <title>Dexsin Sneaker — หน้าแรก</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
@@ -15,11 +15,12 @@
   <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
   <link rel="stylesheet" href="/assets/css/editorial/store.css">
   <link rel="stylesheet" href="/assets/css/pages/home.css">
+  <link rel="stylesheet" href="/assets/css/editorial/aura.css">
   <script type="module" src="/assets/js/pages/home.js"></script>
 </head>
 <body>
   <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
-  <div class="ed-curtain" aria-hidden="true"><img class="ed-curtain__mark" src="/assets/images/brand/mark-shoe.png" width="277" height="255" alt=""></div>
+  <div class="ed-curtain" aria-hidden="true"><img class="ed-curtain__mark" src="/assets/images/brand/mark-shoe.svg" width="277" height="255" alt=""></div>
 
   <header class="ed-header">
     <div class="ed-wrap ed-header__inner">
@@ -61,11 +62,21 @@
   <main id="main">
     <h1 class="ed-sr">Dexsin Sneaker ร้านรองเท้าหลายแบรนด์</h1>
 
-    <section class="ed-hero" aria-labelledby="hero-name" data-hero aria-busy="true">
+    <section class="ed-hero" aria-labelledby="hero-name" data-hero data-aura data-spotlight aria-busy="true">
+      <span class="ed-spot" aria-hidden="true"></span>
       <p class="ed-hero__word ed-mega" aria-hidden="true" data-parallax="-0.18"><span>DEX</span><span>SIN</span></p>
+      <canvas class="ed-hero__particles" data-particles aria-hidden="true"></canvas>
       <div class="ed-hero__stage" data-parallax="0.06">
-        <div class="ed-hero__shoe" data-hero-shoe></div>
+        <div class="ed-aura" aria-hidden="true">
+          <span class="ed-aura__orb ed-aura__orb--a"></span>
+          <span class="ed-aura__orb ed-aura__orb--b"></span>
+          <span class="ed-aura__orb ed-aura__orb--c"></span>
+        </div>
         <span class="ed-hero__floor" aria-hidden="true"></span>
+        <div class="ed-hero__float ed-hero__float--reflect" aria-hidden="true">
+          <div class="ed-hero__reflect"><div class="ed-hero__mirror" data-hero-reflect></div></div>
+        </div>
+        <div class="ed-hero__float"><div class="ed-hero__shoe" data-hero-shoe></div></div>
       </div>
       <div class="ed-wrap ed-hero__grid">
         <div class="ed-hero__copy">
@@ -73,7 +84,7 @@
           <h2 class="ed-poster ed-hero__name" id="hero-name" data-hero-name>รองเท้าแนะนำ</h2>
           <p class="ed-lead" data-hero-lead></p>
           <div class="ed-hero__actions">
-            <a class="ed-btn" href="/shop" data-hero-link data-magnetic data-cinematic>ดูรายละเอียด</a>
+            <a class="ed-btn ed-btn--aura" href="/shop" data-hero-link data-magnetic data-cinematic>ดูรายละเอียด</a>
             <a class="ed-link" href="/shop" data-cinematic>เลือกดูสินค้าทั้งหมด</a>
           </div>
         </div>
@@ -96,28 +107,28 @@
       <div class="ed-banners" data-banner-list></div>
     </section>
 
-    <section class="ed-wrap ed-section" data-promotions hidden aria-labelledby="promo-title">
+    <section class="ed-wrap ed-section" data-promotions data-seq hidden aria-labelledby="promo-title">
       <div class="ed-head">
         <p class="ed-meta ed-head__label">โปรโมชั่น</p>
-        <h2 class="ed-title ed-head__title" id="promo-title" data-reveal="mask">ส่วนลดที่ใช้ได้ตอนนี้</h2>
+        <h2 class="ed-title ed-head__title" id="promo-title"><span class="ed-rise">ส่วนลดที่ใช้ได้ตอนนี้</span></h2>
         <p class="ed-caption ed-head__sub">คัดลอกโค้ด แล้วกรอกในขั้นตอนชำระเงิน</p>
       </div>
-      <div class="ed-promos" data-promo-list></div>
+      <div class="ed-promos" data-promo-list data-seq-items></div>
     </section>
 
-    <section class="ed-wrap ed-section" aria-labelledby="cat-title">
+    <section class="ed-wrap ed-section" data-seq aria-labelledby="cat-title">
       <div class="ed-head">
         <p class="ed-meta ed-head__label">หมวดหมู่</p>
-        <h2 class="ed-title ed-head__title" id="cat-title" data-reveal="mask">เลือกตามสไตล์การใส่</h2>
+        <h2 class="ed-title ed-head__title" id="cat-title"><span class="ed-rise">เลือกตามสไตล์การใส่</span></h2>
         <div class="ed-head__aside"><a class="ed-link" href="/shop" data-cinematic>ดูทุกหมวด</a></div>
       </div>
-      <ul class="ed-index" data-categories aria-busy="true"></ul>
+      <ul class="ed-index" data-categories data-seq-items aria-busy="true"></ul>
     </section>
 
-    <section class="ed-wrap ed-section" aria-labelledby="new-title">
+    <section class="ed-wrap ed-section" data-seq aria-labelledby="new-title">
       <div class="ed-head">
         <p class="ed-meta ed-head__label">มาใหม่</p>
-        <h2 class="ed-title ed-head__title" id="new-title" data-reveal="mask">รุ่นที่เพิ่งเข้าร้าน</h2>
+        <h2 class="ed-title ed-head__title" id="new-title"><span class="ed-rise">รุ่นที่เพิ่งเข้าร้าน</span></h2>
         <div class="ed-head__aside">
           <button class="ed-iconbtn" type="button" data-rail-prev aria-label="เลื่อนไปทางซ้าย"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
           <button class="ed-iconbtn" type="button" data-rail-next aria-label="เลื่อนไปทางขวา"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
@@ -125,25 +136,25 @@
         </div>
         <p class="ed-caption ed-head__sub" data-new-sub></p>
       </div>
-      <div class="ed-rail" data-rail aria-busy="true" tabindex="0" aria-label="สินค้ามาใหม่"></div>
+      <div class="ed-rail" data-rail data-seq-items aria-busy="true" tabindex="0" aria-label="สินค้ามาใหม่"></div>
       <div class="ed-rail-bar" aria-hidden="true"><span data-rail-thumb></span></div>
     </section>
 
-    <section class="ed-wrap ed-section" aria-labelledby="best-title">
+    <section class="ed-wrap ed-section" data-seq aria-labelledby="best-title">
       <div class="ed-head">
         <p class="ed-meta ed-head__label">ขายดี</p>
-        <h2 class="ed-title ed-head__title" id="best-title" data-reveal="mask">รุ่นที่ลูกค้าเลือกมากที่สุด</h2>
+        <h2 class="ed-title ed-head__title" id="best-title"><span class="ed-rise">รุ่นที่ลูกค้าเลือกมากที่สุด</span></h2>
         <div class="ed-head__aside"><a class="ed-link" href="/shop?best_seller=1&amp;sort=best_selling" data-cinematic>ดูทั้งหมด</a></div>
       </div>
-      <div class="ed-collection" data-best aria-busy="true"></div>
+      <div class="ed-collection" data-best data-seq-items aria-busy="true"></div>
     </section>
 
-    <section class="ed-wrap ed-section" aria-labelledby="brand-title">
+    <section class="ed-wrap ed-section" data-seq aria-labelledby="brand-title">
       <div class="ed-head">
         <p class="ed-meta ed-head__label">แบรนด์</p>
-        <h2 class="ed-title ed-head__title" id="brand-title" data-reveal="mask">เก้าแบรนด์ คัดทุกคู่</h2>
+        <h2 class="ed-title ed-head__title" id="brand-title"><span class="ed-rise">เก้าแบรนด์ คัดทุกคู่</span></h2>
       </div>
-      <ul class="ed-brands" data-brands aria-busy="true"></ul>
+      <ul class="ed-brands" data-brands data-seq-items aria-busy="true"></ul>
     </section>
 
     <noscript><div class="ed-wrap"><p class="ed-note">หน้าร้านต้องเปิด JavaScript เพื่อแสดงสินค้า</p></div></noscript>

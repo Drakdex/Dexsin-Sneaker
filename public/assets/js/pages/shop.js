@@ -8,6 +8,7 @@
 import { api, ApiError } from '../core/api.js';
 import { h, qs, qsa, render, debounce, formatNumber } from '../core/dom.js';
 import { initEditorial, initTilt3d } from '../core/editorial-motion.js';
+import { initSpotlight } from '../core/aura.js';
 import { skeletonCards } from '../core/ui.js';
 import { setFieldError } from '../core/forms.js';
 import { initSite } from '../core/site.js';
@@ -279,6 +280,7 @@ async function loadProducts() {
     qs('.shop__apply').textContent = `ดูผลลัพธ์ ${formatNumber(meta.total)} รุ่น`;
     render(els.grid, data.map((p) => productCard(p, { headingLevel: 3 })));
     initTilt3d(els.grid, { max: 6 });
+    initSpotlight(els.grid);
     renderPagination(meta);
   } catch (error) {
     if (error instanceof ApiError && error.code === 'ABORTED') return;

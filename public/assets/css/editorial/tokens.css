@@ -1,30 +1,46 @@
 /* =============================================================================
-   DEXSIN SNEAKER — Editorial Design Tokens (Design Direction v2)
+   DEXSIN SNEAKER — Design Tokens (Design Direction v3 · Aura)
    File: public/assets/css/editorial/tokens.css
-   High-End Sneaker Editorial × Luxury Streetwear × Futuristic Experience
+   แนวคิด "รองเท้าบนแท่นแสง" — พื้นดำลึก ตัวสินค้าเป็นพระเอก แสง aura ม่วง → น้ำเงินไฟฟ้า
+   เรืองจากด้านหลัง/ใต้รองเท้าเหมือนไฟสตูดิโอ · ตัวอักษร เส้น และช่องว่างยังเรียบและคม
 
-   หลัก
-   - สีพื้นเป็นถ่าน/ดำคาร์บอน ตัวอักษรไอวอรี · ม่วงไฟฟ้า "ใช้เป็นจุด" ไม่เกิน 2% ของพื้นที่
-   - ไม่ใช้แสง neon ทั้งหน้า ไม่ใช้ gradient เป็นตัวสร้างความหรู — ความหรูมาจาก type, scale, whitespace, แสงเงาบนสินค้า
-   - ฟอนต์เดิมของโปรเจกต์: Prompt (display) + IBM Plex Sans Thai (body)
+   - ชื่อตัวแปร --ed-* เดิมคงไว้ (ทุกหน้าใช้อยู่) แต่ค่าเปลี่ยนเป็นชุดสี v3
+   - แสงอยู่ใน editorial/aura.css + js/core/aura.js เท่านั้น
+   - ฟอนต์เดิม: Prompt (display) + IBM Plex Sans Thai (body)
    ============================================================================= */
 
 :root {
-  /* ---- สี ---- */
-  --ed-carbon: #060607;      /* พื้นหลังหลัก */
-  --ed-charcoal: #0D0D0F;    /* พื้นที่สินค้า / plinth */
-  --ed-graphite: #151518;    /* พื้นยกระดับ */
-  --ed-ash: #2C2C31;         /* เส้นเข้ม */
-  --ed-ivory: #ECE7DD;       /* ตัวอักษรหลัก / ปุ่มหลัก */
-  --ed-bone: #C4BDB0;        /* ตัวอักษรรอง (สว่าง) */
-  --ed-stone: #8F8A81;       /* ตัวอักษรรอง / คำอธิบาย */
-  --ed-purple: #8B5CF6;      /* Electric Purple — จุดเน้นเท่านั้น */
-  --ed-purple-ink: #B9A3FF;  /* ม่วงสำหรับตัวอักษรบนพื้นมืด */
-  --ed-line: rgba(236, 231, 221, 0.10);
-  --ed-line-strong: rgba(236, 231, 221, 0.28);
+  /* ---- สีพื้น / ตัวอักษร (ชื่อเดิมจาก v2) ---- */
+  /* โทน "ม่วงดำ" ตามคำขอเจ้าของรอบที่ 2: พื้นดำที่อมม่วงเล็กน้อย ลดน้ำเงินลงเหลือแค่ประกาย */
+  --ed-carbon: #050408;      /* void — พื้นหลัก (ดำอมม่วง) */
+  --ed-charcoal: #0C0912;    /* พื้นรอง / เวทีสินค้า */
+  --ed-graphite: #15111D;    /* ผิวยกระดับ */
+  --ed-ash: #2B2536;         /* เส้นเข้ม */
+  --ed-ivory: #F5F3FF;       /* ตัวอักษรหลัก */
+  --ed-bone: #D4D4D8;        /* lead / ตัวอักษรรองแบบสว่าง */
+  --ed-stone: #A1A1AA;       /* ตัวอักษรรอง / คำอธิบาย */
+  --ed-purple: #8B5CF6;      /* ม่วงหลัก */
+  --ed-purple-ink: #C4B5FD;  /* ม่วงสำหรับตัวอักษรบนพื้นมืด */
+  --ed-line: rgba(233, 213, 255, 0.10);
+  --ed-line-strong: rgba(233, 213, 255, 0.26);
   --ed-danger: #F87171;
   --ed-ok: #A7F3D0;
   --ed-warn: #FCD34D;
+
+  /* ---- สีแสง (v3 · โทนม่วงดำ) ---- */
+  --ed-neon: #A855F7;        /* ม่วงนีออน */
+  --ed-violet: #7C3AED;      /* ม่วงไฟฟ้า — แทนน้ำเงินในแสงหลัก */
+  --ed-plum: #3B0764;        /* ม่วงลึก — เงาของแสง */
+  --ed-lilac: #E9D5FF;       /* ประกายม่วงอ่อน */
+  --ed-blue: #3B82F6;        /* น้ำเงินไฟฟ้า — เหลือเป็นประกายจาง ๆ เท่านั้น */
+  --ed-cyan: #22D3EE;        /* (สำรอง ไม่ใช้ในหน้าร้านโทนม่วงดำ) */
+  --ed-violet-deep: #7C3AED; /* ปุ่มแสง: ม่วงไฟฟ้า → ม่วงลึก (ตัวอักษรขาวผ่าน AA) */
+  --ed-blue-deep: #4C1D95;   /* ชื่อเดิม คงไว้ให้ตัวแปรเดิมใช้ได้ — ค่าเป็นม่วงลึก */
+  --aura-1: rgba(168, 85, 247, 0.55);
+  --aura-2: rgba(109, 40, 217, 0.5);
+  --aura-3: rgba(232, 121, 249, 0.18);
+  --aura-grad: linear-gradient(100deg, var(--ed-neon), var(--ed-violet) 60%, var(--ed-lilac));
+  --aura-blur: 64px;         /* มือถือลดลงด้านล่าง */
 
   /* ---- ฟอนต์ ---- */
   --ed-display: "Prompt", "Noto Sans Thai", system-ui, sans-serif;
@@ -59,7 +75,7 @@
   --ed-header-h: 76px;
 
   /* ---- รูปทรง ---- */
-  --ed-radius: 2px;          /* มุมเกือบเหลี่ยม — งานพิมพ์ ไม่ใช่แอป */
+  --ed-radius: 2px;
   --ed-radius-pill: 999px;
 
   /* ---- การเคลื่อนไหว ---- */
@@ -70,9 +86,13 @@
   --ed-slow: 1100ms;
   --ed-cinematic: 900ms;
 
-  /* ---- แสงบนสินค้า (เฉพาะเวทีสินค้า) ---- */
-  --ed-spot: radial-gradient(42% 46% at 50% 40%, rgba(236, 231, 221, 0.065), transparent 72%);
+  /* ---- แสงบนเวทีสินค้า ---- */
+  --ed-spot: radial-gradient(46% 50% at 50% 38%, rgba(139, 92, 246, 0.12), transparent 72%);
   --ed-floor: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.9), transparent 70%);
+}
+
+@media (max-width: 720px) {
+  :root { --aura-blur: 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

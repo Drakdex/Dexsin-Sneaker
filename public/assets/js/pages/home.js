@@ -10,10 +10,13 @@ import { toast, skeletonCards } from '../core/ui.js';
 import { initSite } from '../core/site.js';
 import { productCard, productUrl, shopUrl, errorState } from '../core/catalog-ui.js';
 import { sneakerLineSvg, silhouetteFor } from '../core/sneaker-art.js';
-import { initEditorial, initReveal, initTilt3d } from '../core/editorial-motion.js';
+import { initEditorial, initTilt3d } from '../core/editorial-motion.js';
+import { initAura, initSpotlight, startParticles, indexItems } from '../core/aura.js';
 
 initSite();
 initEditorial();
+initAura();
+startParticles(qs('[data-particles]'));
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const thDate = new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeZone: 'Asia/Bangkok' });
@@ -22,14 +25,15 @@ const CATEGORY_SILHOUETTE = { lifestyle: 'low', basketball: 'high', running: 'ru
 // ---------------------------------------------------------------- hero: รองเท้าแนะนำ
 const hero = { root: qs('[data-hero]'), items: [], index: 0, busy: false };
 
-function heroArt(p) {
-  if (p.image) return h('img', { src: p.image.url, alt: p.name, decoding: 'async' });
+function heroArt(p, { mirror = false } = {}) {
+  if (p.image) return h('img', { src: p.image.url, alt: mirror ? '' : p.name, decoding: 'async' });
   const c = p.colors[0] || {};
-  return sneakerLineSvg({ hex: c.hex, silhouette: silhouetteFor(p), paper: '#0E0E10', title: `ภาพวาดแทนภาพถ่าย: ${p.name}` });
+  return sneakerLineSvg({ hex: c.hex, silhouette: silhouetteFor(p), paper: '#0E0D14', title: mirror ? '' : `ภาพวาดแทนภาพถ่าย: ${p.name}` });
 }
 
 function applyHero(p) {
   render(qs('[data-hero-shoe]'), heroArt(p));
+  render(qs('[data-hero-reflect]'), heroArt(p, { mirror: true })); // เงาสะท้อนบนพื้นมันวาว (aria-hidden)
   qs('[data-hero-brand]').textContent = p.brand.name;
   qs('[data-hero-name]').textContent = p.name;
   qs('[data-hero-lead]').textContent = p.shortDescription || '';
@@ -119,7 +123,7 @@ function renderPromotions(promotions) {
       p.appliesTo === 'targets' && p.targets.length ? `เฉพาะ ${p.targets.join(', ')}` : null,
       p.endsAt ? `ใช้ได้ถึง ${thDate.format(new Date(p.endsAt))}` : null,
     ].filter(Boolean);
-    return h('article', { class: 'ed-promo', 'data-reveal': true },
+    return h('article', { class: 'ed-promo' },
       h('p', { class: 'ed-promo__value' }, value),
       h('div', { class: 'ed-promo__body' },
         h('h3', { class: 'ed-promo__name' }, p.name),
@@ -174,6 +178,7 @@ function renderRail(items) {
   if (!items.length) { render(rail, h('p', { class: 'ed-caption' }, 'ยังไม่มีสินค้าใหม่')); return; }
   render(rail, items.map((p) => productCard(p)));
   initTilt3d(rail, { max: 6 });
+  initSpotlight(rail);
   setupRail(rail);
 }
 
@@ -181,13 +186,9 @@ function renderBest(items) {
   const box = qs('[data-best]');
   box.removeAttribute('aria-busy');
   if (!items.length) { render(box, h('p', { class: 'ed-caption' }, 'ยังไม่มีสินค้าขายดี')); return; }
-  render(box, items.slice(0, 5).map((p) => {
-    const tile = productCard(p);
-    tile.setAttribute('data-reveal', '');
-    return tile;
-  }));
+  render(box, items.slice(0, 5).map((p) => productCard(p)));
   initTilt3d(box, { max: 6 });
-  initReveal(box);
+  initSpotlight(box);
 }
 
 function renderBrands(brands) {
@@ -213,7 +214,7 @@ async function load() {
     renderBest(data.bestSellers);
     renderBrands(data.brands);
     qs('[data-new-sub]').textContent = `รุ่นที่วางจำหน่ายภายใน ${data.newArrivalDays} วันล่าสุดมีป้าย “มาใหม่”`;
-    initReveal();
+    document.querySelectorAll('[data-seq]').forEach(indexItems); // ลำดับ --i ของรายการที่เพิ่งโหลด
   } catch (error) {
     hero.root.removeAttribute('aria-busy');
     hero.root.classList.add('is-ready');

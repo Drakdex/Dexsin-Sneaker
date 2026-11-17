@@ -23,9 +23,11 @@ import { getSession, loginUrl } from '../core/session.js';
 import { loadPublicSettings } from '../core/site.js';
 import { toast, toastError, setBusy, openModal, closeModal } from '../core/ui.js';
 import { bumpCart, thaiDay } from '../core/commerce.js';
+import { initAura, initSpotlight, setStageAura, flash, auraRgba } from '../core/aura.js';
 
 initSite();
 initEditorial();
+initAura();
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const main = qs('[data-product]');
@@ -116,6 +118,7 @@ async function addToCart(button) {
   try {
     const { data } = await api.post('/api/v1/cart/items', { variantId: state.size.variantId, quantity: state.qty });
     bumpCart(data.count);
+    flash(button);
     toast({
       type: 'success',
       title: 'เพิ่มลงตะกร้าแล้ว',
@@ -313,6 +316,7 @@ function selectColor(color, { updateUrl = true } = {}) {
     if (same) state.size = same;
   }
   qs('[data-color-name]').textContent = color.name;
+  setStageAura(qs('[data-stage]'), color.hex);
   state.showcase.show(state.product, color);
   qs('[data-stage-hint]').hidden = !!(color.images && color.images.length);
   renderThumbs();
@@ -336,7 +340,7 @@ function renderColors() {
         'aria-label': `${c.name}${c.stockStatus === 'out_of_stock' ? ' (หมด)' : ''}`,
         on: { change: () => selectColor(c) },
       }),
-      h('label', { for: id, title: c.name, style: { '--swatch': c.hex || '#777' } }));
+      h('label', { for: id, title: c.name, style: { '--swatch': c.hex || '#777', '--swatch-glow': auraRgba(c.hex, 0.5) } }));
   }));
   fieldset.hidden = colors.length === 0;
 }
@@ -370,6 +374,7 @@ function renderRelated(p) {
   const grid = qs('[data-related]');
   render(grid, p.related.map((r) => productCard(r, { headingLevel: 3 })));
   initTilt3d(grid, { max: 6 });
+  initSpotlight(grid);
   wrap.hidden = false;
 }
 
@@ -403,6 +408,7 @@ function renderProduct(p) {
     || p.colors[0];
   if (!initial) {
     qs('[data-size-status]').textContent = 'สินค้านี้ยังไม่มีสีที่เปิดขาย';
+    setStageAura(qs('[data-stage]'), null);
     state.showcase.show(p, null);
   } else {
     state.color = initial;

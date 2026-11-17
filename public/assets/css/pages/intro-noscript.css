@@ -4,7 +4,7 @@
    แสดงฉากนิ่งครบทุกองค์ประกอบ และปุ่มเข้าเว็บใช้งานได้ตามปกติ
    ============================================================================= */
 .intro-loader, .intro-particles, .intro-rig, .intro-veil { display: none !important; }
-.intro-logo, .intro-welcome > span, .intro-cta, .intro-spot {
+.intro-logo, .intro-welcome > span, .intro-cta, .intro-aura {
   opacity: 1 !important;
   transform: none !important;
   filter: none !important;

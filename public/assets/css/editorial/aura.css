@@ -1,0 +1,482 @@
+/* =============================================================================
+   DEXSIN SNEAKER — Aura Layer (Design Direction v3)
+   File: public/assets/css/editorial/aura.css · คู่กับ js/core/aura.js
+   "รองเท้าบนแท่นแสง" — แสงม่วง → น้ำเงินไฟฟ้าเรืองจากหลัง/ใต้รองเท้า
+
+   กติกา performance
+   - animate เฉพาะ transform / opacity · ชั้น blur นิ่ง ขยับด้วย transform ทั้งชั้น
+   - ไม่เกิน 3 ชั้น aura ต่อหน้าจอ (hero 3 · เวทีสินค้า 3 · การ์ดเรืองเฉพาะใบที่ hover)
+   - [data-aura].is-paused → หยุด animation เมื่อเลื่อนพ้นจอ (IntersectionObserver ใน aura.js)
+   - มือถือ: blur น้อยลง ไม่มี orb ที่ 3 ไม่มี particle / spotlight
+   - prefers-reduced-motion: แสงนิ่ง ไม่มีการเคลื่อนไหว
+   ============================================================================= */
+
+/* ---- ชั้นแสงพื้นฐาน ------------------------------------------------------------- */
+.ed-aura { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.ed-aura__orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(var(--aura-blur));
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+.ed-aura__orb--a { background: radial-gradient(closest-side, var(--aura-1), rgba(168, 85, 247, 0.18) 55%, transparent); animation: ed-breathe 8s ease-in-out infinite alternate; }
+.ed-aura__orb--b { background: radial-gradient(closest-side, var(--aura-2), rgba(109, 40, 217, 0.14) 60%, transparent); animation: ed-breathe 10s ease-in-out -4s infinite alternate-reverse; }
+.ed-aura__orb--c {
+  /* แสงหมุนวน — conic เบลอแล้วหมุนทั้งชั้นอย่างช้า */
+  background: conic-gradient(from 90deg, rgba(168, 85, 247, 0.5), rgba(109, 40, 217, 0.42), var(--aura-3), rgba(139, 92, 246, 0.05), rgba(168, 85, 247, 0.5));
+  opacity: 0.75;
+  animation: ed-swirl 38s linear infinite;
+}
+@keyframes ed-breathe {
+  from { transform: translate3d(-2%, 1%, 0) scale(0.92); opacity: 0.72; }
+  to { transform: translate3d(2%, -2%, 0) scale(1.08); opacity: 1; }
+}
+@keyframes ed-swirl { to { transform: rotate(1turn); } }
+
+/* หยุดทุก animation ในขอบเขตที่เลื่อนพ้นจอ */
+:is([data-aura].is-paused, [data-aura].is-hidden-tab), :is([data-aura].is-paused, [data-aura].is-hidden-tab) :is(*, *::before, *::after) { animation-play-state: paused !important; }
+
+/* ---- Spotlight ตามเมาส์ (aura.js ตั้ง --mx/--my เป็น px ผ่าน CSSOM) ------------------ */
+.ed-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: var(--spot-size, 60%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--spot-color, rgba(168, 85, 247, 0.2)), transparent);
+  transform: translate3d(calc(var(--mx, -999px) - 50%), calc(var(--my, -999px) - 50%), 0);
+  opacity: 0;
+  transition: opacity 600ms var(--ed-ease);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  will-change: transform;
+}
+.is-lit > .ed-spot { opacity: 1; }
+
+/* ---- ปุ่มแสง: ปุ่มหลัก (.ed-btn ที่ไม่ใช่ --line) ทุกปุ่มในหน้าที่โหลด aura.css -----------
+   ไล่ม่วงไฟฟ้า → ม่วงลึก · hover = แสงไหลวนรอบขอบ · สำเร็จ = แสงวาบ (flash() ใน aura.js)
+   หน้า Admin ไม่โหลด aura.css จึงไม่เปลี่ยน · คลาส .ed-btn--aura ยังใช้เป็นตัวบอกในหน้าแรก/สินค้า/Intro */
+.ed-btn:not(.ed-btn--line) {
+  border: 0;
+  color: #FFF;
+  background: linear-gradient(110deg, var(--ed-violet-deep), var(--ed-blue-deep));
+  box-shadow: 0 10px 34px -14px rgba(168, 85, 247, 0.7), 0 0 0 1px rgba(196, 181, 253, 0.18);
+  transition: transform var(--ed-base) var(--ed-ease);
+}
+.ed-btn:not(.ed-btn--line)::before {
+  /* วงแสง conic ใหญ่กว่าปุ่ม หมุนด้วย transform — เห็นเฉพาะขอบ 1.5px เพราะ ::after ปิดตรงกลาง */
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  z-index: -2;
+  width: max(260%, 420px);
+  aspect-ratio: 1;
+  background: conic-gradient(from 0deg, transparent 0 40%, rgba(216, 180, 254, 0.5) 55%, #FFF 66%, var(--ed-lilac) 72%, var(--ed-neon) 84%, transparent 96%);
+  transform: translate(-50%, -50%) rotate(0deg);
+  transform-origin: center;
+  opacity: 0;
+  transition: opacity var(--ed-base) var(--ed-ease);
+  animation: ed-ring 2.6s linear infinite;
+  animation-play-state: paused;
+}
+.ed-btn:not(.ed-btn--line)::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(110deg, var(--ed-violet-deep), var(--ed-blue-deep));
+}
+.ed-btn:not(.ed-btn--line):hover::before, .ed-btn:not(.ed-btn--line):focus-visible::before { transform: translate(-50%, -50%) rotate(0deg); opacity: 1; animation-play-state: running; }
+.ed-btn:not(.ed-btn--line):hover { border-color: transparent; }
+@keyframes ed-ring { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(1turn); } }
+/* กำลังโหลด: ::after กลายเป็นวงหมุน */
+.ed-btn:not(.ed-btn--line)[aria-busy="true"]::before { opacity: 0; }
+.ed-btn:not(.ed-btn--line)[aria-busy="true"]::after { inset: auto; width: 18px; height: 18px; border: 1.5px solid #FFF; border-right-color: transparent; border-radius: 50%; background: none; animation: ed-spin 700ms linear infinite; }
+.ed-btn:not(.ed-btn--line):disabled { opacity: 0.45; box-shadow: none; }
+/* แสงวาบเมื่อทำสำเร็จ (aura.js flash() ใส่ span.ed-flash ชั่วคราว) */
+.ed-flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: 130%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #FFF, rgba(233, 213, 255, 0.85) 30%, rgba(216, 180, 254, 0.45) 60%, transparent);
+  transform: translate(-50%, -50%) scale(0);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: ed-flash 820ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@keyframes ed-flash {
+  0% { transform: translate(-50%, -50%) scale(0.1); opacity: 1; }
+  35% { opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+}
+.ed-btn:not(.ed-btn--line).is-flashed { animation: ed-pulse 760ms var(--ed-ease); }
+@keyframes ed-pulse { 0% { transform: scale(1); } 30% { transform: scale(1.035); } 100% { transform: scale(1); } }
+
+/* ---- ตัวเลขตะกร้าวาบแสงเมื่อเพิ่มสินค้า --------------------------------------------- */
+.ed-bag__count { background: linear-gradient(120deg, var(--ed-violet-deep), var(--ed-blue-deep)); }
+.ed-bag__count::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(168, 85, 247, 0.9), rgba(109, 40, 217, 0.45) 55%, transparent);
+  opacity: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.ed-bag.is-bump .ed-bag__count::after { animation: ed-badge-glow 900ms var(--ed-ease); }
+@keyframes ed-badge-glow { 0% { opacity: 0; transform: scale(0.4); } 25% { opacity: 1; transform: scale(1.4); } 100% { opacity: 0; transform: scale(2.2); } }
+
+/* ============================================================== Hero หน้าแรก */
+.ed-hero { background: radial-gradient(70% 60% at 72% 42%, rgba(76, 29, 149, 0.22), transparent 70%), var(--ed-carbon); }
+.ed-hero__word { color: var(--ed-ivory); }
+.ed-hero__word span:last-child { -webkit-text-stroke-color: rgba(196, 181, 253, 0.5); }
+.ed-hero__particles { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.ed-hero > .ed-spot { --spot-size: 900px; --spot-color: rgba(139, 92, 246, 0.16); z-index: 0; }
+
+/* aura ใหญ่ล้นออกนอกเวทีรองเท้า */
+.ed-hero__stage .ed-aura { inset: -45% -20% -55%; }
+.ed-hero__stage .ed-aura__orb--a { left: 18%; top: 12%; width: 60%; height: 70%; }
+.ed-hero__stage .ed-aura__orb--b { left: 42%; top: 26%; width: 50%; height: 62%; }
+.ed-hero__stage .ed-aura__orb--c { left: 26%; top: 6%; width: 52%; aspect-ratio: 1; height: auto; }
+
+/* รองเท้าลอย + เงาสะท้อนบนพื้นมันวาว */
+.ed-hero__float { position: absolute; inset: 0; z-index: 2; animation: ed-float 7s ease-in-out infinite alternate; will-change: transform; }
+.ed-hero__float--reflect { animation-name: ed-float-down; z-index: 1; }
+@keyframes ed-float { from { transform: translate3d(0, -1.5%, 0); } to { transform: translate3d(0, 2.5%, 0); } }
+@keyframes ed-float-down { from { transform: translate3d(0, 1.5%, 0); } to { transform: translate3d(0, -2.5%, 0); } }
+.ed-hero__shoe .ed-art, .ed-hero__shoe img { filter: drop-shadow(0 30px 34px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 26px rgba(168, 85, 247, 0.28)); }
+.ed-hero__reflect {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 78%;
+  height: 100%;
+  opacity: 0.3;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 46%);
+  mask-image: linear-gradient(to bottom, #000, transparent 46%);
+  transition: opacity 700ms var(--ed-ease);
+}
+.ed-hero__mirror { position: absolute; inset: 0; transform: rotate(9deg) scaleY(-1); transform-origin: 60% 30%; }
+.ed-hero__mirror .ed-art, .ed-hero__mirror img { width: 100%; height: auto; }
+.ed-hero:not(.is-ready) .ed-hero__reflect, .ed-hero.is-swapping .ed-hero__reflect { opacity: 0; transition-duration: 300ms; }
+.ed-hero.is-ready .ed-hero__reflect { transition-delay: 900ms; }
+.ed-hero.is-arriving .ed-hero__reflect { transition-delay: 450ms; }
+/* พื้นมันวาว: เส้นขอบฟ้าแสง + แอ่งแสงใต้รองเท้า */
+.ed-hero__floor {
+  left: 4%;
+  right: 6%;
+  bottom: -6%;
+  height: 22%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(196, 181, 253, 0.3), rgba(139, 92, 246, 0.16) 45%, transparent 100%);
+  filter: none;
+  transform: rotate(-4deg);
+}
+.ed-hero__floor::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 48%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(196, 181, 253, 0.8), rgba(216, 180, 254, 0.8), transparent);
+}
+
+/* หัวข้อ hero: ไล่สีแสง + แสงวิ่งผ่าน (เฉพาะหัวข้อนี้)
+   แถบแสง (::after) blend แบบ overlay บนกล่องดำของหัวข้อเอง → สว่างเฉพาะบนตัวอักษร
+   แล้วทั้งหัวข้อ blend แบบ screen ลงบนฉาก → กล่องดำหายไป (screen กับดำ = ไม่เปลี่ยน) */
+.ed-hero__name {
+  position: relative;
+  overflow: hidden;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+  background-image: linear-gradient(100deg, #FFFFFF 0%, #EDE9FE 30%, #C4B5FD 62%, #D8B4FE 88%, #F3E8FF 100%), linear-gradient(#000, #000);
+  -webkit-background-clip: text, border-box;
+  background-clip: text, border-box;
+  color: transparent;
+  mix-blend-mode: screen;
+}
+/* ข้อความใน hero ไม่อยู่ใน stacking context แยก เพื่อให้หัวข้อ blend กับฉากได้ */
+.ed-hero__grid { z-index: auto; }
+.ed-hero__stage, .ed-hero__particles { z-index: 0; }
+.ed-hero__copy > *, .ed-hero__side > * { position: relative; }
+.ed-hero__name::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.95) 50%, transparent);
+  mix-blend-mode: overlay;
+  transform: translateX(-130%) skewX(-18deg);
+  animation: ed-sweep 7.5s var(--ed-ease-io) 2.4s infinite;
+  pointer-events: none;
+}
+@keyframes ed-sweep { 0% { transform: translateX(-130%) skewX(-18deg); } 24%, 100% { transform: translateX(330%) skewX(-18deg); } }
+.ed-hero__brand { color: var(--ed-purple-ink); }
+/* scrim หลังข้อความ ให้คอนทราสต์ ≥ 4.5:1 แม้แสงล้นมาถึง */
+.ed-hero__copy, .ed-hero__side { position: relative; }
+.ed-hero__copy::before, .ed-hero__side::before {
+  content: "";
+  position: absolute;
+  inset: -18% -22% -18% -30%;
+  background: radial-gradient(closest-side, rgba(5, 5, 7, 0.82), rgba(5, 5, 7, 0.55) 60%, transparent);
+  pointer-events: none;
+}
+
+/* ============================================================== การ์ดสินค้า */
+.ed-tile .ed-plinth { background: radial-gradient(70% 55% at 50% 0%, rgba(139, 92, 246, 0.09), transparent 70%), var(--ed-charcoal); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+/* aura สีรองเท้า (--tile-aura ตั้งจาก catalog-ui.js) — ตอนปกติไม่เห็น */
+.ed-tile__aura {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 40%;
+  bottom: 6%;
+  z-index: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(40% 22% at 50% 60%, var(--tile-aura, var(--aura-1)), transparent 100%),
+    radial-gradient(50% 42% at 50% 58%, rgba(124, 58, 237, 0.42), rgba(109, 40, 217, 0.18) 55%, transparent 100%);
+  opacity: 0;
+  transform: translateY(8%) scale(0.72);
+  transition: opacity 700ms var(--ed-ease), transform 900ms var(--ed-ease);
+  pointer-events: none;
+}
+/* ขอบแสงวิ่งรอบการ์ด: conic หมุนอยู่ใต้ mask ที่เหลือแค่ขอบ 1px */
+.ed-tile__ring {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1px;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 500ms var(--ed-ease);
+  pointer-events: none;
+}
+.ed-tile__ring::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 170%;
+  aspect-ratio: 1;
+  background: conic-gradient(from 0deg, transparent 0 55%, rgba(109, 40, 217, 0.9) 70%, var(--ed-lilac) 78%, var(--ed-neon) 88%, transparent 100%);
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: ed-ring 3.4s linear infinite;
+  animation-play-state: paused;
+}
+.ed-tile .ed-plinth__art { z-index: 2; }
+.ed-tile .ed-plinth::after { transition: transform 900ms var(--ed-ease), opacity 700ms var(--ed-ease); }
+.ed-tile .ed-spot { --spot-size: 80%; --spot-color: rgba(196, 181, 253, 0.14); }
+
+.ed-tile:is(:hover, :focus-visible) .ed-tile__aura { opacity: 1; transform: none; }
+.ed-tile:is(:hover, :focus-visible) .ed-tile__ring { opacity: 1; }
+.ed-tile:is(:hover, :focus-visible) .ed-tile__ring::before { animation-play-state: running; }
+.ed-tile:hover .ed-plinth__art { transform: translateZ(60px) translateY(-8%) rotate(-4deg); }
+.ed-tile:hover .ed-plinth::after { transform: scale(0.72); opacity: 0.55; }
+.ed-tile.is-soldout .ed-tile__aura { display: none; }
+
+/* ============================================================== ลำดับ reveal ทีละ section */
+/* html.ed-aura-motion ใส่โดย aura.js เมื่อไม่ได้ตั้งลดการเคลื่อนไหว */
+.ed-aura-motion [data-seq] .ed-head { position: relative; }
+.ed-aura-motion [data-seq] .ed-head::before {
+  /* 1. เส้นแสงกวาดเหนือหัวข้อ */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--ed-s-6));
+  height: 1px;
+  background: linear-gradient(90deg, var(--ed-neon), var(--ed-violet) 45%, rgba(216, 180, 254, 0.4) 70%, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0.7;
+  transition: transform 1400ms var(--ed-ease);
+}
+.ed-aura-motion [data-seq] .ed-head__label { opacity: 0; transform: translateX(-16px); transition: opacity 700ms var(--ed-ease) 200ms, transform 900ms var(--ed-ease) 200ms; }
+.ed-aura-motion [data-seq] .ed-head__title { overflow: hidden; padding-bottom: 0.08em; }
+.ed-aura-motion [data-seq] .ed-rise { display: block; transform: translateY(110%); transition: transform 1100ms var(--ed-ease) 280ms; }
+.ed-aura-motion [data-seq] :is(.ed-head__aside, .ed-head__sub) { opacity: 0; transition: opacity 900ms var(--ed-ease) 560ms; }
+.ed-aura-motion [data-seq] [data-seq-items] > * {
+  opacity: 0;
+  transform: translateY(44px);
+  transition: opacity 900ms var(--ed-ease), transform 1200ms var(--ed-ease);
+  transition-delay: calc(650ms + var(--i, 0) * 110ms);
+}
+/* ไฟสตูดิโอเปิดหลังการ์ดลงจอด */
+.ed-aura-motion [data-seq] [data-seq-items] .ed-plinth::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(44% 42% at 50% 0%, rgba(196, 181, 253, 0.08), transparent 70%);
+  opacity: 0;
+  transition: opacity 1000ms var(--ed-ease);
+  transition-delay: calc(1100ms + var(--i, 0) * 110ms);
+  pointer-events: none;
+}
+.ed-aura-motion [data-seq].is-seq-in .ed-head::before { transform: scaleX(1); }
+.ed-aura-motion [data-seq].is-seq-in :is(.ed-head__label, .ed-head__aside, .ed-head__sub) { opacity: 1; transform: none; }
+.ed-aura-motion [data-seq].is-seq-in .ed-rise { transform: none; }
+.ed-aura-motion [data-seq].is-seq-in [data-seq-items] > * { opacity: 1; transform: none; }
+.ed-aura-motion [data-seq].is-seq-in [data-seq-items] .ed-plinth::before { opacity: 1; }
+/* หลังจบลำดับ ปล่อยให้ hover ของการ์ดทำงานทันที */
+.ed-aura-motion [data-seq].is-seq-done [data-seq-items] > * { transition-delay: 0ms; }
+
+/* ============================================================== หน้าสินค้า: แท่นแสง */
+.pd__stage { background: radial-gradient(60% 55% at 50% 42%, rgba(76, 29, 149, 0.28), transparent 72%), linear-gradient(180deg, #0B0A10, #07070B); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); isolation: isolate; }
+.pd__stage .ed-aura { inset: -10% -10% 0; }
+.pd__aura-color {
+  left: 18%;
+  top: 14%;
+  width: 64%;
+  height: 62%;
+  background: radial-gradient(closest-side, var(--aura-c, var(--aura-1)), transparent);
+  opacity: 0;
+  transition: opacity 900ms var(--ed-ease);
+  animation: ed-breathe-soft 9s ease-in-out infinite alternate;
+}
+.pd__aura-color.is-on { opacity: 1; }
+@keyframes ed-breathe-soft { from { transform: scale(0.94); } to { transform: scale(1.08); } }
+.pd__stage .ed-aura__orb--c { left: 22%; top: 4%; width: 56%; aspect-ratio: 1; height: auto; opacity: 0.55; }
+.pd__stage > .ed-spot { --spot-size: 70%; --spot-color: rgba(196, 181, 253, 0.12); }
+/* แท่น: แอ่งแสง + ขอบวงรีสว่าง */
+.pd__pedestal {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  bottom: 15%;
+  height: 16%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--pedestal, rgba(196, 181, 253, 0.42)), rgba(139, 92, 246, 0.16) 55%, transparent);
+  pointer-events: none;
+}
+.pd__pedestal::before {
+  content: "";
+  position: absolute;
+  inset: 14% 6%;
+  border-radius: 50%;
+  border: 1px solid rgba(196, 181, 253, 0.45);
+  border-bottom-color: rgba(109, 40, 217, 0.15);
+  border-top-color: rgba(255, 255, 255, 0.7);
+}
+.pd__pedestal::after {
+  /* ลำแสงจางขึ้นจากแท่น */
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 50%;
+  height: 260%;
+  background: linear-gradient(to top, rgba(168, 85, 247, 0.18), rgba(109, 40, 217, 0.06) 45%, transparent);
+  -webkit-mask-image: radial-gradient(60% 100% at 50% 100%, #000, transparent);
+  mask-image: radial-gradient(60% 100% at 50% 100%, #000, transparent);
+  animation: ed-beam 6s ease-in-out infinite alternate;
+}
+@keyframes ed-beam { from { opacity: 0.55; } to { opacity: 1; } }
+.pd__floor { z-index: 0; bottom: 21%; }
+.pd__shoe { z-index: 2; }
+.pd__shoe > .ed-plinth__note { bottom: -31%; }
+.pd__shoe .ed-showcase__scene { filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.22)); }
+.pd__colors .ed-swatch input:checked + label { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 0 3px var(--ed-carbon), 0 0 0 4px var(--ed-ivory), 0 0 18px 4px var(--swatch-glow, rgba(168, 85, 247, 0.45)); }
+
+/* ============================================================== หน้าอื่น ๆ: แสงม่วงด้านบนหลังหัวข้อหน้า
+   markup: <div class="ed-aura ed-aura--page" data-aura aria-hidden="true"> + orb a, b (2 ชั้น) วางก่อน <main> */
+.ed-aura--page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  height: min(860px, 120vh);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+.ed-aura--page .ed-aura__orb--a { left: -10%; top: -26%; width: 62%; height: 78%; opacity: 0.8; }
+.ed-aura--page .ed-aura__orb--b { left: 52%; top: -18%; width: 58%; height: 66%; opacity: 0.75; }
+.ed-aura--page ~ main, .ed-aura--page ~ footer { position: relative; z-index: 1; }
+.ed-aura-motion .ed-aura--page { animation: ed-aura-in 1800ms var(--ed-ease) both; }
+.ed-aura-motion .ed-aura--page ~ main h1 { animation: ed-rise-in 1100ms var(--ed-ease) 150ms both; }
+/* opacity อย่างเดียว — ห้าม scale เพราะชั้นนี้อิง root (นอก overflow-x: clip ของ body) ขยายแล้วจอมือถือจะล้นแนวนอน */
+@keyframes ed-aura-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ed-rise-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+/* หัวข้อหน้าใหญ่: ตัวอักษรขาวอมม่วง */
+.ed-aura--page ~ main :is(.ed-poster, .ed-display) { color: #F7F3FF; }
+/* กล่องสรุปยอด (ตะกร้า/ชำระเงิน): ผิวกระจกม่วง + เส้นแสงบนขอบบน */
+.cx-summary { background: linear-gradient(180deg, rgba(124, 58, 237, 0.08), transparent 40%), var(--ed-charcoal); box-shadow: inset 0 0 0 1px rgba(233, 213, 255, 0.07); }
+.cx-summary::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ed-neon) 30%, var(--ed-lilac) 55%, transparent);
+  opacity: 0.8;
+  pointer-events: none;
+}
+/* login/register: รองเท้าลายเส้นลอยบนแสง */
+.auth__art::before {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 0;
+  top: 30%;
+  height: 90%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(168, 85, 247, 0.4), rgba(109, 40, 217, 0.16) 55%, transparent);
+  pointer-events: none;
+}
+.auth__art .ed-art { filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 22px rgba(168, 85, 247, 0.3)); }
+/* 404: ตัวเลขเส้นขอบเรืองม่วง */
+.err__code { -webkit-text-stroke: 1px rgba(196, 181, 253, 0.55); }
+
+@media (max-width: 720px) {
+  .ed-aura--page { height: 560px; }
+  .ed-aura--page .ed-aura__orb--a { left: -30%; top: -20%; width: 110%; height: 70%; }
+  .ed-aura--page .ed-aura__orb--b { left: 30%; top: -10%; width: 90%; height: 55%; }
+}
+
+/* ============================================================== มือถือ / จอสัมผัส */
+@media (max-width: 720px), (hover: none) {
+  .ed-aura__orb--c { display: none; }
+  .ed-spot, .ed-hero__particles { display: none; }
+}
+/* จอสัมผัสไม่มี hover → แสงใต้รองเท้าเรืองจาง ๆ ตลอด (ยังสงบ) */
+@media (hover: none) {
+  .ed-tile__aura { opacity: 0.4; transform: none; }
+}
+@media (max-width: 899px) {
+  .ed-hero__stage .ed-aura { inset: -30% -6% -40%; }
+  .ed-hero__stage .ed-aura__orb--a { left: 8%; top: 10%; width: 70%; height: 72%; }
+  .ed-hero__stage .ed-aura__orb--b { left: 34%; top: 24%; width: 62%; height: 64%; }
+  .ed-hero__reflect { top: 74%; }
+}
+
+/* ============================================================== ลดการเคลื่อนไหว: แสงนิ่ง */
+@media (prefers-reduced-motion: reduce) {
+  .ed-aura__orb, .ed-hero__float, .ed-hero__name::after, .ed-tile__ring::before, .ed-btn:not(.ed-btn--line)::before,
+  .pd__aura-color, .pd__pedestal::after, .ed-flash, .ed-aura--page, .ed-aura--page ~ main h1, .ed-bag.is-bump .ed-bag__count::after, .ed-btn:not(.ed-btn--line).is-flashed { animation: none !important; }
+  .ed-hero__name::after, .ed-flash, .ed-hero__particles, .ed-spot { display: none; }
+  .ed-tile__aura, .ed-tile__ring, .pd__aura-color { transition: none; }
+  .ed-tile:hover .ed-plinth__art { transform: none; }
+}

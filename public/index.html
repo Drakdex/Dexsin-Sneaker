@@ -3,18 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080808">
+  <meta name="theme-color" content="#050408">
   <meta name="description" content="Dexsin Sneaker — ร้านรองเท้าสนีกเกอร์หลายแบรนด์ Lifestyle, Basketball, Running, Sportstyle, Streetwear และ Boots">
   <title>Dexsin Sneaker — Welcome to the Future of Sneakers</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
   <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png">
-  <link rel="preload" as="image" href="/assets/images/brand/mark-shoe.png">
+  <link rel="preload" as="image" href="/assets/images/brand/mark-shoe.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Prompt:wght@500;600;700;800&display=swap">
   <link rel="stylesheet" href="/assets/css/tokens.css">
   <link rel="stylesheet" href="/assets/css/base.css">
   <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/aura.css">
   <link rel="stylesheet" href="/assets/css/pages/intro.css">
   <noscript><link rel="stylesheet" href="/assets/css/pages/intro-noscript.css"></noscript>
   <script type="module" src="/assets/js/pages/intro.js"></script>
@@ -41,16 +44,22 @@
     </h1>
 
     <div class="intro-stage" aria-hidden="true">
-      <div class="intro-spot"></div>
+      <div class="ed-aura intro-aura">
+        <span class="ed-aura__orb ed-aura__orb--a"></span>
+        <span class="ed-aura__orb ed-aura__orb--b"></span>
+        <span class="ed-aura__orb ed-aura__orb--c"></span>
+      </div>
       <div class="intro-rig">
+        <span class="intro-trail"></span>
+        <span class="intro-pedestal"></span>
         <div class="intro-shoe" data-shoe></div>
         <div class="intro-reflection"><div class="intro-shoe intro-shoe--reflect" data-shoe-reflect></div></div>
       </div>
-      <img class="intro-static-shoe" src="/assets/images/brand/mark-shoe.png" width="277" height="255" alt="">
+      <img class="intro-static-shoe" src="/assets/images/brand/mark-shoe.svg" width="277" height="255" alt="">
     </div>
 
     <div class="intro-cta">
-      <a class="dx-btn dx-btn--primary dx-btn--lg intro-enter" href="/home" data-enter>ENTER EXPERIENCE</a>
+      <a class="ed-btn ed-btn--aura intro-enter" href="/home" data-enter>ENTER EXPERIENCE</a>
     </div>
   </main>
 

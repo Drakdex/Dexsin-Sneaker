@@ -10,6 +10,8 @@
  * ทุกอย่างปิดเมื่อผู้ใช้ตั้งค่า "ลดการเคลื่อนไหว" และไม่มี inline script/style (CSP)
  */
 
+import { initAura } from './aura.js';
+
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const CURTAIN_KEY = 'dx_curtain';
@@ -177,6 +179,7 @@ export function initCurtain() {
 }
 
 export function initEditorial() {
+  initAura(); // v3: แสง aura (pause นอกจอ, spotlight, ลำดับ reveal)
   initHeader();
   initDrawer();
   initCurtain();

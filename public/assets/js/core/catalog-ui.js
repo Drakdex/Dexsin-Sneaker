@@ -10,6 +10,7 @@
 
 import { h, formatTHB } from './dom.js';
 import { sneakerLineSvg, silhouetteFor } from './sneaker-art.js';
+import { auraRgba } from './aura.js';
 
 /** กลุ่มสี (product_colors.color_family) → ชื่อไทย + สีตัวอย่างของตัวกรอง */
 export const COLOR_FAMILIES = Object.freeze({
@@ -107,9 +108,13 @@ export function priceBlock(price, { large = false } = {}) {
       ? h('s', {}, h('span', { class: 'ed-sr' }, 'ราคาปกติ '), formatTHB(price.base)) : null);
 }
 
-/** สินค้าแบบ Editorial — ไม่มีกรอบการ์ด ทั้งชิ้นเป็นลิงก์ไปหน้ารายละเอียด */
+/**
+ * สินค้าบนแท่นแสง (v3) — ตอนปกติสงบ · hover: รองเท้ายกลอย + เอียง 3D, aura สีรองเท้าเรืองใต้รองเท้า,
+ * ขอบแสงวิ่งรอบการ์ด, spotlight ตามเมาส์ (initSpotlight ใน aura.js) · ทั้งชิ้นเป็นลิงก์ไปหน้ารายละเอียด
+ */
 export function productCard(p, { headingLevel = 3, eager = false } = {}) {
   const tags = badgeList(p, { limit: 2 });
+  const firstColor = (p.colors && p.colors[0]) || {};
   return h('a', {
     class: ['ed-tile', p.stockStatus === 'out_of_stock' ? 'is-soldout' : null],
     href: productUrl(p.slug),
@@ -117,7 +122,10 @@ export function productCard(p, { headingLevel = 3, eager = false } = {}) {
     'data-cinematic': true,
   },
   h('div', { class: 'ed-tile__media' },
-    h('div', { class: 'ed-plinth', 'data-tilt3d-target': true },
+    h('div', { class: 'ed-plinth', 'data-tilt3d-target': true, 'data-spotlight': true, style: { '--tile-aura': auraRgba(firstColor.hex, 0.62) } },
+      h('span', { class: 'ed-tile__aura', 'aria-hidden': 'true' }),
+      h('span', { class: 'ed-spot', 'aria-hidden': 'true' }),
+      h('span', { class: 'ed-tile__ring', 'aria-hidden': 'true' }),
       h('div', { class: 'ed-plinth__art' }, productMedia(p, null, { eager })),
       p.image ? null : placeholderTag(),
       h('span', { class: 'ed-tile__view', 'aria-hidden': 'true' }, 'ดูสินค้า'))),

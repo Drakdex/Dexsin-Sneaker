@@ -27,11 +27,12 @@ function makeSprite(rgb) {
 
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {{ count: (w:number,h:number)=>number }} options
+ * @param {{ count: (w:number,h:number)=>number, colors?: string[] }} options  colors = "r, g, b" (ตัวสุดท้ายใช้เป็นประกายสีขาว)
  */
-export function createParticleField(canvas, { count }) {
+export function createParticleField(canvas, { count, colors = COLORS }) {
   const ctx = canvas.getContext('2d', { alpha: true });
-  const sprites = COLORS.map(makeSprite);
+  const sprites = colors.map(makeSprite);
+  const accent = sprites.length - 1;
   let w = 0; let h = 0; let dpr = 1;
   let particles = [];
   let raf = 0;
@@ -50,7 +51,7 @@ export function createParticleField(canvas, { count }) {
     p.vy = -rand(0.12, 0.55);
     p.tw = rand(0, Math.PI * 2);
     p.tws = rand(0.6, 1.8);
-    p.c = Math.random() < 0.12 ? 3 : Math.floor(rand(0, 3));
+    p.c = Math.random() < 0.12 ? accent : Math.floor(rand(0, accent));
     return p;
   }
 

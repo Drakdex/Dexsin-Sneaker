@@ -5,8 +5,9 @@
  *        → รองเท้าปรากฏและหมุน 360° พร้อมแสง neon, particle, แสงสะท้อน → ปุ่ม ENTER EXPERIENCE
  *        → คลิก: cinematic transition เข้าสู่ /home
  *
- * รองเท้าเป็น "Layered Visual": สัญลักษณ์รองเท้าจากโลโก้ซ้อน 16 ชั้นในแกน Z ด้วย CSS 3D
+ * รองเท้าเป็น "Layered Visual": สัญลักษณ์รองเท้าเวกเตอร์ (mark-shoe.svg) ซ้อน 20 ชั้นในแกน Z ด้วย CSS 3D
  * (ไม่ใช่โมเดล 3D) — เมื่อมีภาพ 360° หรือโมเดลจริงสามารถเปลี่ยนเฉพาะส่วนนี้ได้
+ * v3: เปลี่ยนจาก PNG 277px (ขอบแตกเมื่อขยาย) เป็น SVG + ชั้นถี่ขึ้น ให้การหมุนเนียน และใช้แสง aura ชุดเดียวกับหน้าร้าน
  */
 
 import {
@@ -27,6 +28,10 @@ const store = {
   set(area, key, value) { try { window[area].setItem(key, value); } catch { /* private mode */ } },
 };
 const markSeen = () => store.set('localStorage', SEEN_KEY, String(Date.now()));
+// สีของชั้นรองเท้า (ต้องประกาศก่อน run() ด้านล่าง)
+const DEEP = [46, 16, 101];    // #2E1065
+const VIOLET = [124, 58, 237]; // #7C3AED
+const NEON = [168, 85, 247];   // #A855F7
 
 // ---------------------------------------------------------------- 1. ผู้ที่เคยดูแล้ว → ไปหน้าแรกทันที
 const saveData = Boolean(navigator.connection && navigator.connection.saveData);
@@ -37,19 +42,28 @@ if (shouldAutoSkip({ now: Date.now(), seenAt: store.get('localStorage', SEEN_KEY
 }
 
 // ---------------------------------------------------------------- layered shoe
-function buildShoe(container, layers) {
-  const deep = [76, 29, 149];   // #4C1D95
-  const neon = [168, 85, 247];  // #A855F7
+/**
+ * สัญลักษณ์รองเท้าเวกเตอร์ (mark-shoe.svg) ซ้อนเป็นชั้นในแกน Z
+ * ชั้นห่างกัน `gap` px (< 1px) → ด้านข้างต่อเนื่องเป็นเนื้อเดียวขณะหมุน ไม่เห็นเป็นขั้นบันได
+ * สีไล่จากม่วงลึก (หลัง) → ม่วงไฟฟ้า → ม่วงนีออน (หน้า) · ชั้นหน้าสุดขาว-ม่วงอ่อนพร้อมแถบแสง
+ */
+function mix(a, b, t) { return a.map((c, k) => Math.round(c + (b[k] - c) * t)); }
+
+function buildShoe(container, layers, { gap = 0.9, glow = false } = {}) {
+  const depth = (layers - 1) * gap;
+  if (glow) {
+    container.append(h('span', { class: 'shoe__layer shoe__layer--glow', style: { '--z': `${(-depth / 2 - 2).toFixed(2)}px` } }));
+  }
   for (let i = 0; i < layers; i += 1) {
     const t = layers === 1 ? 1 : i / (layers - 1); // 0 = ชั้นหลังสุด, 1 = หน้า
     const front = i === layers - 1;
-    const rgb = deep.map((c, k) => Math.round(c + (neon[k] - c) * t));
+    const rgb = t < 0.6 ? mix(DEEP, VIOLET, t / 0.6) : mix(VIOLET, NEON, (t - 0.6) / 0.4);
     container.append(h('span', {
       class: ['shoe__layer', front ? 'shoe__layer--front' : null],
       style: {
-        '--z': `${((i - (layers - 1) / 2) * 1.7).toFixed(2)}px`,
+        '--z': `${(i * gap - depth / 2).toFixed(2)}px`,
         '--tint': `rgb(${rgb.join(', ')})`,
-        '--a': (0.35 + 0.65 * t).toFixed(2),
+        '--a': front ? '1' : (0.75 + 0.25 * t).toFixed(2),
       },
     }));
   }
@@ -65,7 +79,7 @@ function loadAssets(onProgress) {
     img.src = src;
   });
   tasks.push(imageTask(document.querySelector('.intro-logo img').currentSrc || '/assets/images/brand/logo-light.png'));
-  tasks.push(imageTask('/assets/images/brand/mark-shoe.png'));
+  tasks.push(imageTask('/assets/images/brand/mark-shoe.svg'));
   if (document.fonts && document.fonts.load) {
     tasks.push(Promise.all([
       document.fonts.load('600 1em Prompt'),
@@ -89,7 +103,7 @@ function go(url, { cinematic }) {
   markSeen();
   store.set('sessionStorage', ARRIVAL_KEY, cinematic ? 'enter' : 'skip');
   body.classList.add(cinematic ? 'is-leaving' : 'is-skipping');
-  if (cinematic && particles) particles.warp(LEAVE_MS);
+  if (cinematic && particles) particles.setIntensity(1); // แสงสว่างขึ้นตอนรองเท้าพุ่งออก (ไม่ใช้ warp ที่พุ่งเข้าหาจอ)
   const wait = reduced ? 120 : (cinematic ? LEAVE_MS : SKIP_MS);
   setTimeout(() => window.location.assign(url), wait);
 }
@@ -97,8 +111,8 @@ function go(url, { cinematic }) {
 function run() {
   const shoe = document.querySelector('[data-shoe]');
   const reflect = document.querySelector('[data-shoe-reflect]');
-  buildShoe(shoe, 16);
-  buildShoe(reflect, 5);
+  buildShoe(shoe, 20, { gap: 0.9, glow: true });
+  buildShoe(reflect, 6, { gap: 2.4 });
 
   const canvas = document.querySelector('[data-particles]');
   if (!reduced && canvas && canvas.getContext) {

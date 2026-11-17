@@ -1,17 +1,29 @@
 /* =============================================================================
-   DEXSIN SNEAKER — Cinematic Intro (หน้า /)
+   DEXSIN SNEAKER — Cinematic Intro (หน้า /) · Design v3 Aura (โทนม่วงดำ)
    File: public/assets/css/pages/intro.css
    ขั้นตอนถูกควบคุมด้วย class บน <body> ที่ intro.js เพิ่มตามเวลา:
      is-loading → is-started → is-logo → is-welcome → is-shoe → is-ready → (is-leaving | is-skipping)
-   รองเท้า = Layered Visual (สัญลักษณ์จากโลโก้ 16 ชั้นในแกน Z) ไม่ใช่โมเดล 3D
+   รองเท้า = Layered Visual: สัญลักษณ์รองเท้าแบบเวกเตอร์ (mark-shoe.svg) ซ้อน 20 ชั้นในแกน Z ห่างกันไม่ถึง 1px
+   → ขอบคมทุกขนาดจอ และด้านข้างต่อเนื่องเป็นเนื้อเดียวขณะหมุน (ไม่ใช่โมเดล 3D)
+   แสง aura ใช้ชุดเดียวกับหน้าร้าน (editorial/aura.css)
    ============================================================================= */
 
 .intro {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: #060607;
-  background-image: none;
+  background-color: #050408;
+  background-image: radial-gradient(60% 50% at 50% 62%, rgba(59, 7, 100, 0.55), transparent 75%);
+}
+/* เกรนฟิล์มบาง ๆ กันแสงเป็นแถบ */
+.intro::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ---- Particle canvas -------------------------------------------------------- */
@@ -37,20 +49,19 @@
   place-content: center;
   justify-items: center;
   gap: var(--space-3);
-  background: #060607;
+  background: #050408;
   transition: opacity 500ms var(--ease-out), visibility 0s linear 500ms;
 }
-.intro-loader__bar { width: 168px; height: 2px; background: rgba(255, 255, 255, 0.1); border-radius: 2px; overflow: hidden; }
+.intro-loader__bar { width: 168px; height: 2px; background: rgba(233, 213, 255, 0.1); border-radius: 2px; overflow: hidden; }
 .intro-loader__bar span {
   display: block;
   height: 100%;
-  background: var(--gradient-accent);
-  box-shadow: 0 0 10px var(--dx-neon);
+  background: linear-gradient(90deg, #6D28D9, #A855F7, #E9D5FF);
   transform-origin: left;
   transform: scaleX(var(--p));
   transition: transform 300ms var(--ease-out);
 }
-.intro-loader__text { font-size: var(--text-xs); color: var(--color-text-muted); letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.intro-loader__text { font-size: var(--text-xs); color: #A1A1AA; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
 body:not(.is-loading) .intro-loader { opacity: 0; visibility: hidden; }
 
 /* ---- Skip ----------------------------------------------------------------- */
@@ -60,17 +71,17 @@ body:not(.is-loading) .intro-loader { opacity: 0; visibility: hidden; }
   right: max(var(--space-5), env(safe-area-inset-right));
   z-index: 30;
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid rgba(233, 213, 255, 0.22);
   border-radius: var(--radius-pill);
-  background: rgba(8, 8, 8, 0.5);
+  background: rgba(12, 9, 18, 0.55);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  color: var(--color-text-muted);
+  color: #D4D4D8;
   font-size: var(--text-sm);
   text-decoration: none;
   transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), opacity 300ms var(--ease-out);
 }
-.intro-skip:hover { color: var(--dx-white); border-color: rgba(255, 255, 255, 0.4); }
+.intro-skip:hover { color: #FFF; border-color: rgba(196, 181, 253, 0.6); }
 
 /* ---- Layout --------------------------------------------------------------- */
 .intro-main {
@@ -83,10 +94,10 @@ body:not(.is-loading) .intro-loader { opacity: 0; visibility: hidden; }
   padding: clamp(3.5rem, 9vh, 6rem) var(--container-pad) clamp(2rem, 7vh, 4.5rem);
   text-align: center;
 }
-.intro-title { display: flex; flex-direction: column; align-items: center; gap: clamp(0.9rem, 2.4vh, 1.5rem); font-weight: 600; }
+.intro-title { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: clamp(0.9rem, 2.4vh, 1.5rem); font-weight: 600; }
 
-/* 2. โลโก้: เผยจากซ้ายไปขวา + ชัดขึ้นจากเบลอ + แสง neon แวบหนึ่ง */
-.intro-logo { display: block; opacity: 0; clip-path: inset(0 100% 0 0); filter: blur(10px); }
+/* 2. โลโก้: เผยจากซ้ายไปขวา + แสงม่วงแวบหนึ่ง */
+.intro-logo { display: block; opacity: 0; clip-path: inset(0 100% 0 0); }
 .intro-logo img { width: clamp(210px, 34vw, 440px); height: auto; }
 .is-logo .intro-logo { animation: intro-logo-in 1.1s var(--ease-out) forwards, intro-logo-glow 1.6s var(--ease-out) 0.9s both; }
 
@@ -98,23 +109,22 @@ body:not(.is-loading) .intro-loader { opacity: 0; visibility: hidden; }
   font-size: clamp(0.78rem, 0.55rem + 0.9vw, 1.12rem);
   letter-spacing: 0.34em;
   margin-right: -0.34em; /* ชดเชย tracking ตัวสุดท้ายให้อยู่กลางจริง */
-  color: rgba(255, 255, 255, 0.86);
+  color: rgba(245, 243, 255, 0.88);
 }
 .intro-welcome > span {
   display: inline-block;
   opacity: 0;
   transform: translateY(0.7em);
-  filter: blur(6px);
-  transition: opacity 600ms var(--ease-out), transform 700ms var(--ease-out), filter 600ms var(--ease-out);
+  transition: opacity 600ms var(--ease-out), transform 700ms var(--ease-out);
 }
-.is-welcome .intro-welcome > span { opacity: 1; transform: none; filter: none; }
+.is-welcome .intro-welcome > span { opacity: 1; transform: none; }
 .intro-welcome > span:nth-child(2) { transition-delay: 90ms; }
 .intro-welcome > span:nth-child(3) { transition-delay: 180ms; }
 .intro-welcome > span:nth-child(4) { transition-delay: 270ms; }
 .intro-welcome > span:nth-child(5) { transition-delay: 360ms; }
 .intro-welcome > span:nth-child(6) { transition-delay: 450ms; }
 
-/* ---- 4–6. Stage: รองเท้า ---------------------------------------------------- */
+/* ---- 4–6. Stage: รองเท้าบนแท่นแสง ------------------------------------------- */
 .intro-stage {
   position: relative;
   width: 100%;
@@ -124,31 +134,26 @@ body:not(.is-loading) .intro-loader { opacity: 0; visibility: hidden; }
   perspective: 1100px;
   perspective-origin: 50% 40%;
 }
-.intro-spot {
-  position: absolute;
-  width: min(80vw, 620px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(139, 92, 246, 0.34) 0%, rgba(168, 85, 247, 0.08) 38%, transparent 66%);
-  filter: blur(8px);
-  opacity: 0;
-  transform: scale(0.6);
-  transition: opacity 1.4s var(--ease-out), transform 1.6s var(--ease-out);
-}
-.is-shoe .intro-spot { opacity: 1; transform: scale(1); animation: intro-breathe 4.5s var(--ease-in-out) 1.6s infinite; }
+/* aura ชุดเดียวกับหน้าร้าน — ค่อย ๆ สว่างขึ้นเมื่อรองเท้าปรากฏ */
+.intro-aura { inset: -10% -5%; opacity: 0; transform: scale(0.7); transition: opacity 1.6s var(--ease-out), transform 2s var(--ease-out); }
+.is-shoe .intro-aura { opacity: 1; transform: none; }
+.intro-aura .ed-aura__orb--a { left: 26%; top: 8%; width: 48%; height: 74%; }
+.intro-aura .ed-aura__orb--b { left: 36%; top: 26%; width: 40%; height: 60%; }
+.intro-aura .ed-aura__orb--c { left: 32%; top: 4%; width: min(36vw, 54vh); aspect-ratio: 1; height: auto; opacity: 0.6; }
 
 .intro-rig {
-  --shoe-w: clamp(220px, min(46vw, 52vh), 470px);
+  --shoe-w: clamp(220px, min(46vw, 50vh), 460px);
   position: relative;
+  z-index: 1;
   display: grid;
   justify-items: center;
   transform-style: preserve-3d;
   opacity: 0;
-  transform: translateY(90px) rotateX(48deg) scale(0.55);
-  transition: opacity 900ms var(--ease-out), transform 1.3s var(--ease-out);
+  transform: translateY(80px) rotateX(40deg) scale(0.6);
+  transition: opacity 900ms var(--ease-out), transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.is-shoe .intro-rig { opacity: 1; transform: translateY(0) rotateX(10deg) scale(1); }
-.is-ready .intro-rig { animation: intro-float 5s var(--ease-in-out) infinite; }
+.is-shoe .intro-rig { opacity: 1; transform: translateY(0) rotateX(8deg) scale(1); }
+.is-ready .intro-rig { animation: intro-float 6s ease-in-out infinite; }
 
 .intro-shoe {
   position: relative;
@@ -158,121 +163,181 @@ body:not(.is-loading) .intro-loader { opacity: 0; visibility: hidden; }
   will-change: transform;
 }
 /* 5. หมุน 360° หนึ่งรอบแบบ cinematic แล้วส่ายช้า ๆ ให้เห็นมิติ */
-.is-shoe .intro-shoe { animation: intro-spin 2.6s var(--ease-in-out) 0.3s both, intro-sway 7s var(--ease-in-out) 2.9s infinite alternate; }
+.is-shoe .intro-shoe:not(.intro-shoe--reflect) {
+  animation: intro-spin 2.8s cubic-bezier(0.65, 0, 0.25, 1) 0.25s both, intro-sway 8s ease-in-out 3.05s infinite alternate;
+}
 
 .shoe__layer {
   position: absolute;
   inset: 0;
-  background: var(--tint, var(--dx-neon));
+  background: var(--tint, #A855F7);
   opacity: var(--a, 1);
-  -webkit-mask: url("/assets/images/brand/mark-shoe.png") center / contain no-repeat;
-  mask: url("/assets/images/brand/mark-shoe.png") center / contain no-repeat;
+  -webkit-mask: url("/assets/images/brand/mark-shoe.svg") center / contain no-repeat;
+  mask: url("/assets/images/brand/mark-shoe.svg") center / contain no-repeat;
   transform: translateZ(var(--z, 0));
+  backface-visibility: visible;
 }
-/* 6. ชั้นหน้าสุด: ขาว + แถบแสงสะท้อนวิ่งผ่าน */
+/* ชั้นเรืองหลังสุด: เบลอนิ่ง (ไม่ animate filter) */
+.shoe__layer--glow { background: #A855F7; opacity: 0.75; filter: blur(14px); }
+/* 6. ชั้นหน้าสุด: ขาว → ม่วงอ่อน + แถบแสงวิ่งผ่าน (::after เลื่อนด้วย transform ใต้ mask เดียวกัน) */
 .shoe__layer--front {
   opacity: 1;
-  background: linear-gradient(110deg, #ffffff 0 40%, #f3e8ff 46%, #c4b5fd 50%, #f3e8ff 54%, #ffffff 60% 100%);
-  background-size: 320% 100%;
-  background-position: 100% 0;
-  filter: drop-shadow(0 0 5px rgba(168, 85, 247, 0.6)) drop-shadow(0 0 16px rgba(168, 85, 247, 0.28));
+  overflow: hidden;
+  background: linear-gradient(160deg, #FFFFFF 0%, #F5F3FF 40%, #E9D5FF 70%, #C4B5FD 100%);
 }
-.is-shoe .shoe__layer--front { animation: intro-sheen 3.4s var(--ease-in-out) 1.2s infinite; }
+.shoe__layer--front::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(100deg, transparent, rgba(168, 85, 247, 0.85) 45%, rgba(124, 58, 237, 0.9) 55%, transparent);
+  transform: translateX(-120%) skewX(-16deg);
+}
+.is-shoe .shoe__layer--front::after { animation: intro-sheen 4.2s cubic-bezier(0.65, 0, 0.35, 1) 1.4s infinite; }
 
-/* แสงสะท้อนบนพื้น */
+/* แท่นแสงใต้รองเท้า: แอ่งแสง + ขอบวงรี */
+.intro-pedestal {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--shoe-w) * 0.86);
+  width: calc(var(--shoe-w) * 1.05);
+  height: calc(var(--shoe-w) * 0.2);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(216, 180, 254, 0.5), rgba(124, 58, 237, 0.24) 55%, transparent);
+  pointer-events: none;
+}
+.intro-pedestal::before {
+  content: "";
+  position: absolute;
+  inset: 16% 4%;
+  border-radius: 50%;
+  border: 1px solid rgba(216, 180, 254, 0.5);
+  border-top-color: rgba(255, 255, 255, 0.75);
+  border-bottom-color: rgba(109, 40, 217, 0.2);
+}
+
+/* แสงสะท้อนบนพื้นมันวาว — คม ไม่เบลอ (ไม่ต้อง blur ใหม่ทุกเฟรมขณะหมุน) */
 .intro-reflection {
-  margin-top: calc(var(--shoe-w) * -0.06);
+  margin-top: calc(var(--shoe-w) * -0.02);
   transform: scaleY(-1);
-  opacity: 0.32;
-  filter: blur(1.5px);
-  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 55%);
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 55%);
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 50%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 50%);
   pointer-events: none;
 }
 .intro-shoe--reflect { width: var(--shoe-w); }
-.intro-rig::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: calc(var(--shoe-w) * 0.9);
-  width: calc(var(--shoe-w) * 0.95);
-  height: calc(var(--shoe-w) * 0.12);
-  transform: translateX(-50%) rotateX(80deg);
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(168, 85, 247, 0.4) 0%, rgba(168, 85, 247, 0.07) 45%, transparent 70%);
-  filter: blur(4px);
-}
+.is-shoe .intro-shoe--reflect { animation: intro-spin 2.8s cubic-bezier(0.65, 0, 0.25, 1) 0.25s both, intro-sway 8s ease-in-out 3.05s infinite alternate; }
 .intro-static-shoe { display: none; }
 
 /* ---- 7. ENTER EXPERIENCE --------------------------------------------------- */
 .intro-cta {
+  position: relative;
+  z-index: 2;
   opacity: 0;
   transform: translateY(18px);
   pointer-events: none;
   transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
 }
 .is-ready .intro-cta { opacity: 1; transform: none; pointer-events: auto; }
-.intro-enter.dx-btn {
-  min-width: 248px;
-  border-radius: 2px;
-  background: #ECE7DD;
-  color: #060607;
-  letter-spacing: 0.16em;
-  font-weight: 600;
-  box-shadow: none;
-}
-.intro-enter.dx-btn:hover { background: #8B5CF6; color: #060607; }
-.is-ready .intro-enter { animation: intro-cta-glow 2.8s var(--ease-in-out) 0.8s infinite; }
+.intro-enter.ed-btn { min-width: 260px; min-height: 58px; letter-spacing: 0.18em; font-weight: 600; text-decoration: none; }
+/* ปุ่มเข้าเว็บ: แสงไหลวนรอบขอบตลอด เพื่อชวนกด */
+.is-ready .intro-enter::before { opacity: 1; animation-play-state: running; }
 
-/* ---- 8. Transition ออกจาก intro ------------------------------------------- */
+/* ---- 8. Transition ออกจาก intro (กด ENTER) ---------------------------------
+   รองเท้าย่อตัวนิดหนึ่งแล้วพุ่งออกขวา (ทิศเดียวกับเส้นความเร็วของโลโก้) ทิ้งแถบแสงไว้ข้างหลัง
+   → ม่านแสงม่วงกวาดขึ้นจากล่าง (แบบเดียวกับม่านเปลี่ยนหน้าในร้าน) → หน้าแรกเปิดม่านต่อ (site.js playArrival)
+   ไม่ขยายรองเท้าเข้าหาจอ · ใช้ transform/opacity ทั้งหมด · รวม 1 วินาที (LEAVE_MS) */
+/* แถบแสงติดอยู่หลังรองเท้า (อยู่ใน .intro-rig จึงวิ่งไปด้วยกัน) แล้วยืดยาวไปทางซ้ายตามความเร็ว */
+.intro-trail {
+  position: absolute;
+  right: 50%;
+  top: calc(var(--shoe-w) * 0.62);
+  width: 120vw;
+  height: calc(var(--shoe-w) * 0.34);
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(109, 40, 217, 0.3) 40%, rgba(168, 85, 247, 0.7) 78%, rgba(233, 213, 255, 0.55) 92%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+  transform-origin: right center;
+  transform: translateY(-50%) scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.is-leaving .intro-trail { animation: intro-trail 700ms linear forwards; }
+.is-leaving .intro-rig { animation: intro-dash 700ms linear forwards; }
+.is-leaving .intro-reflection { opacity: 0; transition: opacity 200ms ease-out; }
+.is-leaving .intro-pedestal { animation: intro-pedestal-out 700ms ease-out forwards; }
+.is-leaving .intro-aura { transform: translateX(12%); opacity: 0; transition: transform 900ms cubic-bezier(0.55, 0, 0.75, 0.2), opacity 700ms ease-in 150ms; }
+
 .intro-veil {
+  --band: 38vh;
   position: fixed;
   inset: 0;
   z-index: 40;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle at 50% 55%, rgba(168, 85, 247, 0.85) 0%, rgba(139, 92, 246, 0.35) 22%, var(--dx-black) 62%);
+  background: radial-gradient(42% 36% at 50% 50%, rgba(109, 40, 217, 0.32), rgba(59, 7, 100, 0.12) 55%, transparent 75%), #050408;
+  transform: translateY(calc(100% + var(--band)));
 }
-.intro-veil::after { content: ""; position: absolute; inset: 0; background: #060607; opacity: 0; }
-.is-leaving .intro-veil { animation: intro-veil 1s var(--ease-in-out) forwards; }
-.is-leaving .intro-veil::after { animation: intro-veil-black 1s linear forwards; }
-.is-skipping .intro-veil { background: #060607; opacity: 1; transition: opacity 300ms var(--ease-out); }
+.intro-veil::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: var(--band);
+  background: linear-gradient(to top, rgba(168, 85, 247, 0.9), rgba(109, 40, 217, 0.45) 22%, rgba(216, 180, 254, 0.12) 55%, transparent);
+}
+.is-leaving .intro-veil { animation: intro-curtain 480ms cubic-bezier(0.7, 0, 0.3, 1) 520ms forwards; }
+.is-skipping .intro-veil { transform: none; opacity: 1; transition: opacity 300ms var(--ease-out); }
+.is-skipping .intro-veil::before { display: none; }
 .is-leaving .intro-title,
 .is-leaving .intro-cta,
 .is-leaving .intro-skip { opacity: 0; transform: translateY(-16px); transition: opacity 320ms var(--ease-out), transform 420ms var(--ease-out); }
-.is-leaving .intro-rig {
-  animation: none;
-  opacity: 0;
-  transform: translateY(-4vh) rotateX(0deg) scale(2.6);
-  filter: blur(12px);
-  transition: transform 950ms cubic-bezier(0.7, 0, 0.84, 0), opacity 700ms ease-in 250ms, filter 700ms ease-in 200ms;
-}
-.is-leaving .intro-spot { transform: scale(2.4); opacity: 0; transition: transform 1s ease-in, opacity 800ms ease-in 200ms; }
 
 /* ---- Keyframes ------------------------------------------------------------ */
 @keyframes intro-logo-in {
-  to { opacity: 1; clip-path: inset(0 0 0 0); filter: blur(0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
 }
 @keyframes intro-logo-glow {
   0%, 100% { filter: drop-shadow(0 0 0 rgba(168, 85, 247, 0)); }
   35% { filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.9)); }
 }
 @keyframes intro-spin { from { transform: rotateY(-360deg); } to { transform: rotateY(0deg); } }
-@keyframes intro-sway { from { transform: rotateY(-24deg); } to { transform: rotateY(24deg); } }
-@keyframes intro-sheen { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
-@keyframes intro-float { 0%, 100% { transform: translateY(0) rotateX(10deg); } 50% { transform: translateY(-10px) rotateX(10deg); } }
-@keyframes intro-breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: 0.8; } }
-@keyframes intro-cta-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(236, 231, 221, 0); } 50% { box-shadow: 0 0 0 6px rgba(236, 231, 221, 0.08); } }
-@keyframes intro-veil {
-  0% { opacity: 0; transform: scale(0.4); }
-  45%, 100% { opacity: 1; transform: scale(1); }
+@keyframes intro-sway { from { transform: rotateY(-20deg); } to { transform: rotateY(20deg); } }
+@keyframes intro-sheen { 0% { transform: translateX(-120%) skewX(-16deg); } 45%, 100% { transform: translateX(380%) skewX(-16deg); } }
+@keyframes intro-float { 0%, 100% { transform: translateY(0) rotateX(8deg); } 50% { transform: translateY(-12px) rotateX(8deg); } }
+/* รองเท้า: ย่อตัวไปทางซ้าย (เตรียมออกตัว) → พุ่งออกขวาพ้นจอ เอียงไปข้างหน้าเล็กน้อยตามแรงส่ง */
+@keyframes intro-dash {
+  0% { transform: translateY(0) rotateX(8deg); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  22% { transform: translate(-7%, 2%) rotateX(8deg) rotateZ(5deg); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.3); }
+  100% { transform: translate(125vw, -3%) rotateX(8deg) rotateZ(-6deg); }
 }
-@keyframes intro-veil-black { 0%, 45% { opacity: 0; } 100% { opacity: 1; } }
+/* ยืดตามระยะที่รองเท้าวิ่งไป (ใช้จังหวะเดียวกับ intro-dash) */
+@keyframes intro-trail {
+  0%, 22% { transform: translateY(-50%) scaleX(0); opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.3); }
+  35% { opacity: 1; }
+  100% { transform: translateY(-50%) scaleX(1); opacity: 0.85; }
+}
+@keyframes intro-pedestal-out {
+  0% { opacity: 1; transform: translateX(-50%); }
+  25% { opacity: 1; transform: translateX(-50%) scaleX(1.12); }
+  100% { opacity: 0; transform: translateX(-50%) scaleX(0.6); }
+}
+@keyframes intro-curtain {
+  from { opacity: 1; transform: translateY(calc(100% + var(--band))); }
+  to { opacity: 1; transform: none; }
+}
 
 /* ---- Small / short screens ----------------------------------------------- */
 @media (max-width: 479px) {
   .intro-welcome { letter-spacing: 0.22em; margin-right: -0.22em; max-width: 18em; line-height: 2; }
-  .intro-enter { min-width: 0; width: min(100%, 300px); }
+  .intro-enter.ed-btn { min-width: 0; width: min(100%, 300px); }
+  .intro-aura .ed-aura__orb--a { left: 8%; width: 84%; }
+  .intro-aura .ed-aura__orb--b { left: 20%; width: 70%; }
 }
 @media (max-height: 560px) {
   .intro-main { padding-top: var(--space-6); padding-bottom: var(--space-5); }
@@ -283,7 +348,10 @@ body:not(.is-loading) .intro-loader { opacity: 0; visibility: hidden; }
 
 /* ---- Reduced motion: แสดงฉากนิ่งทันที ------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
-  .intro-shoe, .is-shoe .intro-shoe, .is-ready .intro-rig, .shoe__layer--front, .intro-spot, .is-ready .intro-enter { animation: none !important; }
+  .intro-shoe, .is-shoe .intro-shoe, .is-shoe .intro-shoe:not(.intro-shoe--reflect), .is-shoe .intro-shoe--reflect,
+  .is-ready .intro-rig, .is-shoe .shoe__layer--front::after, .is-ready .intro-enter::before,
+  .is-leaving .intro-rig, .is-leaving .intro-trail, .is-leaving .intro-pedestal { animation: none !important; }
   .intro-shoe { transform: rotateY(-20deg); }
-  .intro-logo { clip-path: none; filter: none; }
+  .shoe__layer--front::after { display: none; }
+  .intro-logo { clip-path: none; }
 }

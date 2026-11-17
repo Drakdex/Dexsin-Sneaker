@@ -67,11 +67,14 @@ test('index.html contains every step of the cinematic sequence', () => {
   assert.ok(fs.existsSync(path.join(PUBLIC, 'home.html')), 'ENTER destination exists');
 });
 
-test('intro.css: 3D perspective, 360° spin, reduced-motion fallback, short-screen layout', () => {
+test('intro.css: 3D perspective, 360° spin (SVG mark), reduced-motion fallback, short-screen layout', () => {
   assert.match(css, /perspective:\s*1100px/);
   assert.match(css, /transform-style:\s*preserve-3d/);
   assert.match(css, /@keyframes intro-spin \{ from \{ transform: rotateY\(-360deg\); \} to \{ transform: rotateY\(0deg\); \} \}/);
-  assert.match(css, /mask:\s*url\("\/assets\/images\/brand\/mark-shoe\.png"\)/, 'layered visual from the brand mark');
+  assert.match(css, /mask:\s*url\("\/assets\/images\/brand\/mark-shoe\.svg"\)/, 'layered visual from the vector brand mark (คมทุกขนาด)');
+  const svg = fs.readFileSync(path.join(PUBLIC, 'assets/images/brand/mark-shoe.svg'), 'utf8');
+  assert.match(svg, /viewBox="0 0 277 255"/, 'สัดส่วนเดียวกับ mark-shoe.png เดิม');
+  assert.doesNotMatch(svg, /<script|on\w+=/i, 'SVG ไม่มีสคริปต์');
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css, /@media \(max-height: 560px\)/);
 });

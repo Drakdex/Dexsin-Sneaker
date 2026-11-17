@@ -251,6 +251,20 @@ describe('สแกนโค้ด', () => {
     assert.deepEqual(Object.keys(UPLOAD_IMAGE_TYPES).sort(), ['image/gif', 'image/jpeg', 'image/png', 'image/webp'], 'ไม่รับ SVG/HTML (เสี่ยง XSS)');
   });
 
+  test('10.2 คำขอพร้อมกัน: transaction ที่ "นับก่อนแล้วค่อยเพิ่ม" เรียก lock เป็นคำสั่งแรก (ก่อน SELECT ใด ๆ — snapshot ของ InnoDB จะเกิดหลังได้ล็อก)', () => {
+    const first = (file, fn, locks) => {
+      const src = fs.readFileSync(path.join(ROOT, 'server/services', file), 'utf8');
+      const start = src.indexOf(`async function ${fn}(`);
+      assert.ok(start >= 0, `${file}: ${fn}`);
+      const tx = src.indexOf('db.withTransaction(async (tx) => {', start);
+      const body = src.slice(tx, tx + 600).split('\n').slice(1).map((l) => l.trim()).filter((l) => l && !l.startsWith('//'));
+      assert.deepEqual(body.slice(0, locks.length), locks.map((l) => `await ${l};`), `${file} ${fn}: ${body.slice(0, 3).join(' | ')}`);
+    };
+    first('checkout.service.js', 'placeOrder', ['lockMember(tx, userId)']);
+    first('rewards.service.js', 'redeem', ['lockMember(tx, userId)']);
+    first('booking.service.js', 'create', ['lockBookingSlots(tx)', 'lockMember(tx, userId)']);
+  });
+
   test('ไฟล์ .env ไม่ถูกเสิร์ฟ: อยู่นอก public และอยู่ใน .gitignore', () => {
     assert.ok(!fs.existsSync(path.join(ROOT, 'public/.env')));
     assert.match(fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8'), /^\.env$/m);

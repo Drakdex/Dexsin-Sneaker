@@ -38,6 +38,7 @@ node tools/preview/preview-server.js  # หน้าเว็บ + API จริ
 - สต็อก: `available = quantity_on_hand - quantity_reserved` · เปลี่ยนสต็อกผ่าน `server/services/inventory.js` เท่านั้น (`reserve` / `release` / `sell` ภายใน transaction, UPDATE แบบมีเงื่อนไข เรียงตาม variant_id, บันทึก `inventory_movements`)
 - ชำระเงินสำเร็จ → `checkout.markPaid(tx, orderId, { by })` (ตัดสต็อก, sold_count, คะแนน, โบนัสวันเกิด) — Admin Phase 8 ต้องเรียกตัวนี้ ห้ามเขียนซ้ำ
 - ยกเลิกคำสั่งซื้อ → `checkout.cancelOrder(tx, order, { by, reason })` · ปิดการจอง → `bookings.close(tx, booking, { status, from })`
+- คำขอพร้อมกัน: ถ้า transaction ตรวจแบบ "นับก่อนแล้วค่อยเพิ่ม" (COUNT → INSERT เช่นสิทธิ์ต่อคน ความจุช่วงเวลา) ต้องเรียก `lockMember(tx, userId)` / `lockBookingSlots(tx)` จาก `server/services/locks.js` เป็น**คำสั่งแรก**ของ transaction · การนับที่ตัดด้วย UPDATE แบบมีเงื่อนไข (คะแนน สต็อก used_count) ปลอดภัยอยู่แล้ว · ทดสอบจริงบน MySQL ใน `tests/integration/race.test.js`
 - Route → validator (`server/validators/*`, `v.*` จาก `server/utils/validator.js`) → controller → service · error ใช้ `AppError.*` · response ใช้ `ok()` / `created()`
 - หน้าเว็บ: ไฟล์ `public/<page>.html` เสิร์ฟที่ `/<page>` · สคริปต์ `public/assets/js/pages/<page>.js` · module กลางใน `js/core/`
 - หน้าใหม่ใช้โครง header/drawer/footer เดียวกัน — สร้างด้วย `tools/page-shell.py` (`page(path, title, desc, page_css, js, current, main)`) หรือคัดลอกจากหน้าที่มีอยู่

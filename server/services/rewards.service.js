@@ -15,6 +15,7 @@
 const AppError = require('../utils/AppError');
 const time = require('../utils/storeTime');
 const { randomCode, birthdayInScope } = require('./checkout.service');
+const { lockMember } = require('./locks');
 
 const truthy = (v) => v === 1 || v === true;
 
@@ -70,6 +71,8 @@ function createRewardsService({ db, now = () => new Date(), timezone = '+07:00' 
 
   async function redeem(userId, rewardId) {
     const result = await db.withTransaction(async (tx) => {
+      // 10.2: กดแลกซ้ำพร้อมกัน → คำขอที่ 2 รอ แล้วนับสิทธิ์ต่อคน (per_user_limit) รวมรายการที่เพิ่งแลกด้วย
+      await lockMember(tx, userId);
       const at = now();
       const r = await tx.queryOne('SELECT * FROM rewards WHERE id = ?', [rewardId]);
       if (!r || !live(r, stamp(at))) throw AppError.notFound('ไม่พบของรางวัลนี้', 'REWARD_NOT_FOUND');

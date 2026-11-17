@@ -16,6 +16,7 @@ const time = require('../utils/storeTime');
 const inventory = require('./inventory');
 const { isSellable } = require('./cart.service');
 const { randomCode } = require('./checkout.service');
+const { lockMember, lockBookingSlots } = require('./locks');
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const ACTIVE = ['pending', 'confirmed', 'ready'];
@@ -130,6 +131,9 @@ function createBookingService({ db, settings, now = () => new Date(), timezone =
     }
 
     const number = await db.withTransaction(async (tx) => {
+      // 10.2: นับ "การจองที่เปิดอยู่ต่อคน" และ "ความจุช่วงเวลา" แล้วค่อยเพิ่ม → ต้องทำทีละคำขอ
+      await lockBookingSlots(tx);
+      await lockMember(tx, userId);
       const v = await tx.queryOne(
         `SELECT pv.id, pv.is_active AS variant_active, pc.is_active AS color_active, p.status, p.is_bookable, p.name,
                 p.base_price, p.sale_price, s.label AS size_label, b.is_active AS brand_active, cat.is_active AS category_active

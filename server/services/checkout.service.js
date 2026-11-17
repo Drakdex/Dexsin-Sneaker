@@ -22,6 +22,7 @@ const time = require('../utils/storeTime');
 const inventory = require('./inventory');
 const { discountFor, eligibleSubtotal, totals, pointsFor } = require('./pricing');
 const { isConfigured } = require('./settings.service');
+const { lockMember } = require('./locks');
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PAYMENT_METHODS = ['bank_transfer', 'promptpay', 'card_demo'];
@@ -171,6 +172,8 @@ function createCheckoutService({ db, settings, cart, now = () => new Date(), tim
 
     const at = now();
     const orderId = await db.withTransaction(async (tx) => {
+      // 10.2: กดสั่งซื้อซ้ำพร้อมกัน (2 แท็บ) → คำขอที่ 2 รอแล้วเห็นตะกร้าว่าง/สิทธิ์รหัสส่วนลดต่อคนที่ใช้ไปแล้ว
+      await lockMember(tx, userId);
       const c = await compute(tx, userId, { promoCode, useBirthday }, at);
       const placed = stamp(at);
       const due = stamp(time.addMinutes(at, Number(c.s['order.payment_window_hours'] ?? 24) * 60));

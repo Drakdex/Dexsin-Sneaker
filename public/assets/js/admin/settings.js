@@ -180,7 +180,20 @@ function groupForm(g) {
   return h('section', { class: 'adm-section adm-settings__group', id: `g-${g.id}`, 'aria-labelledby': `g-${g.id}-title` },
     h('h2', { class: 'adm-subtitle', id: `g-${g.id}-title` }, g.title),
     g.intro ? h('p', { class: 'ed-caption' }, g.intro) : null,
-    form);
+    form,
+    g.id === 'payment' ? promptpayPreview() : null);
+}
+
+/** QR พร้อมเพย์ตัวอย่าง (ไม่ระบุยอด) จากค่าที่บันทึกแล้ว — ให้เจ้าของสแกนตรวจชื่อผู้รับ */
+function promptpayPreview() {
+  const it = items.get('payment.promptpay_id');
+  if (!it || it.placeholder || !/^(0\d{9}|\d{13})$/.test(String(it.value || ''))) return null;
+  return h('div', { class: 'adm-ppqr' },
+    h('img', { class: 'cx-ppqr__img', src: `/api/v1/admin/settings/promptpay-qr?v=${encodeURIComponent(it.updatedAt || '')}`, width: 180, height: 180, alt: `QR พร้อมเพย์ของร้าน (${it.value})` }),
+    h('div', {},
+      h('h3', { class: 'adm-action__title' }, 'ตรวจ QR พร้อมเพย์'),
+      h('p', { class: 'ed-caption' }, 'สแกนด้วยแอปธนาคารของคุณ แล้วตรวจว่า "ชื่อผู้รับ" เป็นชื่อร้าน/ชื่อของคุณ จากนั้นกดยกเลิก (ไม่ต้องโอน)'),
+      h('p', { class: 'ed-caption adm-muted' }, 'ลูกค้าจะเห็น QR แบบนี้ในหน้าคำสั่งซื้อ โดยระบบใส่ยอดเงินของคำสั่งซื้อให้อัตโนมัติ')));
 }
 
 function drawStatus(s) {

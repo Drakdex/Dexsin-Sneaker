@@ -95,6 +95,10 @@ a.adm-stat__num:hover { text-decoration: underline; text-underline-offset: 6px; 
 .ed-btn.adm-btn--danger { background: #B42318; border-color: #B42318; color: #FFF; }
 .ed-btn.adm-btn--danger::before { background: #8F1C13; }
 .ed-link.adm-link--danger { color: #FDA29B; }
+/* ตัวอย่าง QR พร้อมเพย์ในตั้งค่าร้าน */
+.adm-ppqr { display: flex; flex-wrap: wrap; gap: var(--ed-s-5); align-items: center; margin-top: var(--ed-s-5); padding-top: var(--ed-s-5); border-top: 1px solid var(--ed-line); }
+.adm-ppqr .cx-ppqr__img { width: 180px; height: 180px; padding: 8px; background: #FFFFFF; border-radius: 6px; image-rendering: pixelated; }
+.adm-ppqr > div { flex: 1 1 240px; min-width: 0; }
 .adm-danger-zone summary { cursor: pointer; color: var(--ed-danger); font-size: var(--ed-t-sm); }
 .adm-danger-zone[open] summary { margin-bottom: var(--ed-s-4); }
 .adm-slip__body { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: var(--ed-s-5); align-items: start; }

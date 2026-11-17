@@ -27,15 +27,17 @@ const store = {
   get(area, key) { try { return window[area].getItem(key); } catch { return null; } },
   set(area, key, value) { try { window[area].setItem(key, value); } catch { /* private mode */ } },
 };
-const markSeen = () => store.set('localStorage', SEEN_KEY, String(Date.now()));
+// sessionStorage: เข้าเว็บครั้งใหม่เล่น Intro ทุกครั้ง · แท็บเดิมไม่เล่นซ้ำ
+const markSeen = () => store.set('sessionStorage', SEEN_KEY, String(Date.now()));
 // สีของชั้นรองเท้า (ต้องประกาศก่อน run() ด้านล่าง)
 const DEEP = [46, 16, 101];    // #2E1065
 const VIOLET = [124, 58, 237]; // #7C3AED
 const NEON = [168, 85, 247];   // #A855F7
 
-// ---------------------------------------------------------------- 1. ผู้ที่เคยดูแล้ว → ไปหน้าแรกทันที
+// ---------------------------------------------------------------- 1. ดูแล้วในแท็บนี้ → ไปหน้าแรกทันที
 const saveData = Boolean(navigator.connection && navigator.connection.saveData);
-if (shouldAutoSkip({ now: Date.now(), seenAt: store.get('localStorage', SEEN_KEY), search: window.location.search, reducedData: saveData })) {
+store.set('localStorage', SEEN_KEY, ''); // ล้างค่าแบบเดิม (ข้าม 7 วัน) ที่อาจค้างในเบราว์เซอร์
+if (shouldAutoSkip({ now: Date.now(), seenAt: store.get('sessionStorage', SEEN_KEY), search: window.location.search, reducedData: saveData })) {
   window.location.replace(HOME_URL);
 } else {
   run();

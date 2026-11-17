@@ -54,6 +54,7 @@ router.get('/orders', auth, h(c.listOrders));
 router.get('/orders/:orderNumber', auth, validate({ params: V.orderParams }), h(c.getOrder));
 router.post('/orders/:orderNumber/cancel', auth, validate({ params: V.orderParams }), h(c.cancelOrder));
 router.post('/orders/:orderNumber/pay-demo', auth, validate({ params: V.orderParams }), h(c.payDemo));
+router.get('/orders/:orderNumber/promptpay-qr', auth, validate({ params: V.orderParams }), h(c.promptpayQr));
 router.post('/orders/:orderNumber/slip', auth, validate({ params: V.orderParams }),
   ...uploadImages({ context: 'payment_slip', field: 'slip' }), h(c.submitSlip));
 

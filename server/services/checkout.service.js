@@ -23,6 +23,7 @@ const inventory = require('./inventory');
 const { discountFor, eligibleSubtotal, totals, pointsFor } = require('./pricing');
 const { isConfigured } = require('./settings.service');
 const { lockMember } = require('./locks');
+const promptpay = require('../utils/promptpay');
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PAYMENT_METHODS = ['bank_transfer', 'promptpay', 'card_demo'];
@@ -472,10 +473,36 @@ function createCheckoutService({ db, settings, cart, now = () => new Date(), tim
       canCancel: o.status === 'pending_payment' && o.payment_status !== 'pending_review',
       canSubmitSlip: o.status === 'pending_payment' && ['unpaid', 'rejected'].includes(o.payment_status) && !!pay && ['bank_transfer', 'promptpay'].includes(pay.method),
       canPayDemo: o.status === 'pending_payment' && !!pay && pay.method === 'card_demo' && pay.status === 'pending',
+      // QR พร้อมเพย์ที่ใส่ยอดของคำสั่งซื้อนี้ (รูปมาจาก GET /orders/:no/promptpay-qr) — เฉพาะตอนรอชำระ/รอแนบใหม่
+      promptpayQr: qrAllowed(o, pay, options) ? {
+        url: `/api/v1/orders/${encodeURIComponent(o.order_number)}/promptpay-qr`,
+        amount: num(o.total_amount),
+        account: promptpay.maskId(options.find((x) => x.method === 'promptpay').promptpayId),
+      } : null,
     };
   }
 
-  return { paymentOptions, quote, placeOrder, payDemo, submitSlip, cancel, expireOverdue, markPaid, cancelOrder, listOrders, getOrder, birthdayStatus, addPoints };
+  function qrAllowed(o, pay, options) {
+    const opt = options.find((x) => x.method === 'promptpay');
+    return Boolean(opt && promptpay.accountOf(opt.promptpayId) && pay && pay.method === 'promptpay'
+      && o.status === 'pending_payment' && ['unpaid', 'rejected'].includes(o.payment_status));
+  }
+
+  /**
+   * payload QR พร้อมเพย์ของคำสั่งซื้อ (ยอด = total_amount จากฐานข้อมูล ไม่รับยอดจากหน้าเว็บ)
+   * เจ้าของคำสั่งซื้อเท่านั้น (ownOrder) · ชำระแล้ว/ยกเลิก/ส่งหลักฐานแล้ว/ไม่ใช่พร้อมเพย์ → 409
+   */
+  async function promptpayQr(userId, orderNumber) {
+    await expireOverdue();
+    const o = await ownOrder(db, userId, orderNumber);
+    const pay = await db.queryOne('SELECT method FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1', [o.id]);
+    const options = await paymentOptions();
+    if (!qrAllowed(o, pay, options)) throw AppError.conflict('คำสั่งซื้อนี้ไม่ได้รอชำระด้วยพร้อมเพย์แล้ว', 'PROMPTPAY_UNAVAILABLE');
+    const id = options.find((x) => x.method === 'promptpay').promptpayId;
+    return { payload: promptpay.buildPayload(id, num(o.total_amount)), amount: num(o.total_amount) };
+  }
+
+  return { paymentOptions, quote, placeOrder, payDemo, submitSlip, cancel, expireOverdue, markPaid, cancelOrder, listOrders, getOrder, birthdayStatus, addPoints, promptpayQr };
 }
 
 module.exports = { createCheckoutService, birthdayInScope, randomCode, PAYMENT_METHODS };

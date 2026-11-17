@@ -122,6 +122,7 @@ authRoutes.push(
   ['GET', /^\/api\/v1\/orders\/([^/]+)$/, [requireUser, validate({ params: VC.orderParams }), cc.getOrder], ['orderNumber']],
   ['POST', /^\/api\/v1\/orders\/([^/]+)\/cancel$/, [requireUser, validate({ params: VC.orderParams }), cc.cancelOrder], ['orderNumber']],
   ['POST', /^\/api\/v1\/orders\/([^/]+)\/pay-demo$/, [requireUser, validate({ params: VC.orderParams }), cc.payDemo], ['orderNumber']],
+  ['GET', /^\/api\/v1\/orders\/([^/]+)\/promptpay-qr$/, [requireUser, validate({ params: VC.orderParams }), cc.promptpayQr], ['orderNumber']],
   ['POST', /^\/api\/v1\/orders\/([^/]+)\/slip$/, [requireUser, validate({ params: VC.orderParams }), slipUpload, cc.submitSlip], ['orderNumber']],
   ['GET', /^\/api\/v1\/bookings\/slots$/, [requireUser, cc.bookingSlots]],
   ['GET', /^\/api\/v1\/bookings$/, [requireUser, cc.listBookings]],
@@ -198,7 +199,9 @@ http.createServer(async (req, res) => {
       const params={}; (names||[]).forEach((n,i)=>params[n]=decodeURIComponent(m[i+1]));
       let parsed = {}; try { parsed = raw ? JSON.parse(raw) : {}; } catch { parsed = {}; }
       const rq={__raw:rawBuf,query,params,body:parsed,method:req.method,ip:'127.0.0.1',headers:req.headers,get:(h)=>req.headers[h.toLowerCase()]}; rq.__user = await whoami(req);
-      const rs={statusCode:200,cookies:[],status(c){this.statusCode=c;return this;},json(b){if(this.cookies.length)res.setHeader('Set-Cookie',this.cookies);send(this.statusCode,b);return this;}};
+      const rs={statusCode:200,cookies:[],status(c){this.statusCode=c;return this;},json(b){if(this.cookies.length)res.setHeader('Set-Cookie',this.cookies);send(this.statusCode,b);return this;},
+        // ตอบแบบไม่ใช่ JSON (รูป QR พร้อมเพย์) — set() ตั้ง header แบบ Express, send() ส่ง string/Buffer ตรง
+        set(h){for(const [k,v] of Object.entries(h)) res.setHeader(k,v);return this;},send(b){res.statusCode=this.statusCode;res.end(b);return this;}};
       try {
         for (const fn of chain) {
           const err = await new Promise((resolve,reject)=>{ try{ const out=fn(rq,rs,(er)=>resolve(er||'next')); if(out&&out.then) out.then(()=>resolve(null),reject);}catch(x){reject(x)} });

@@ -40,6 +40,9 @@ const { createReportsService } = require('../../services/admin/reports.service')
 const { createReportsController, REPORTS } = require('../../controllers/admin/reports.controller');
 const { createAdminAdminsService } = require('../../services/admin/admins.service');
 const { createAdminAdminsController } = require('../../controllers/admin/admins.controller');
+const AppError = require('../../utils/AppError');
+const promptpay = require('../../utils/promptpay');
+const { sendQrSvg } = require('../../controllers/commerce.controller');
 
 /** ค่าเริ่มต้น: path ใน storage/private ผ่าน resolveStoredPath (กัน path traversal) */
 const defaultPrivatePath = (rel) => require('../../middleware/upload').resolveStoredPath(rel, 'private');
@@ -168,6 +171,12 @@ function createAdminRouter({
     removeFile,
   });
   router.get('/settings', h(ct.settings));
+  // QR พร้อมเพย์แบบไม่ระบุยอด จากค่าที่บันทึกแล้ว — ให้ผู้ดูแลสแกนตรวจชื่อผู้รับก่อนเปิดให้ลูกค้าใช้
+  router.get('/settings/promptpay-qr', h(async (req, res) => {
+    const id = (await settings())['payment.promptpay_id'];
+    if (!promptpay.accountOf(id)) throw AppError.notFound('ยังไม่ได้ตั้ง PromptPay', 'PROMPTPAY_NOT_SET');
+    sendQrSvg(res, await promptpay.qrSvg(promptpay.buildPayload(id)));
+  }));
   router.patch('/settings', validate({ body: V.settingsBody }), h(ct.updateSettings));
   router.get('/about/sections', h(ct.sections));
   router.post('/about/sections', validate({ body: V.sectionBody }), h(ct.createSection));

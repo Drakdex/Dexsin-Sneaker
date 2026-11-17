@@ -97,6 +97,17 @@ a.cx-line__name:hover { text-decoration: underline; text-underline-offset: 4px; 
 .cx-banks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ed-line); }
 .cx-banks li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ed-s-3); padding-block: var(--ed-s-4); border-bottom: 1px solid var(--ed-line); }
 .cx-banks__no { font-family: var(--ed-display); font-size: var(--ed-t-lg); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+/* ---- QR พร้อมเพย์ (การ์ดพื้นขาว — แอปธนาคารสแกนได้แม่นที่สุดเมื่อ QR ดำบนขาว ไม่ทับแสง aura) ---- */
+.cx-ppqr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--ed-s-6); align-items: start; }
+.cx-ppqr__card { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--ed-s-2); padding: var(--ed-s-4) var(--ed-s-4) var(--ed-s-3); background: #FFFFFF; border-radius: 6px; color: #111111; box-shadow: 0 0 0 1px var(--ed-line), 0 18px 48px -24px rgba(124, 58, 237, 0.55); }
+.cx-ppqr__brand { margin: 0; font-size: var(--ed-t-xs); font-weight: 600; letter-spacing: 0.04em; color: #1B2D5B; }
+.cx-ppqr__img { display: block; width: 220px; height: 220px; max-width: 100%; image-rendering: pixelated; background: #FFFFFF; }
+.cx-ppqr__img[hidden] { display: none; }
+.cx-ppqr__amount { font-family: var(--ed-display); font-size: var(--ed-t-xl); font-weight: 600; font-variant-numeric: tabular-nums; color: #111111; }
+.cx-ppqr__card .ed-note { color: #111111; max-width: 220px; }
+.cx-ppqr__info { display: flex; flex-direction: column; gap: var(--ed-s-4); min-width: 0; }
+.cx-ppqr__steps { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--ed-s-2); color: var(--ed-bone); font-size: var(--ed-t-sm); line-height: 1.6; }
+.cx-ppqr__info .ed-link { align-self: flex-start; }
 .cx-file { display: flex; flex-direction: column; gap: var(--ed-s-2); }
 .cx-file input[type="file"] { color: var(--ed-bone); font-size: var(--ed-t-sm); }
 .cx-file input[type="file"]::file-selector-button { margin-right: var(--ed-s-4); padding: 10px 16px; border: 1px solid var(--ed-line-strong); border-radius: var(--ed-radius); background: transparent; color: var(--ed-ivory); font-family: var(--ed-display); cursor: pointer; }
@@ -174,4 +185,6 @@ a.cx-row__title:hover { text-decoration: underline; text-underline-offset: 4px; 
   .cx-row > .cx-row__mid { grid-column: 1 / -1; order: 3; }
   .cx-info { grid-template-columns: 1fr; }
   .cx-summary, .cx-pay { padding: var(--ed-s-5); }
+  .cx-ppqr { grid-template-columns: 1fr; justify-items: center; }
+  .cx-ppqr__info { width: 100%; }
 }

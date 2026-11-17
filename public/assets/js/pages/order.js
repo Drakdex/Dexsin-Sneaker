@@ -4,6 +4,7 @@
  *   POST /api/v1/orders/:no/pay-demo   บัตรจำลอง (เฉพาะร้านที่เปิดโหมดทดลอง — ไม่มีการตัดเงินจริง)
  *   POST /api/v1/orders/:no/slip       แนบหลักฐานการโอน (multipart: slip, transferredAt, transferReference)
  *   POST /api/v1/orders/:no/cancel     ยกเลิกระหว่างรอชำระ (ก่อนแนบหลักฐาน)
+ *   GET  /api/v1/orders/:no/promptpay-qr  รูป QR พร้อมเพย์ (SVG) ใส่ยอดของคำสั่งซื้อแล้ว
  */
 
 import { api, ApiError } from '../core/api.js';
@@ -19,7 +20,8 @@ import {
 initSite();
 initEditorial();
 
-const ORDER_RE = /^DX\d{6}[A-Z0-9]{5}$/;
+// เลขที่ระบบสร้าง + เลขข้อมูลตัวอย่าง (DX-DEMO-0001) — ต้องตรงกับ server/validators/commerce.js
+const ORDER_RE = /^(?:DX\d{6}[A-Z0-9]{5}|DX-DEMO-\d{4})$/;
 const MAX_SLIP_BYTES = 5 * 1024 * 1024;
 const SLIP_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -71,12 +73,35 @@ function demoNotice() {
   return h('p', { class: 'ed-note', role: 'note' }, 'ร้านเปิดโหมดทดลอง: ข้อมูลบัญชีด้านล่างเป็นตัวอย่าง ห้ามโอนเงินจริง');
 }
 
+/** QR พร้อมเพย์ที่ใส่ยอดของคำสั่งซื้อให้แล้ว (สร้างที่ server จากยอดในฐานข้อมูล) */
+function promptpayBlock(option) {
+  const qr = order.promptpayQr;
+  const idRow = h('ul', { class: 'cx-banks' }, h('li', {},
+    h('span', {}, h('span', { class: 'cx-line__brand' }, 'พร้อมเพย์'), h('br'), h('span', { class: 'cx-banks__no' }, option.promptpayId)),
+    h('span', { class: 'cx-line__total' }, money(order.total))));
+  if (!qr) return idRow;
+  const img = h('img', {
+    class: 'cx-ppqr__img', src: qr.url, width: 220, height: 220,
+    alt: `QR พร้อมเพย์ สำหรับชำระ ${money(qr.amount)} คำสั่งซื้อ ${order.orderNumber}`,
+  });
+  const failed = h('p', { class: 'ed-note', hidden: true, role: 'alert' }, 'โหลด QR ไม่สำเร็จ — โอนผ่านพร้อมเพย์ด้วยหมายเลขด้านล่างได้ หรือรีเฟรชหน้านี้');
+  img.addEventListener('error', () => { img.hidden = true; failed.hidden = false; });
+  return h('div', { class: 'cx-ppqr' },
+    h('figure', { class: 'cx-ppqr__card' },
+      h('p', { class: 'cx-ppqr__brand' }, 'Thai QR Payment · พร้อมเพย์'),
+      img, failed,
+      h('figcaption', { class: 'cx-ppqr__amount' }, money(qr.amount))),
+    h('div', { class: 'cx-ppqr__info' },
+      h('ol', { class: 'cx-ppqr__steps' },
+        h('li', {}, 'เปิดแอปธนาคาร → สแกน QR (หรือบันทึกรูปแล้วเลือกจากอัลบั้ม)'),
+        h('li', {}, `ตรวจชื่อผู้รับและยอด ${money(qr.amount)} — ระบบใส่ยอดให้แล้ว ไม่ต้องพิมพ์เอง`),
+        h('li', {}, 'โอนแล้ว แนบสลิปด้านล่าง ร้านจะตรวจและยืนยัน')),
+      h('a', { class: 'ed-link', href: `${qr.url}?format=png`, download: `promptpay-${order.orderNumber}.png` }, 'บันทึกรูป QR'),
+      idRow));
+}
+
 function bankBlock(option) {
-  if (order.payment.method === 'promptpay') {
-    return h('ul', { class: 'cx-banks' }, h('li', {},
-      h('span', {}, h('span', { class: 'cx-line__brand' }, 'พร้อมเพย์'), h('br'), h('span', { class: 'cx-banks__no' }, option.promptpayId)),
-      h('span', { class: 'cx-line__total' }, money(order.total))));
-  }
+  if (order.payment.method === 'promptpay') return promptpayBlock(option);
   if (!option.accounts || option.accounts.length === 0) {
     return h('p', { class: 'ed-note' }, 'ร้านยังไม่ได้ตั้งค่าบัญชีรับโอน กรุณาติดต่อร้านก่อนโอนเงิน');
   }

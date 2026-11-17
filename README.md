@@ -32,7 +32,7 @@ npm run db:check           # ตรวจฐานข้อมูลจริง
 npm start          # หรือ npm run dev (restart อัตโนมัติเมื่อแก้ไฟล์)
 ```
 
-- Intro: http://localhost:3000 — เปิดครั้งแรกจะเล่น Cinematic Intro, เปิดซ้ำภายใน 7 วันจะข้ามไปหน้าแรก (ดูซ้ำ: http://localhost:3000/?intro=1)
+- Intro: http://localhost:3000 — เล่น Cinematic Intro ทุกครั้งที่เปิดเว็บใหม่ (แท็บ/หน้าต่างใหม่) ก่อนเข้าหน้าแรก · ในแท็บเดิมไม่เล่นซ้ำ (ดูซ้ำ: http://localhost:3000/?intro=1)
 - หน้าแรก: http://localhost:3000/home
 - สินค้าทั้งหมด + ค้นหา/กรอง: http://localhost:3000/shop
 - หน้าสินค้า: http://localhost:3000/product?slug=nike-air-force-1-07

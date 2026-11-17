@@ -63,6 +63,7 @@ JWT (HS256) อยู่ใน cookie `dx_token` แบบ httpOnly + SameSite=L
 | GET / POST | `/api/v1/account/addresses` | สมาชิก | รายการ / เพิ่ม (สูงสุด 10, อันแรกเป็นที่อยู่หลัก) |
 | PUT / DELETE | `/api/v1/account/addresses/:id` | สมาชิก (เจ้าของเท่านั้น) | แก้ไข / ลบ (ลบที่อยู่หลัก → ที่อยู่ถัดไปเป็นหลัก) |
 | PATCH | `/api/v1/account/addresses/:id/default` | สมาชิก | ตั้งเป็นที่อยู่หลัก |
+| GET | `/api/v1/orders/:no/promptpay-qr` | สมาชิก (เจ้าของคำสั่งซื้อ) | รูป QR พร้อมเพย์ (Thai QR Payment/EMVCo, CRC-16) ใส่ยอด `total_amount` จากฐานข้อมูล · SVG (หรือ `?format=png` ดาวน์โหลด) · `no-store` + `nosniff` · เฉพาะรอชำระด้วยพร้อมเพย์ (ยังไม่แนบหลักฐาน/ถูกปฏิเสธ) — นอกนั้น 409 `PROMPTPAY_UNAVAILABLE` · `GET /orders/:no` มี `promptpayQr {url, amount, account}` \| null |
 | GET | `/api/v1/account/loyalty` | สมาชิก | ตัดคะแนนหมดอายุก่อน (11.3) → คะแนนคงเหลือ, สะสม, ใช้ไป, `expiringSoon {points, earliestAt, withinDays: 30} \| null`, ประวัติ 10 รายการล่าสุด |
 
 **อีเมล:** ยังไม่ได้เชื่อมต่อบริการส่งอีเมล (`server/services/mailer.js`) — โหมดพัฒนาพิมพ์ลิงก์ใน console ของ server และ API แนบ `meta.devNotice` ให้หน้าเว็บแจ้งผู้ใช้ · production ไม่พิมพ์ลิงก์
@@ -160,6 +161,7 @@ JWT (HS256) อยู่ใน cookie `dx_token` แบบ httpOnly + SameSite=L
 | POST | `/api/v1/admin/admins` | 11.4 `{email, reason}` ให้สิทธิ์สมาชิกที่สมัครแล้ว (ไม่พบ 404 `USER_NOT_FOUND` · เป็นผู้ดูแลแล้ว 409 `ALREADY_ADMIN` · ถูกระงับ 409 `MEMBER_STATE`) → `{granted, admins}` |
 | POST | `/api/v1/admin/admins/:id/revoke` | 11.4 `{reason}` → role member + `token_version + 1` · ตัวเอง 403 `ADMIN_SELF` · ต้องเหลือผู้ดูแล active ≥ 1 (409 `LAST_ADMIN`) · ล็อกแถวผู้ดูแลก่อนนับ → `{admins}` |
 
+| GET | `/api/v1/admin/settings/promptpay-qr` | QR พร้อมเพย์แบบไม่ระบุยอดจาก `payment.promptpay_id` ที่บันทึกแล้ว (ให้ผู้ดูแลสแกนตรวจชื่อผู้รับ) · ยังไม่ตั้ง → 404 `PROMPTPAY_NOT_SET` |
 | GET / PATCH | `/api/v1/admin/settings` | ค่าตั้งตามกลุ่ม + `status {demoMode, realPaymentReady, contactPlaceholders}` · PATCH `{values: {key: value}, confirmDisableDemo?}` เฉพาะ key ใน whitelist (ตรวจชนิดราย key: เบอร์ไทย, อีเมล, https, Google Maps embed, เวลาทำการ HH:MM, บัญชีธนาคาร ≤5) · ปิด `payment.demo_mode` ต้องยืนยัน + มีบัญชีจริงหรือ PromptPay |
 | GET / POST / PUT / DELETE | `/api/v1/admin/about/sections(/:id)` · POST `/about/sections/:id/image` | ส่วนเนื้อหา About (`history/origin/concept/highlight/gallery`) + สถานะ ready/draft/missing ตามกติกาเดียวกับหน้าร้าน |
 | GET / POST / PUT / DELETE | `/api/v1/admin/team(/:id)` · POST `/team/:id/photo` | ทีมงาน + รูป |

@@ -18,17 +18,20 @@ const html = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(PUBLIC, 'assets/css/pages/intro.css'), 'utf8');
 const DAY = 86_400_000;
 
-test('returning visitors skip the intro for 7 days; ?intro=1 forces replay', async () => {
+test('intro plays on every new visit (new browser session); same tab does not replay; ?intro=1 forces replay', async () => {
   const { shouldAutoSkip } = await logic();
   const now = 1_800_000_000_000;
-  assert.equal(shouldAutoSkip({ now, seenAt: null, search: '' }), false, 'first visit plays');
-  assert.equal(shouldAutoSkip({ now, seenAt: String(now - DAY), search: '' }), true, 'seen yesterday → skip');
-  assert.equal(shouldAutoSkip({ now, seenAt: String(now - 8 * DAY), search: '' }), false, 'seen 8 days ago → play again');
+  assert.equal(shouldAutoSkip({ now, seenAt: null, search: '' }), false, 'new session plays');
+  assert.equal(shouldAutoSkip({ now, seenAt: String(now - 60_000), search: '' }), true, 'seen earlier in this tab → skip');
   assert.equal(shouldAutoSkip({ now, seenAt: String(now - DAY), search: '?intro=1' }), false, 'forced replay');
   assert.equal(shouldAutoSkip({ now, seenAt: null, search: '?intro=0' }), true);
   assert.equal(shouldAutoSkip({ now, seenAt: null, search: '', reducedData: true }), true, 'save-data mode skips');
   assert.equal(shouldAutoSkip({ now, seenAt: 'garbage', search: '' }), false);
   assert.equal(shouldAutoSkip({ now, seenAt: String(now + DAY), search: '' }), false, 'clock skew ignored');
+  // seen flag must live in sessionStorage (not localStorage = skip for days)
+  const js = fs.readFileSync(path.join(PUBLIC, 'assets/js/pages/intro.js'), 'utf8');
+  assert.match(js, /store\.set\('sessionStorage', SEEN_KEY/);
+  assert.match(js, /store\.get\('sessionStorage', SEEN_KEY\)/);
 });
 
 test('timeline follows the required order and shows ENTER within 5 seconds', async () => {

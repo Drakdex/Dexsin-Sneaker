@@ -4,9 +4,9 @@
  * ส่วนที่เป็น logic ล้วนของ Cinematic Intro (ไม่แตะ DOM) — ทดสอบได้ใน Node
  */
 
+/** เก็บใน sessionStorage: เข้าเว็บครั้งใหม่ (แท็บ/หน้าต่างใหม่) = เล่น Intro ทุกครั้ง · ในแท็บเดิมกลับมาหน้า / ไม่เล่นซ้ำ (เจ้าของขอ 18 พ.ย. 2026) */
 export const SEEN_KEY = 'dx_intro_seen';
 export const ARRIVAL_KEY = 'dx_arrival';
-export const SKIP_FOR_DAYS = 7;
 export const HOME_URL = '/home';
 
 /**
@@ -31,6 +31,7 @@ export const LOADER_MAX_MS = 4000;
 /**
  * ควรข้าม intro อัตโนมัติไหม
  * @param {{ now:number, seenAt:string|null, search:string, reducedData?:boolean }} p
+ *   seenAt = เวลาที่ดูจบใน "session นี้" (sessionStorage) — ไม่มี = เข้าเว็บครั้งใหม่ → เล่น
  */
 export function shouldAutoSkip({ now, seenAt, search, reducedData = false }) {
   const params = new URLSearchParams(search || '');
@@ -38,8 +39,7 @@ export function shouldAutoSkip({ now, seenAt, search, reducedData = false }) {
   if (params.get('intro') === '0') return true;
   if (reducedData) return true; // ผู้ใช้เปิดโหมดประหยัดเน็ต
   const t = Number(seenAt);
-  if (!Number.isFinite(t) || t <= 0 || t > now) return false;
-  return now - t < SKIP_FOR_DAYS * 86_400_000;
+  return Number.isFinite(t) && t > 0 && t <= now; // ดูแล้วใน session นี้ → ไม่เล่นซ้ำ
 }
 
 /** % ความคืบหน้าของการโหลด (0–100) */

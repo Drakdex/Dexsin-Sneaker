@@ -276,6 +276,20 @@ describe('11.3 คะแนนหมดอายุ', () => {
   });
 });
 
+// ============================================================ เลขคำสั่งซื้อ/การจองตัวอย่าง (พบระหว่างทดสอบเบราว์เซอร์ Phase 11)
+test('validator รับเลขที่ระบบสร้าง + เลขข้อมูลตัวอย่าง DX-DEMO-0001 / BK-DEMO-0001 · ปฏิเสธรูปแบบอื่น', () => {
+  const { ORDER_NO, BOOKING_NO } = require('../../server/validators/commerce');
+  for (const ok of ['DX261116AB12C', 'DX-DEMO-0001', 'DX-DEMO-0003']) assert.ok(ORDER_NO.test(ok), ok);
+  for (const ok of ['BK261116AB12C', 'BK-DEMO-0001']) assert.ok(BOOKING_NO.test(ok), ok);
+  for (const bad of ['DX-DEMO-1', 'DX-DEMO-00010', 'DX-TEST-0001', 'DX26111', "DX-DEMO-0001' OR 1=1", 'BK-DEMO-0001']) assert.ok(!ORDER_NO.test(bad), bad);
+  assert.ok(!BOOKING_NO.test('DX-DEMO-0001'));
+  // demo.sql ใช้รูปแบบนี้จริง
+  const demo = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../database/demo.sql'), 'utf8');
+  for (const no of new Set(demo.match(/'(DX|BK)-DEMO-\d+'/g).map((s) => s.slice(1, -1)))) {
+    assert.ok((no.startsWith('DX') ? ORDER_NO : BOOKING_NO).test(no), `demo.sql ${no}`);
+  }
+});
+
 // ============================================================ 11.4 ผู้ดูแล
 describe('11.4 จัดการผู้ดูแลระบบ', () => {
   test('ให้สิทธิ์สมาชิกที่สมัครแล้ว · ถอนสิทธิ์ (ออกจากระบบทุกอุปกรณ์) · ห้ามถอนตัวเอง · ต้องเหลืออย่างน้อย 1 คน · บันทึกการทำงาน', async () => {

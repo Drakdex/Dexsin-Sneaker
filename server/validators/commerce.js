@@ -6,8 +6,10 @@
 
 const { v } = require('../utils/validator');
 
-const ORDER_NO = /^DX\d{6}[A-Z0-9]{5}$/;
-const BOOKING_NO = /^BK\d{6}[A-Z0-9]{5}$/;
+// เลขที่ระบบสร้าง: DX/BK + วันที่ 6 หลัก + 5 ตัวสุ่ม · ข้อมูลตัวอย่าง (database/demo.sql) ใช้ DX-DEMO-0001 / BK-DEMO-0001
+// ต้องรับรูปแบบ demo ด้วย ไม่เช่นนั้นเปิดคำสั่งซื้อ/การจองตัวอย่างไม่ได้ (422) ทั้งฝั่งสมาชิกและหลังร้าน
+const ORDER_NO = /^(?:DX\d{6}[A-Z0-9]{5}|DX-DEMO-\d{4})$/;
+const BOOKING_NO = /^(?:BK\d{6}[A-Z0-9]{5}|BK-DEMO-\d{4})$/;
 const promoCode = () => v.string().max(40).pattern(/^[A-Za-z0-9_-]+$/, 'รหัสส่วนลดมีอักขระที่ไม่ถูกต้อง').uppercase().label('รหัสส่วนลด').nullable();
 
 const cartAddBody = Object.freeze({

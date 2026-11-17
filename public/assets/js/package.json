@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Frontend ES modules (browser). ไฟล์นี้บอก Node ให้ตรวจ syntax/ทดสอบไฟล์ในโฟลเดอร์นี้แบบ ES module"
+}

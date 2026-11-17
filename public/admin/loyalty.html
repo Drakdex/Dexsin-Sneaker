@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="th" class="ed adm-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="robots" content="noindex, nofollow">
+  <title>คะแนนและของรางวัล — Dexsin Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/commerce.css">
+  <link rel="stylesheet" href="/assets/css/pages/admin.css">
+  <script type="module" src="/assets/js/admin/loyalty.js"></script>
+</head>
+<body class="adm">
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <header class="adm-header">
+    <a class="adm-header__logo" href="/admin/">
+      <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker — แผงผู้ดูแล">
+      <span class="adm-header__tag">Admin</span>
+    </a>
+    <div class="adm-header__tools">
+      <a class="ed-link" href="/home">ไปหน้าร้าน</a>
+      <span class="adm-header__user" data-admin-user></span>
+      <button class="ed-link" type="button" data-admin-logout>ออกจากระบบ</button>
+      <button class="ed-iconbtn adm-menu-btn" type="button" data-admin-menu aria-controls="adm-nav" aria-expanded="false" aria-label="เปิดเมนูผู้ดูแล"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </header>
+  <div class="adm-layout">
+    <nav class="adm-nav" id="adm-nav" aria-label="เมนูผู้ดูแล" data-admin-nav></nav>
+    <p class="adm-gate" data-admin-gate role="status">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</p>
+    <main id="main" class="adm-main" data-admin-main hidden>
+      <header class="adm-head">
+        <div>
+          <p class="ed-meta">แผงผู้ดูแล</p>
+          <h1 class="adm-title">คะแนนและของรางวัล</h1>
+          <p class="ed-caption">เงื่อนไขการสะสมคะแนน สิทธิพิเศษวันเกิด และของรางวัลสำหรับแลกคะแนน — มีผลกับคำสั่งซื้อที่ชำระเงินหลังจากบันทึก</p>
+        </div>
+      </header>
+      <section class="adm-section" aria-labelledby="ly-rule-title">
+        <div class="adm-section__head">
+          <h2 class="adm-subtitle" id="ly-rule-title">เงื่อนไขการสะสมคะแนน</h2>
+          <button class="ed-btn ed-btn--line ed-btn--sm" type="button" data-ly-add="rule">เพิ่มเงื่อนไข</button>
+        </div>
+        <p class="ed-caption">ระบบใช้เงื่อนไขที่เปิดอยู่และอยู่ในช่วงเวลา (ถ้ามีหลายรายการใช้รายการที่สร้างล่าสุด) · คะแนนคิดจากยอดสินค้าหลังส่วนลด ไม่รวมค่าส่ง</p>
+        <div class="dx-table-wrap">
+          <table class="dx-table adm-table adm-table--stack">
+            <caption class="ed-sr">เงื่อนไขการสะสมคะแนน</caption>
+            <thead><tr><th scope="col">ชื่อ</th><th scope="col">อัตรา</th><th scope="col">หมดอายุ</th><th scope="col">ช่วงเวลา</th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th></tr></thead>
+            <tbody data-ly-rules><tr><td colspan="6" class="adm-empty">กำลังโหลด…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="adm-section" aria-labelledby="ly-bd-title">
+        <div class="adm-section__head">
+          <h2 class="adm-subtitle" id="ly-bd-title">สิทธิพิเศษวันเกิด</h2>
+          <button class="ed-btn ed-btn--line ed-btn--sm" type="button" data-ly-add="birthday">เพิ่มสิทธิ์</button>
+        </div>
+        <p class="ed-caption">ระบบใช้สิทธิ์ที่เปิดอยู่รายการแรก · สมาชิกใช้ส่วนลดได้ปีละ 1 ครั้ง และได้โบนัสคะแนนเมื่อชำระเงินครั้งแรกในช่วงสิทธิ์</p>
+        <div class="dx-table-wrap">
+          <table class="dx-table adm-table adm-table--stack">
+            <caption class="ed-sr">สิทธิพิเศษวันเกิด</caption>
+            <thead><tr><th scope="col">ชื่อ</th><th scope="col">ช่วงที่ใช้ได้</th><th scope="col">สิทธิ์</th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th></tr></thead>
+            <tbody data-ly-birthdays><tr><td colspan="5" class="adm-empty">กำลังโหลด…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="adm-section" aria-labelledby="ly-rw-title">
+        <div class="adm-section__head">
+          <h2 class="adm-subtitle" id="ly-rw-title">ของรางวัล</h2>
+          <div class="adm-row-actions">
+            <a class="ed-link" href="/admin/redemptions">รายการแลกของรางวัล</a>
+            <button class="ed-btn ed-btn--line ed-btn--sm" type="button" data-ly-add="reward">เพิ่มของรางวัล</button>
+          </div>
+        </div>
+        <div class="dx-table-wrap">
+          <table class="dx-table adm-table adm-table--stack">
+            <caption class="ed-sr">ของรางวัลสำหรับแลกคะแนน</caption>
+            <thead><tr><th scope="col">ของรางวัล</th><th scope="col" class="is-num">คะแนน</th><th scope="col">เหลือ / ต่อคน</th><th scope="col">แลกแล้ว</th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th></tr></thead>
+            <tbody data-ly-rewards><tr><td colspan="6" class="adm-empty">กำลังโหลด…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>  </div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="th" class="ed adm-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="robots" content="noindex, nofollow">
+  <title>รายละเอียดคำสั่งซื้อ — Dexsin Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/commerce.css">
+  <link rel="stylesheet" href="/assets/css/pages/admin.css">
+  <script type="module" src="/assets/js/admin/order.js"></script>
+</head>
+<body class="adm">
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <header class="adm-header">
+    <a class="adm-header__logo" href="/admin/">
+      <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker — แผงผู้ดูแล">
+      <span class="adm-header__tag">Admin</span>
+    </a>
+    <div class="adm-header__tools">
+      <a class="ed-link" href="/home">ไปหน้าร้าน</a>
+      <span class="adm-header__user" data-admin-user></span>
+      <button class="ed-link" type="button" data-admin-logout>ออกจากระบบ</button>
+      <button class="ed-iconbtn adm-menu-btn" type="button" data-admin-menu aria-controls="adm-nav" aria-expanded="false" aria-label="เปิดเมนูผู้ดูแล"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </header>
+  <div class="adm-layout">
+    <nav class="adm-nav" id="adm-nav" aria-label="เมนูผู้ดูแล" data-admin-nav></nav>
+    <p class="adm-gate" data-admin-gate role="status">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</p>
+    <main id="main" class="adm-main" data-admin-main hidden>
+      <a class="ed-link adm-back" href="/admin/orders" data-od-back>← คำสั่งซื้อทั้งหมด</a>
+      <header class="adm-head">
+        <div>
+          <p class="ed-meta" data-od-meta>คำสั่งซื้อ</p>
+          <h1 class="adm-title" data-od-title>กำลังโหลด…</h1>
+          <p class="adm-head__status" data-od-status></p>
+        </div>
+      </header>
+      <p class="ed-note" data-od-error role="alert" hidden></p>
+
+      <div class="adm-detail" data-od-body hidden>
+        <div class="adm-detail__main">
+          <section class="adm-panel" aria-labelledby="od-act-title" data-od-actions-wrap>
+            <h2 class="adm-subtitle" id="od-act-title">สิ่งที่ต้องทำ</h2>
+            <div data-od-actions></div>
+          </section>
+
+          <section class="adm-section" aria-labelledby="od-items-title">
+            <h2 class="adm-subtitle" id="od-items-title">สินค้า</h2>
+            <div class="dx-table-wrap">
+              <table class="dx-table adm-table">
+                <caption class="ed-sr">รายการสินค้าในคำสั่งซื้อ (ราคา ณ เวลาที่สั่ง)</caption>
+                <thead><tr><th scope="col">สินค้า</th><th scope="col">SKU</th><th scope="col" class="is-num">ราคา</th><th scope="col" class="is-num">จำนวน</th><th scope="col" class="is-num">รวม</th></tr></thead>
+                <tbody data-od-items></tbody>
+              </table>
+            </div>
+            <dl class="cx-sum adm-totals" data-od-totals></dl>
+          </section>
+
+          <section class="adm-section" aria-labelledby="od-pay-title">
+            <h2 class="adm-subtitle" id="od-pay-title">ประวัติการชำระเงิน</h2>
+            <div class="dx-table-wrap">
+              <table class="dx-table adm-table">
+                <caption class="ed-sr">การชำระเงินทุกครั้งของคำสั่งซื้อนี้ ใหม่สุดก่อน</caption>
+                <thead><tr><th scope="col">ช่องทาง</th><th scope="col">สถานะ</th><th scope="col">ข้อมูลการโอน</th><th scope="col">ตรวจโดย</th></tr></thead>
+                <tbody data-od-payments></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <aside class="adm-detail__side">
+          <section class="adm-section" aria-labelledby="od-cus-title">
+            <h2 class="adm-subtitle" id="od-cus-title">ลูกค้า</h2>
+            <div class="adm-kv" data-od-customer></div>
+          </section>
+          <section class="adm-section" aria-labelledby="od-ship-title">
+            <h2 class="adm-subtitle" id="od-ship-title">จัดส่ง</h2>
+            <div class="adm-kv" data-od-shipping></div>
+          </section>
+          <section class="adm-section" aria-labelledby="od-note-title">
+            <h2 class="adm-subtitle" id="od-note-title">หมายเหตุของร้าน</h2>
+            <form class="adm-form" data-od-note-form novalidate>
+              <div class="ed-field">
+                <label class="ed-label" for="od-note">เห็นเฉพาะผู้ดูแล</label>
+                <textarea class="ed-input adm-textarea" id="od-note" name="adminNote" rows="3" maxlength="500" data-label="หมายเหตุ" aria-describedby="od-note-error"></textarea>
+                <p class="ed-error" id="od-note-error"></p>
+              </div>
+              <button class="ed-btn ed-btn--line ed-btn--sm" type="submit">บันทึกหมายเหตุ</button>
+            </form>
+          </section>
+          <section class="adm-section" aria-labelledby="od-tl-title">
+            <h2 class="adm-subtitle" id="od-tl-title">ไทม์ไลน์</h2>
+            <ol class="cx-timeline" data-od-timeline></ol>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

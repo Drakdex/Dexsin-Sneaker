@@ -1,0 +1,48 @@
+/* =============================================================================
+   DEXSIN SNEAKER — หน้าสมาชิก: เข้าสู่ระบบ / สมัคร / ลืมรหัส / ตั้งรหัสใหม่ (Editorial v2)
+   File: public/assets/css/pages/auth.css
+   ============================================================================= */
+
+.auth {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--ed-s-9);
+  align-items: center;
+  padding-top: calc(var(--ed-header-h) + var(--ed-s-7));
+  padding-bottom: var(--ed-s-9);
+}
+
+/* ---- ฝั่งซ้าย: ตัวอักษรใหญ่ + ภาพลายเส้น ----------------------------------------- */
+.auth__aside { position: relative; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; min-height: 520px; overflow: hidden; }
+.auth__word { position: absolute; top: 0; left: -0.04em; color: transparent; -webkit-text-stroke: 1px rgba(236, 231, 221, 0.22); white-space: nowrap; pointer-events: none; user-select: none; }
+.auth__art { position: absolute; right: -6%; top: 26%; width: 78%; transform: rotate(-9deg); opacity: 0.9; }
+.auth__art .ed-art { width: 100%; }
+.auth__intro { position: relative; z-index: 1; display: flex; flex-direction: column; gap: var(--ed-s-4); max-width: 34ch; }
+
+/* ---- ฟอร์ม ------------------------------------------------------------------------ */
+.auth__form, .auth__done { display: flex; flex-direction: column; gap: var(--ed-s-5); }
+.auth__done[hidden], .auth__form[hidden] { display: none; }
+.auth__done:focus { outline: none; }
+.auth__pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ed-s-5); }
+.auth .ed-field { position: relative; }
+.auth__eye { position: absolute; right: 0; top: 26px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: var(--ed-stone); }
+.auth__eye:hover, .auth__eye[aria-pressed="true"] { color: var(--ed-ivory); }
+.auth__eye svg { width: 18px; height: 18px; }
+.auth .ed-field:has(.auth__eye) .ed-input { padding-right: 44px; }
+.auth__hint { margin-top: var(--ed-s-1); }
+.auth__row { display: flex; justify-content: flex-end; margin-top: calc(var(--ed-s-3) * -1); }
+.auth__submit { width: 100%; margin-top: var(--ed-s-2); }
+.auth__switch { text-align: center; }
+.auth__terms { align-items: flex-start; line-height: 1.6; }
+.auth__terms input { margin-top: 4px; }
+.auth__alert { color: var(--ed-ivory); border-left-color: var(--ed-danger); }
+
+@media (max-width: 899px) {
+  .auth { grid-template-columns: 1fr; gap: var(--ed-s-7); align-items: start; }
+  .auth__aside { min-height: 300px; }
+  .auth__art { top: 10%; width: 70%; }
+}
+@media (max-width: 479px) {
+  .auth__pair { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="th" class="ed adm-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="robots" content="noindex, nofollow">
+  <title>แก้ไขสินค้า — Dexsin Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/commerce.css">
+  <link rel="stylesheet" href="/assets/css/pages/admin.css">
+  <script type="module" src="/assets/js/admin/product.js"></script>
+</head>
+<body class="adm">
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <header class="adm-header">
+    <a class="adm-header__logo" href="/admin/">
+      <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker — แผงผู้ดูแล">
+      <span class="adm-header__tag">Admin</span>
+    </a>
+    <div class="adm-header__tools">
+      <a class="ed-link" href="/home">ไปหน้าร้าน</a>
+      <span class="adm-header__user" data-admin-user></span>
+      <button class="ed-link" type="button" data-admin-logout>ออกจากระบบ</button>
+      <button class="ed-iconbtn adm-menu-btn" type="button" data-admin-menu aria-controls="adm-nav" aria-expanded="false" aria-label="เปิดเมนูผู้ดูแล"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </header>
+  <div class="adm-layout">
+    <nav class="adm-nav" id="adm-nav" aria-label="เมนูผู้ดูแล" data-admin-nav></nav>
+    <p class="adm-gate" data-admin-gate role="status">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</p>
+    <main id="main" class="adm-main" data-admin-main hidden>
+      <a class="ed-link adm-back" href="/admin/products">← สินค้าทั้งหมด</a>
+      <header class="adm-head">
+        <div>
+          <p class="ed-meta" data-pd-meta>สินค้า</p>
+          <h1 class="adm-title" data-pd-title>กำลังโหลด…</h1>
+        </div>
+        <a class="ed-link" data-pd-shop href="/shop" target="_blank" rel="noopener" hidden>ดูหน้าร้าน</a>
+      </header>
+      <p class="ed-note" data-pd-error role="alert" hidden></p>
+
+      <section class="adm-section" aria-labelledby="pd-info-title">
+        <h2 class="adm-subtitle" id="pd-info-title">ข้อมูลสินค้า</h2>
+        <form class="adm-form adm-form--grid adm-form--page" data-pd-form novalidate></form>
+      </section>
+
+      <section class="adm-section" aria-labelledby="pd-colors-title" data-pd-colors-wrap hidden>
+        <div class="adm-section__head">
+          <h2 class="adm-subtitle" id="pd-colors-title">สี ไซซ์ และสต็อก</h2>
+          <button class="ed-btn ed-btn--line ed-btn--sm" type="button" data-pd-add-color>เพิ่มสี</button>
+        </div>
+        <div class="adm-colors" data-pd-colors></div>
+      </section>
+
+      <section class="adm-section" aria-labelledby="pd-img-title" data-pd-images-wrap hidden>
+        <div class="adm-section__head">
+          <h2 class="adm-subtitle" id="pd-img-title">รูปภาพ</h2>
+          <button class="ed-btn ed-btn--line ed-btn--sm" type="button" data-pd-upload>อัปโหลดรูป</button>
+        </div>
+        <p class="ed-caption">JPG / PNG / WebP / GIF ไม่เกิน 5 MB ต่อไฟล์ ครั้งละไม่เกิน 8 ไฟล์ · รูปที่ไม่ระบุสีแสดงกับทุกสี · ระบบตรวจชนิดไฟล์จากเนื้อไฟล์จริง</p>
+        <div data-pd-images></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

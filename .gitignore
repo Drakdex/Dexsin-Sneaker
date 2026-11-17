@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+# ไฟล์ที่ผู้ใช้อัปโหลด (เก็บโครงโฟลเดอร์ไว้ด้วย .gitkeep)
+uploads/*
+!uploads/.gitkeep
+storage/private/*
+!storage/private/.gitkeep
+storage/backups/
+
+npm-debug.log*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,47 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch({ args: ['--no-sandbox'] });
+  const out = {}; const errs = [];
+  const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  p.on('pageerror', e => errs.push(e.message));
+  p.on('console', m => { if (m.type() === 'error' && !/TUNNEL/.test(m.text())) errs.push(m.text()); });
+  await p.goto('http://127.0.0.1:4173/home', { waitUntil: 'networkidle' }); await p.waitForTimeout(1500);
+  const first = await p.textContent('[data-hero-name]');
+  await p.click('[data-hero-next]'); await p.waitForTimeout(1600);
+  out.heroSwap = [first, await p.textContent('[data-hero-name]')];
+  out.homeCounts = await p.evaluate(() => ({ cats: document.querySelectorAll('.ed-index__row').length, rail: document.querySelectorAll('[data-rail] .ed-tile').length, best: document.querySelectorAll('[data-best] .ed-tile').length, brands: document.querySelectorAll('[data-brands] a').length, promos: document.querySelectorAll('.ed-promo').length }));
+  await p.goto('http://127.0.0.1:4173/shop', { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+  await p.locator('label.shop__check:has-text("Nike")').first().click(); await p.waitForTimeout(700);
+  await p.locator('.shop__size label:text-is("42")').click(); await p.waitForTimeout(700);
+  out.shopUrl = p.url(); out.shopCount = await p.textContent('[data-shop-count]');
+  out.chips = await p.locator('.ed-chip').allTextContents();
+  await p.selectOption('[data-sort]', 'price_desc'); await p.waitForTimeout(700);
+  out.prices = await p.locator('[data-grid] .ed-price').allTextContents();
+  await p.goBack(); await p.waitForTimeout(800); out.afterBack = p.url();
+  await p.goto('http://127.0.0.1:4173/product?slug=nike-air-force-1-07', { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+  await p.locator('[data-colors] label').nth(1).click(); await p.waitForTimeout(400);
+  out.pdUrl = p.url(); out.colorName = await p.textContent('[data-color-name]');
+  await p.locator('[data-sizes] .ed-size input:not([disabled]) + label').first().click();
+  out.sizeStatus = await p.textContent('[data-size-status]');
+  await p.click('[data-modal-open="size-chart"]'); await p.waitForTimeout(300);
+  out.modalOpen = await p.evaluate(() => document.getElementById('size-chart').open);
+  await p.keyboard.press('Escape');
+  await p.goto('http://127.0.0.1:4173/product?slug=nope', { waitUntil: 'networkidle' }); await p.waitForTimeout(500);
+  out.notFound = await p.textContent('main h1');
+  const m = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  m.on('pageerror', e => errs.push('m:' + e.message));
+  await m.goto('http://127.0.0.1:4173/shop', { waitUntil: 'networkidle' }); await m.waitForTimeout(600);
+  await m.click('[data-filters-open]'); await m.waitForTimeout(1000);
+  await m.screenshot({ path: (process.env.SHOT_DIR || require('os').tmpdir()) + '/m-filters.png' });
+  out.mobileFilterOpen = await m.evaluate(() => document.body.classList.contains('is-filter-open'));
+  for (const u of ['/home', '/shop', '/product?slug=adidas-samba-og']) { await m.goto('http://127.0.0.1:4173' + u, { waitUntil: 'networkidle' }); await m.waitForTimeout(500); out['ovf' + u] = await m.evaluate(() => document.documentElement.scrollWidth - innerWidth); }
+  // intro still works
+  const i = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  i.on('pageerror', e => errs.push('intro:' + e.message));
+  await i.goto('http://127.0.0.1:4173/?intro=1', { waitUntil: 'networkidle' }); await i.waitForTimeout(5600);
+  out.introReady = await i.evaluate(() => document.body.className);
+  await i.screenshot({ path: (process.env.SHOT_DIR || require('os').tmpdir()) + '/intro-new.png' });
+  out.errs = errs;
+  console.log(JSON.stringify(out, null, 1));
+  await b.close();
+})();

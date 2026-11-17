@@ -1,0 +1,54 @@
+/* =============================================================================
+   DEXSIN SNEAKER — รายละเอียดสินค้า /product (Editorial v2)
+   File: public/assets/css/pages/product.css
+   ============================================================================= */
+
+.pd { padding-top: calc(var(--ed-header-h) + var(--ed-s-6)); }
+.pd__crumbs { margin-bottom: var(--ed-s-6); }
+.pd__layout { display: grid; gap: var(--ed-s-8) var(--ed-s-9); }
+@media (min-width: 960px) { .pd__layout { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: start; } }
+
+/* ---- เวทีสินค้า: ไฟสตูดิโอ ------------------------------------------------------ */
+.pd__gallery { display: flex; flex-direction: column; gap: var(--ed-s-3); }
+@media (min-width: 960px) { .pd__gallery { position: sticky; top: calc(var(--ed-header-h) + var(--ed-s-5)); } }
+.pd__stage { position: relative; aspect-ratio: 5 / 4; background: var(--ed-spot), var(--ed-charcoal); overflow: hidden; }
+.pd__shoe { position: absolute; inset: 16% 7% 22%; z-index: 1; cursor: grab; }
+.pd__shoe.is-tilting { cursor: grabbing; }
+.pd__shoe:focus-visible { outline: 1px solid var(--ed-purple); outline-offset: 8px; }
+.pd__shoe > .ed-plinth__note { left: auto; right: 0; bottom: -18%; }
+.pd__floor { position: absolute; left: 16%; right: 16%; bottom: 18%; height: 8%; background: var(--ed-floor); filter: blur(8px); }
+.pd__thumbs { display: flex; flex-wrap: wrap; gap: var(--ed-s-2); }
+.pd__thumb { width: 84px; height: 66px; padding: 6px; border: 1px solid var(--ed-line); background: var(--ed-charcoal); }
+.pd__thumb img { width: 100%; height: 100%; object-fit: contain; }
+.pd__thumb[aria-pressed="true"] { border-color: var(--ed-ivory); }
+
+/* ---- ข้อมูล ---------------------------------------------------------------------- */
+.pd__info { display: flex; flex-direction: column; gap: var(--ed-s-5); }
+.pd__brand a { color: var(--ed-purple-ink); text-decoration: none; font-size: var(--ed-t-sm); }
+.pd__brand a:hover { text-decoration: underline; }
+.pd__title { font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.6rem); text-wrap: balance; }
+.pd__badges { display: flex; flex-wrap: wrap; gap: var(--ed-s-4); }
+.pd__badges:empty { display: none; }
+.pd__short { max-width: 34ch; }
+.pd__form { display: flex; flex-direction: column; gap: var(--ed-s-6); padding-top: var(--ed-s-6); border-top: 1px solid var(--ed-line); }
+.pd__color-name { color: var(--ed-ivory); margin-left: var(--ed-s-2); }
+.pd__colors .ed-swatch.is-out label { opacity: 0.4; }
+.pd__sizes-legend { display: flex !important; width: 100%; justify-content: space-between; align-items: baseline; }
+.pd__chart-btn { font-size: var(--ed-t-xs); }
+.pd__stock { min-height: 1.6em; font-variant-numeric: tabular-nums; }
+.pd__stock[data-tone="ok"] { color: var(--ed-ok); }
+.pd__stock[data-tone="low"] { color: var(--ed-warn); }
+.pd__stock[data-tone="out"] { color: var(--ed-danger); }
+.pd__buy { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--ed-s-3); align-items: stretch; }
+.pd__buy[hidden], .pd__book-row[hidden] { display: none; }
+.pd__add { justify-content: center; }
+.pd__wish { width: 56px; height: auto; min-height: 44px; border-radius: var(--ed-radius); }
+.pd__wish[aria-pressed="true"] { color: var(--ed-purple-ink); border-color: var(--ed-purple); }
+.pd__wish[aria-pressed="true"] svg { fill: currentColor; }
+.pd__book-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ed-s-2) var(--ed-s-4); margin-top: calc(-1 * var(--ed-s-2)); }
+.pd__specs { padding-top: var(--ed-s-5); border-top: 1px solid var(--ed-line); row-gap: var(--ed-s-2); }
+.pd__specs a { color: var(--ed-ivory); }
+.pd__desc { max-width: 60ch; margin-left: calc((100% + var(--ed-s-5)) / 12 * 3); }
+@media (max-width: 899px) { .pd__desc { margin-left: 0; } }
+.pd__missing { padding-block: var(--ed-s-9); }
+.pd__missing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ed-s-6); }

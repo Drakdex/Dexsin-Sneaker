@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="th" class="ed adm-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ภาพรวม — Dexsin Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/commerce.css">
+  <link rel="stylesheet" href="/assets/css/pages/admin.css">
+  <script type="module" src="/assets/js/admin/overview.js"></script>
+</head>
+<body class="adm">
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <header class="adm-header">
+    <a class="adm-header__logo" href="/admin/">
+      <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker — แผงผู้ดูแล">
+      <span class="adm-header__tag">Admin</span>
+    </a>
+    <div class="adm-header__tools">
+      <a class="ed-link" href="/home">ไปหน้าร้าน</a>
+      <span class="adm-header__user" data-admin-user></span>
+      <button class="ed-link" type="button" data-admin-logout>ออกจากระบบ</button>
+      <button class="ed-iconbtn adm-menu-btn" type="button" data-admin-menu aria-controls="adm-nav" aria-expanded="false" aria-label="เปิดเมนูผู้ดูแล"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </header>
+  <div class="adm-layout">
+    <nav class="adm-nav" id="adm-nav" aria-label="เมนูผู้ดูแล" data-admin-nav></nav>
+    <p class="adm-gate" data-admin-gate role="status">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</p>
+    <main id="main" class="adm-main" data-admin-main hidden>
+      <header class="adm-head">
+        <div>
+          <p class="ed-meta">แผงผู้ดูแล</p>
+          <h1 class="adm-title">ภาพรวมร้าน</h1>
+          <p class="ed-caption" data-ov-date>–</p>
+        </div>
+        <button class="ed-btn ed-btn--line ed-btn--sm" type="button" data-ov-refresh>รีเฟรช</button>
+      </header>
+
+      <section class="adm-section" aria-labelledby="ov-todo-title">
+        <h2 class="adm-subtitle" id="ov-todo-title">งานที่ต้องทำ</h2>
+        <div class="adm-stats" data-ov-stats aria-busy="true"><p class="adm-empty">กำลังโหลด…</p></div>
+      </section>
+
+      <div class="adm-split">
+        <section class="adm-section" aria-labelledby="ov-orders-title">
+          <h2 class="adm-subtitle" id="ov-orders-title">คำสั่งซื้อที่ต้องดูก่อน</h2>
+          <div class="dx-table-wrap">
+            <table class="dx-table adm-table">
+              <caption class="ed-sr">คำสั่งซื้อที่รอตรวจสลิปหรือรอจัดเตรียม</caption>
+              <thead><tr><th scope="col">เลขที่</th><th scope="col">ลูกค้า</th><th scope="col">สถานะ</th><th scope="col" class="is-num">ยอด</th></tr></thead>
+              <tbody data-ov-orders><tr><td colspan="4" class="adm-empty">กำลังโหลด…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="adm-section" aria-labelledby="ov-stock-title">
+          <h2 class="adm-subtitle" id="ov-stock-title">สต็อกใกล้หมด / หมด</h2>
+          <div class="dx-table-wrap">
+            <table class="dx-table adm-table">
+              <caption class="ed-sr">SKU ที่เหลือไม่เกินเกณฑ์แจ้งเตือน</caption>
+              <thead><tr><th scope="col">สินค้า</th><th scope="col">สี · ไซซ์</th><th scope="col" class="is-num">พร้อมขาย</th></tr></thead>
+              <tbody data-ov-stock><tr><td colspan="3" class="adm-empty">กำลังโหลด…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <section class="adm-section adm-mini-report" aria-labelledby="ov-rev-title">
+        <div class="adm-mini-report__head">
+          <h2 class="adm-subtitle" id="ov-rev-title">รายได้ 14 วันล่าสุด</h2>
+          <a class="ed-link" href="/admin/reports?preset=30d">ดูรายงานยอดขาย</a>
+        </div>
+        <p class="adm-count" data-ov-rev-sum aria-live="polite">กำลังโหลด…</p>
+        <figure class="adm-chart adm-chart--mini">
+          <div class="adm-chart__plot" data-ov-rev-plot hidden><canvas role="img" data-ov-rev></canvas></div>
+          <p class="adm-chart__empty" data-ov-rev-empty hidden>ยังไม่มีคำสั่งซื้อที่ชำระแล้วใน 14 วันล่าสุด</p>
+        </figure>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

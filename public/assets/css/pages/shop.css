@@ -1,0 +1,83 @@
+/* =============================================================================
+   DEXSIN SNEAKER — รายการสินค้า /shop (Editorial v2)
+   File: public/assets/css/pages/shop.css
+   ============================================================================= */
+
+.shop { padding-top: calc(var(--ed-header-h) + var(--ed-s-7)); }
+.shop__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ed-s-3) var(--ed-s-6); margin: var(--ed-s-6) 0 var(--ed-s-8); padding-bottom: var(--ed-s-6); border-bottom: 1px solid var(--ed-line); }
+.shop__title { font-size: clamp(2.6rem, 1.5rem + 4vw, 6.2rem); max-width: 14ch; text-wrap: balance; }
+.shop__count { padding-bottom: 0.6em; }
+
+.shop__layout { display: grid; gap: var(--ed-s-8); }
+@media (min-width: 1000px) { .shop__layout { grid-template-columns: 248px minmax(0, 1fr); gap: var(--ed-s-9); align-items: start; } }
+
+/* ---- ตัวกรอง ------------------------------------------------------------------ */
+.shop__filters { display: flex; flex-direction: column; gap: var(--ed-s-6); }
+@media (min-width: 1000px) {
+  .shop__filters { position: sticky; top: calc(var(--ed-header-h) + var(--ed-s-5)); max-height: calc(100dvh - var(--ed-header-h) - var(--ed-s-7)); overflow-y: auto; padding-right: var(--ed-s-2); scrollbar-width: none; }
+  .shop__filters::-webkit-scrollbar { display: none; }
+}
+.shop__filters-head { display: flex; align-items: center; justify-content: space-between; }
+.shop__filters-title { font-size: var(--ed-t-sm); font-family: var(--ed-body); font-weight: 400; color: var(--ed-stone); }
+.shop__filters-close, .shop__apply { display: none !important; }
+.shop__form { display: flex; flex-direction: column; gap: var(--ed-s-6); }
+.shop__group { border: 0; margin: 0; padding: 0 0 var(--ed-s-6); border-bottom: 1px solid var(--ed-line); min-width: 0; }
+.shop__legend { display: block; padding: 0; margin-bottom: var(--ed-s-3); font-family: var(--ed-display); font-weight: 500; font-size: var(--ed-t-base); color: var(--ed-ivory); }
+.shop__options { display: grid; gap: 2px; }
+.shop__check { width: 100%; }
+.shop__n { margin-left: auto; font-size: var(--ed-t-xs); color: var(--ed-stone); font-variant-numeric: tabular-nums; }
+.shop__sk { margin-bottom: var(--ed-s-4); }
+.shop__price { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--ed-s-3); color: var(--ed-stone); }
+.shop__price .ed-input { min-height: 44px; font-size: var(--ed-t-sm); font-variant-numeric: tabular-nums; }
+
+.shop__sizes { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ed-line); border-left: 1px solid var(--ed-line); }
+.shop__size label { height: 44px; font-size: var(--ed-t-sm); }
+
+.shop__colors { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--ed-s-1) var(--ed-s-3); }
+.shop__color { position: relative; }
+.shop__color input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.shop__color label { display: flex; align-items: center; gap: var(--ed-s-3); min-height: 34px; font-size: var(--ed-t-sm); color: var(--ed-bone); cursor: pointer; }
+.shop__color i { width: 14px; height: 14px; border-radius: 50%; background: var(--swatch, #777); box-shadow: inset 0 0 0 1px rgba(236, 231, 221, 0.3); flex-shrink: 0; transition: box-shadow var(--ed-fast); }
+.shop__color label:hover { color: var(--ed-ivory); }
+.shop__color input:checked + label { color: var(--ed-ivory); }
+.shop__color input:checked + label i { box-shadow: inset 0 0 0 1px rgba(236, 231, 221, 0.3), 0 0 0 2px var(--ed-carbon), 0 0 0 3px var(--ed-ivory); }
+.shop__color input:focus-visible + label { outline: 1px solid var(--ed-purple); outline-offset: 2px; }
+.shop__filters-foot { display: flex; gap: var(--ed-s-3); }
+.shop__filters-foot .ed-btn { flex: 1; }
+
+/* ---- แถบเครื่องมือ + ผลลัพธ์ ---------------------------------------------------- */
+.shop__toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ed-s-4) var(--ed-s-6); margin-bottom: var(--ed-s-8); }
+.shop__chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ed-s-2) var(--ed-s-5); flex: 1; }
+.shop__clear-inline { font-size: var(--ed-t-xs); color: var(--ed-stone); }
+.shop__sort { display: flex; align-items: center; gap: var(--ed-s-3); margin-left: auto; }
+.shop__sort .ed-label { white-space: nowrap; }
+.shop__sort .ed-select { width: auto; min-width: 160px; }
+.shop__filters-open { display: none; }
+.shop .ed-tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.shop__empty { padding-top: var(--ed-s-7); }
+
+/* ---- มือถือ/แท็บเล็ต: ตัวกรองเป็นแผงเต็มจอ -------------------------------------- */
+@media (max-width: 999px) {
+  .shop__filters-open { display: inline-flex; }
+  .shop__filters {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    padding: var(--ed-s-5) var(--ed-gutter) 0;
+    background: var(--ed-carbon);
+    overflow-y: auto;
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+    transition: clip-path var(--ed-cinematic) var(--ed-ease-io), visibility 0s linear var(--ed-cinematic);
+  }
+  .is-filter-open .shop__filters { clip-path: inset(0); visibility: visible; transition-delay: 0s; }
+  .is-filter-open { overflow: hidden; }
+  .shop__filters-close, .shop__apply { display: inline-flex !important; }
+  .shop__filters-foot { position: sticky; bottom: 0; margin-inline: calc(var(--ed-gutter) * -1); padding: var(--ed-s-4) var(--ed-gutter); background: var(--ed-carbon); border-top: 1px solid var(--ed-line); }
+  .shop__sizes { grid-template-columns: repeat(5, 1fr); }
+}
+@media (max-width: 599px) {
+  .shop .ed-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop__sort .ed-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .shop__sort .ed-select { min-width: 0; }
+}

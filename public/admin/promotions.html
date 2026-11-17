@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="th" class="ed adm-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="robots" content="noindex, nofollow">
+  <title>โปรโมชั่น — Dexsin Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/commerce.css">
+  <link rel="stylesheet" href="/assets/css/pages/admin.css">
+  <script type="module" src="/assets/js/admin/promotions.js"></script>
+</head>
+<body class="adm">
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <header class="adm-header">
+    <a class="adm-header__logo" href="/admin/">
+      <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker — แผงผู้ดูแล">
+      <span class="adm-header__tag">Admin</span>
+    </a>
+    <div class="adm-header__tools">
+      <a class="ed-link" href="/home">ไปหน้าร้าน</a>
+      <span class="adm-header__user" data-admin-user></span>
+      <button class="ed-link" type="button" data-admin-logout>ออกจากระบบ</button>
+      <button class="ed-iconbtn adm-menu-btn" type="button" data-admin-menu aria-controls="adm-nav" aria-expanded="false" aria-label="เปิดเมนูผู้ดูแล"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </header>
+  <div class="adm-layout">
+    <nav class="adm-nav" id="adm-nav" aria-label="เมนูผู้ดูแล" data-admin-nav></nav>
+    <p class="adm-gate" data-admin-gate role="status">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</p>
+    <main id="main" class="adm-main" data-admin-main hidden>
+      <header class="adm-head">
+        <div>
+          <p class="ed-meta">แผงผู้ดูแล</p>
+          <h1 class="adm-title">โปรโมชั่น</h1>
+          <p class="ed-caption">รหัสส่วนลด เงื่อนไข ช่วงเวลา (เวลาร้าน) และจำกัดสิทธิ์ · ระบบตรวจเงื่อนไขทุกครั้งตอนลูกค้าใช้รหัส · <span data-pm-personal></span></p>
+        </div>
+        <button class="ed-btn ed-btn--sm" type="button" data-pm-add>เพิ่มโปรโมชั่น</button>
+      </header>
+      <nav class="adm-tabs" aria-label="สถานะโปรโมชั่น" data-pm-tabs>
+        <a href="/admin/promotions">ทั้งหมด</a>
+        <a href="/admin/promotions?state=live">กำลังใช้งาน</a>
+        <a href="/admin/promotions?state=scheduled">ยังไม่เริ่ม</a>
+        <a href="/admin/promotions?state=ended">หมดอายุ/ครบสิทธิ์</a>
+        <a href="/admin/promotions?state=inactive">ปิดอยู่</a>
+        <a href="/admin/promotions?state=deleted">ลบแล้ว</a>
+      </nav>
+      <section class="adm-section" aria-labelledby="pm-list-title">
+        <h2 class="ed-sr" id="pm-list-title">รายการโปรโมชั่น</h2>
+        <div class="dx-table-wrap">
+          <table class="dx-table adm-table adm-table--stack">
+            <caption class="ed-sr">โปรโมชั่นและรหัสส่วนลด</caption>
+            <thead><tr><th scope="col">โปรโมชั่น</th><th scope="col">ส่วนลด</th><th scope="col">ช่วงเวลา</th><th scope="col">ใช้ไป</th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th></tr></thead>
+            <tbody data-pm-rows><tr><td colspan="6" class="adm-empty">กำลังโหลด…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="adm-pager" data-pm-pager></div>
+      </section>
+    </main>  </div>
+</body>
+</html>

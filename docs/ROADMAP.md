@@ -1,0 +1,99 @@
+# DEXSIN SNEAKER — Development Roadmap
+
+อัปเดต: 16 พ.ย. 2026 · เวอร์ชัน **0.8.0** · ย้ายจาก Claude (เว็บ) มาพัฒนาต่อด้วย Claude Code
+ข้อกำหนดต้นฉบับ: `docs/context/` · แนวทางโค้ด: `CLAUDE.md`
+
+## สถานะ Phase
+
+| Phase | งาน | สถานะ | ยืนยันบนเครื่องเจ้าของ (MySQL/XAMPP) |
+|---|---|---|---|
+| 1 | Project Architecture — Express, security middleware, config, health | ✅ เสร็จ | ✅ ผ่าน |
+| 2 | Database Design v2 — 37 ตาราง + 4 view, migration 001–002, seed/demo | ✅ เสร็จ | ✅ db:check + test:stock-race ผ่าน (MariaDB 10.11.16) |
+| 3 | Frontend Design System (v1) → เปลี่ยนเป็น **v2 Editorial** ตามที่เจ้าของอนุมัติ | ✅ เสร็จ | ✅ |
+| 4 | Cinematic Intro (Layered Visual, skip, loading, ปิดได้จาก setting) | ✅ เสร็จ | ✅ "ใช้งานได้ปกติ" |
+| 5 | Homepage + Product System (หน้าแรก, /shop ค้นหา/กรอง, /product) | ✅ เสร็จ | ✅ API สินค้าตรวจบน MySQL แล้ว |
+| 6 | Authentication + Member (สมัคร/เข้า/ออก/ลืมรหัส/บัญชี/ที่อยู่/คะแนน) | ✅ เสร็จ | ✅ integration ผ่าน (16 พ.ย. 2026) |
+| 7 | Cart + Checkout (ตะกร้า, รายการโปรด, สั่งซื้อ, ชำระเงินจำลอง/แนบสลิป, จอง, แลกคะแนน, สิทธิ์วันเกิด) | ✅ เสร็จ | ✅ integration ผ่าน รวมแย่งชิ้นสุดท้ายพร้อมกัน (16 พ.ย. 2026) |
+| 8 | Admin Dashboard | ✅ เสร็จ (โค้ด + unit + ทดสอบเบราว์เซอร์) — 8.1 ภาพรวม · 8.2 คำสั่งซื้อ/ชำระเงิน · 8.3 การจอง · 8.4 แคตตาล็อก · 8.5 สมาชิก/การตลาด/ข้อความ · 8.6 ตั้งค่าร้าน/About | ✅ 8.1–8.6 ยืนยันบน MySQL (47/47, 17 พ.ย.) |
+| 9 | Analytics + Reports | 🟡 กำลังทำ — 9.1 ✅ (ยอดขาย/รายได้ + กราฟ + CSV) · 9.2 รอ (สินค้าขายดี/คำสั่งซื้อ/การจอง/สมาชิก) | ✅ 9.1 ยืนยันบน MySQL (47/47, 17 พ.ย.) |
+| 10 | Integration & Testing | ⬜ ยังไม่เริ่ม | |
+
+ผลทดสอบบนเครื่องเจ้าของ (Windows + XAMPP): `npm run test:integration` **40/40 ผ่าน** (16 พ.ย. 2026 หลัง Phase 8.1) · **47/47 ผ่าน** (17 พ.ย. 2026 หลัง Phase 9.1 — ยืนยัน 8.2–8.6 + 9.1 บน MySQL) · `npm start` เปิดได้
+ผลทดสอบในสภาพแวดล้อมพัฒนา (SQLite): unit 245 tests — ผ่าน 238, ล้ม 0, ข้าม 7 (ข้ามเพราะยังไม่ได้ `npm install`) · schema 132/132 · ทดสอบหน้าเว็บด้วย Playwright ทุก flow ของ Phase 5–7
+งาน "ก่อน Phase 8" (16 พ.ย. 2026, Windows + Claude Code): unit **261/261 ผ่าน** · ทดสอบหน้าเว็บจริงบน preview + Edge (playwright-core) ครบ 3 ข้อ · `npm run test:integration` บนเครื่องเจ้าของ (XAMPP) **37/37 ผ่าน** รวม `tests/integration/content.test.js`
+
+## สถานะ 20 ระบบ (docs/context/SYSTEM_REQUIREMENTS.md)
+
+| # | ระบบ | สถานะ | ที่ยังขาด |
+|---|---|---|---|
+| 1 | Homepage | ✅ | รูปสินค้า/แบนเนอร์จริง (รอเจ้าของ) |
+| 2 | About Us | 🟡 | หน้า `/about` + Admin แก้เนื้อหา/ทีมงาน/ภาพร้าน (`/admin/content`) ✅ · **รอเนื้อหาจริงจากเจ้าของ** (ประวัติร้าน ที่มา ทีมงาน ภาพร้าน) — กรอกเองได้ที่หลังร้าน |
+| 3 | Services / Menu (รายการสินค้า) | ✅ | — |
+| 4 | Search & Filter | ✅ | — |
+| 5 | Authentication | ✅ | เชื่อมบริการส่งอีเมลจริง (ตอนนี้ลิงก์รีเซ็ตแสดงใน console โหมดพัฒนา) |
+| 6 | Wishlist | ✅ | — (ย้ายไปตะกร้า: เลือกสี/ไซซ์/จำนวนใน dialog หน้าบัญชี) |
+| 7 | Shopping Cart | ✅ | — |
+| 8 | Booking | ✅ | ฝั่งสมาชิก + Admin ยืนยัน/พร้อมให้ลอง/รับสินค้า (คำสั่งซื้อรับที่ร้าน)/ยกเลิก/ไม่มารับ |
+| 9 | Payment | ✅ | ฝั่งสมาชิก (Demo) + Admin ดูสลิป/อนุมัติ/ปฏิเสธ ✅ · Payment Gateway จริงยังไม่ทำ (ตามข้อกำหนด) · คืนเงินหลังชำระ เลื่อนไปทีหลัง |
+| 10 | Loyalty Points | 🟡 | ได้คะแนนเมื่อชำระแล้ว ✅ · Admin จัดการเงื่อนไข + ปรับคะแนนสมาชิก ✅ · ยังขาด: งานตัดคะแนนหมดอายุ (`expires_at`) |
+| 11 | Birthday Privileges | ✅ | ส่วนลด + โบนัส + กันใช้ซ้ำ + Admin ตั้งค่าสิทธิ์ |
+| 12 | Rewards Redemption | ✅ | แลกคูปอง/ของ · ประวัติการแลก · Admin จัดการของรางวัล/อนุมัติ/ส่งมอบ/ยกเลิก (คืนคะแนน) |
+| 13 | Contact Us | 🟡 | ตั้งค่าได้ที่ `/admin/settings` ✅ · หน้า `/contact` ✅ (ที่อยู่ เบอร์ อีเมล LINE social เวลาทำการ แผนที่ จาก `store_settings`) — **รอข้อมูลร้านจริง** ตอนนี้แสดงป้าย "รอข้อมูลจริง" / เวลาทำการติดป้าย "ตัวอย่าง" |
+| 14 | User Dashboard | ✅ | — |
+| 15 | Admin Dashboard | ✅ | `/admin/` 20 หน้า (ดู README) รวมรายงานยอดขาย |
+| 16 | Image Management | ✅ | อัปโหลด/เรียง/ตั้งรูปหลัก/ลบ รูปสินค้าแยกตามสี + แบนเนอร์ (ตรวจ magic bytes, ลบไฟล์จริง) · รูปโปรโมชั่น (8.5) |
+| 17 | Reports & Analytics | 🟡 | `/admin/reports` ยอดขาย/รายได้ กรองช่วงวันที่ เทียบช่วงก่อน กราฟ Chart.js 4.4.9 (ไฟล์ local) Export CSV ✅ · กราฟรายได้ 14 วันในหน้าภาพรวม ✅ · 9.2: สินค้าขายดี คำสั่งซื้อ การจอง สมาชิก |
+| 18 | Database | ✅ | — |
+| 19 | Promotion Management | ✅ | ตรวจเงื่อนไขตอนใช้ + Admin CRUD/targets/จำกัดสิทธิ์/soft delete/รูป |
+| 20 | Contact & Inquiry | 🟡 | `POST /contacts` (validate + rate limit 5/ชม.) + ฟอร์มหน้า `/contact` + เลขอ้างอิง `CT…` ✅ · Admin ดู/เปลี่ยนสถานะ/บันทึกคำตอบ ✅ · ยังไม่ส่งอีเมลจริง |
+
+## งานถัดไป (เรียงตามลำดับที่แนะนำ)
+
+### ก่อน Phase 8 (เล็ก ทำได้ทันที)
+- [x] เจ้าของรัน `npm run test:integration` บน XAMPP — 34/34 ผ่าน
+- [ ] commit `package-lock.json` (ไม่มีใน ZIP นี้ — สร้างอัตโนมัติเมื่อรัน `npm install` ครั้งแรก)
+- [x] ประวัติการแลกรางวัลในหน้าบัญชี (UI เรียก `GET /api/v1/account/redemptions`)
+- [x] Wishlist → Cart (เลือกสี/ไซซ์ในหน้าบัญชี แล้ว `POST /api/v1/cart/items`)
+- [x] Contact & Inquiry: `POST /api/v1/contacts` (validate + rate limit) + หน้า `/contact` · About Us `/about` (โครงพร้อม เนื้อหารอเจ้าของ)
+- [x] เจ้าของรัน `npm run test:integration` อีกรอบ (เพิ่ม `tests/integration/content.test.js`) — 37/37 ผ่าน (16 พ.ย. 2026)
+
+### Phase 8 — Admin Dashboard (`/api/v1/admin/*` ใช้ `requireAdmin` จาก `server/middleware/auth.js` ทุก route, บันทึก `admin_activity_logs`)
+แผนละเอียด: แบ่ง 8.1–8.6 หยุดรายงานทุกขั้นย่อย · **ยกเลิก/คืนเงินคำสั่งซื้อที่ชำระแล้ว เลื่อนไปทีหลัง** (คืนสต็อก `return` + หักคะแนน `reversal` + คืนสิทธิ์โค้ด)
+- [x] 8.1 Layout แอดมิน (`/admin/`, Design System เดียวกันแบบหน้าจอทำงาน) + `createAdminRouter` (requireAdmin ทุก route) + `admin_activity_logs` + ภาพรวมงาน + หน้าบันทึกการทำงาน + `inventory.restock/adjust`
+- [x] 8.4 สินค้า: CRUD สินค้า, สี, SKU (สี×ไซซ์), ราคา/ราคาขาย, featured/best seller, สถานะ
+- [x] 8.4 รูปภาพ: อัปโหลด/เรียง/ลบรูปสินค้าแยกตามสี, แบนเนอร์, รูปโปรโมชั่น (ใช้ `server/middleware/upload.js`)
+- [x] 8.4 สต็อก: เติม/ปรับสต็อกผ่าน `inventory.js` (movement `restock` / `adjustment`) + ประวัติ
+- [x] 8.4 หมวดหมู่ / แบรนด์
+- [x] 8.2 คำสั่งซื้อ: รายการ + กรองสถานะ, ดูสลิป (เสิร์ฟไฟล์ private ผ่าน route ที่ตรวจสิทธิ์), **อนุมัติ → `checkout.markPaid`**, ปฏิเสธ (payment `rejected`, ลูกค้าแนบใหม่ได้), ยกเลิก → `checkout.cancelOrder`, เปลี่ยนสถานะ processing → shipped (เลขพัสดุ) → delivered → completed
+- [x] 8.3 การจอง: ยืนยัน → พร้อมให้ลอง → รับสินค้า (สร้าง order `channel = store_pickup` + ขายสต็อก) / ไม่มารับ → `bookings.close`
+- [x] 8.5 สมาชิก: รายการ, ระงับ/เปิด (เพิ่ม `token_version`), ปรับคะแนน (`point_transactions` type `adjust`)
+- [x] 8.5 โปรโมชั่น: CRUD + targets + จำกัดสิทธิ์ · soft delete ถ้าเคยถูกใช้
+- [x] 8.5 คะแนน/วันเกิด/ของรางวัล: `loyalty_rules`, `birthday_privileges`, `rewards`, ส่งมอบของรางวัลแบบ item
+- [x] 8.5 ข้อความติดต่อ: ดู/เปลี่ยนสถานะ
+- [x] 8.6 ตั้งค่าร้าน: `store_settings` (บัญชีธนาคาร, PromptPay, ปิด `payment.demo_mode`, เวลาทำการ, ค่าส่ง)
+
+### งานค้างหลัง Phase 8 (ตัดสินใจเลื่อน / ต้องมีของจากเจ้าของ)
+- [ ] ยกเลิก/คืนเงินคำสั่งซื้อที่ชำระแล้ว (คืนสต็อก `return` + หักคะแนน `reversal` + คืนสิทธิ์โค้ด) — เลื่อนตามที่เจ้าของเลือก
+- [ ] งานตัดคะแนนหมดอายุ (`point_transactions.expires_at`)
+- [ ] บริการส่งอีเมล (ลืมรหัสผ่าน, แจ้งสถานะคำสั่งซื้อ, ตอบข้อความติดต่อ) — รอเลือกผู้ให้บริการ
+- [ ] จัดการบัญชีผู้ดูแลหลายคน (ตอนนี้มีบัญชี admin จาก seed — เพิ่ม/เปลี่ยนบทบาทยังทำผ่านฐานข้อมูล)
+
+### Phase 9 — Reports & Analytics
+- [x] 9.1 ยอดขาย / รายได้ — กรองช่วงวันที่ (เวลาร้าน +07:00) · เทียบช่วงก่อนหน้า · ราย วัน/สัปดาห์/เดือน · ยอดบัตรจำลองแยกให้เห็น
+- [ ] 9.2 สินค้าขายดี / คำสั่งซื้อ / การจอง / สมาชิก
+- [x] กราฟด้วย Chart.js 4.4.9 (`public/assets/vendor/chart.umd.min.js` + LICENSE, โหลดเฉพาะหน้าที่ใช้) · Export CSV (UTF-8 BOM, กัน formula injection)
+
+### Phase 10 — Integration & Testing
+- [ ] Integration test ครบทุก flow บน MySQL, ทดสอบ race เพิ่ม (แลกคะแนนพร้อมกัน, รหัสส่วนลดจำกัดจำนวน)
+- [ ] ตรวจความปลอดภัย (สิทธิ์ทุก route, XSS, SQLi, CSRF/origin, upload), Lighthouse / accessibility, responsive
+- [ ] คู่มือติดตั้งและใช้งานฉบับสมบูรณ์
+
+## สิ่งที่รอจากเจ้าของร้าน
+- รูปสินค้าจริง (ตอนนี้เป็นภาพวาดแทน ติดป้าย "ภาพตัวอย่าง")
+- โลโก้ไฟล์ vector ที่สะกดถูก (ไฟล์ปัจจุบันอ่านว่า "Snoaker")
+- ข้อมูลร้าน: ที่อยู่ เบอร์ อีเมล แผนที่ social media, เนื้อหา About Us, ทีมงาน, ภาพร้าน
+- บัญชีธนาคาร / PromptPay จริง (ตอนนี้ seed เป็นตัวอย่าง และหน้าเว็บแจ้ง "ห้ามโอนเงินจริง")
+- บริการส่งอีเมล (SMTP หรือผู้ให้บริการ) สำหรับลืมรหัสผ่าน/แจ้งสถานะคำสั่งซื้อ
+
+## ข้อมูลตัวอย่างในระบบ (ห้ามนำไปอ้างว่าเป็นของจริง)
+ราคา, สต็อก, คำอธิบาย, ชื่อคู่สี, โปรโมชั่น, ของรางวัล, บัญชีธนาคาร, ที่อยู่/เบอร์ร้าน, ธุรกรรมใน `demo.sql`

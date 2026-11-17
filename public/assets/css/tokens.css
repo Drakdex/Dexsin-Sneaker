@@ -1,0 +1,114 @@
+/* =============================================================================
+   DEXSIN SNEAKER — Design Tokens
+   File: public/assets/css/tokens.css
+   แหล่งความจริงเดียวของสี ฟอนต์ ระยะ และการเคลื่อนไหว — ทุกไฟล์ CSS อ้างอิงตัวแปรจากที่นี่
+   สีหลัก 7 ค่าตรงกับ Project Instructions (มี unit test ตรวจ)
+   ============================================================================= */
+
+:root {
+  /* ---- Brand palette (Project Instructions) -------------------------------- */
+  --dx-black:          #080808;   /* Primary Background */
+  --dx-ink:            #111014;   /* Secondary Background */
+  --dx-purple:         #8B5CF6;   /* Purple */
+  --dx-neon:           #A855F7;   /* Neon Purple */
+  --dx-white:          #FFFFFF;   /* White */
+  --dx-mute:           #A1A1AA;   /* Secondary Text */
+  --dx-line:           rgba(255, 255, 255, 0.10); /* Border */
+
+  /* ---- Derived surfaces ------------------------------------------------------ */
+  --dx-raised:         #18161D;   /* การ์ด/ช่องกรอกที่อยู่บน --dx-ink */
+  --dx-raised-2:       #211E28;   /* hover ของพื้นยกระดับ */
+  --dx-line-strong:    rgba(255, 255, 255, 0.18);
+  --dx-lilac:          #C4B5FD;   /* ม่วงอ่อนสำหรับข้อความเน้นบนพื้นเข้ม */
+  --dx-mute-2:         #8A8A93;   /* ข้อความรอง ขนาดใหญ่/disabled เท่านั้น */
+
+  /* ---- Status ---------------------------------------------------------------- */
+  --dx-success:        #34D399;
+  --dx-warning:        #FBBF24;
+  --dx-danger:         #F87171;
+  --dx-info:           #A855F7;
+
+  /* ---- Semantic roles -------------------------------------------------------- */
+  --color-bg:              var(--dx-black);
+  --color-surface:         var(--dx-ink);
+  --color-surface-raised:  var(--dx-raised);
+  --color-text:            var(--dx-white);
+  --color-text-muted:      var(--dx-mute);
+  --color-text-accent:     var(--dx-neon);
+  --color-border:          var(--dx-line);
+  --color-border-strong:   var(--dx-line-strong);
+  --color-focus:           var(--dx-neon);
+  --color-on-accent:       var(--dx-black);   /* ข้อความบนพื้นม่วง: ดำ (contrast ≥ 4.7) */
+
+  /* ---- Gradients & glow ------------------------------------------------------ */
+  --gradient-accent:   linear-gradient(135deg, var(--dx-purple) 0%, var(--dx-neon) 100%);
+  --gradient-stage:    radial-gradient(60% 70% at 50% 40%, rgba(139, 92, 246, 0.22) 0%, rgba(8, 8, 8, 0) 70%);
+  --gradient-page:     radial-gradient(80rem 40rem at 85% -10%, rgba(168, 85, 247, 0.10), transparent 60%);
+  --glow-sm:           0 0 0 1px rgba(168, 85, 247, 0.45), 0 0 14px rgba(168, 85, 247, 0.35);
+  --glow-md:           0 0 0 1px rgba(168, 85, 247, 0.55), 0 0 28px rgba(168, 85, 247, 0.40);
+  --glow-text:         0 0 18px rgba(168, 85, 247, 0.55);
+
+  /* ---- Glass (ใช้เฉพาะ header, modal, toast, panel ลอย) ------------------------- */
+  --glass-bg:          rgba(17, 16, 20, 0.72);
+  --glass-blur:        blur(18px) saturate(140%);
+
+  /* ---- Typography ------------------------------------------------------------ */
+  --font-display: "Prompt", "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
+  --font-body:    "IBM Plex Sans Thai", "Prompt", "Noto Sans Thai", "Segoe UI", system-ui, sans-serif;
+
+  /* Modular scale 1.25 (major third) — ฐาน 16px */
+  --text-xs:   0.75rem;   /* 12 */
+  --text-sm:   0.875rem;  /* 14 */
+  --text-md:   1rem;      /* 16 */
+  --text-lg:   1.25rem;   /* 20 */
+  --text-xl:   1.5625rem; /* 25 */
+  --text-2xl:  1.9375rem; /* 31 */
+  --text-3xl:  2.4375rem; /* 39 */
+  --text-4xl:  3.0625rem; /* 49 */
+  --text-hero: clamp(2.75rem, 1.6rem + 5vw, 5.75rem);
+
+  --leading-tight: 1.1;
+  --leading-snug:  1.3;
+  --leading-body:  1.65;   /* ภาษาไทยต้องการระยะบรรทัดมากกว่าอังกฤษ */
+  --tracking-display: -0.02em;
+  --measure: 68ch;
+
+  /* ---- Spacing (4px base) ---------------------------------------------------- */
+  --space-1: 0.25rem;  --space-2: 0.5rem;   --space-3: 0.75rem;  --space-4: 1rem;
+  --space-5: 1.25rem;  --space-6: 1.5rem;   --space-8: 2rem;     --space-10: 2.5rem;
+  --space-12: 3rem;    --space-16: 4rem;    --space-20: 5rem;    --space-24: 6rem;
+
+  /* ---- Radius: ลำดับชั้นชัดเจน ไม่ใช้ค่าเดียวทุกที่ ------------------------------- */
+  --radius-xs:   4px;    /* badge */
+  --radius-sm:   8px;    /* input, button */
+  --radius-md:   14px;   /* card */
+  --radius-lg:   22px;   /* modal, stage */
+  --radius-pill: 999px;  /* size chip, swatch */
+
+  /* ---- Elevation -------------------------------------------------------------- */
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 60px rgba(0, 0, 0, 0.6);
+
+  /* ---- Motion ------------------------------------------------------------------ */
+  --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast:    120ms;
+  --dur-base:    220ms;
+  --dur-slow:    420ms;
+  --dur-cinema:  900ms;
+
+  /* ---- Layout -------------------------------------------------------------------- */
+  --container:      1240px;
+  --container-pad:  clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  --header-h:       72px;
+  --z-header: 50; --z-dropdown: 60; --z-modal: 80; --z-toast: 90;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-cinema: 0ms;
+  }
+}

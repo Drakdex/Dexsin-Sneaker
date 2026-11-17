@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="th" class="ed">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="description" content="สมัครสมาชิก Dexsin Sneaker สะสมคะแนนและรับสิทธิ์พิเศษ">
+  <title>สมัครสมาชิก — Dexsin Sneaker</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/auth.css">
+  <script type="module" src="/assets/js/pages/auth.js"></script>
+</head>
+<body>
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <div class="ed-curtain" aria-hidden="true"><img class="ed-curtain__mark" src="/assets/images/brand/mark-shoe.png" width="277" height="255" alt=""></div>
+
+  <header class="ed-header">
+    <div class="ed-wrap ed-header__inner">
+      <a class="ed-header__logo" href="/home" data-cinematic>
+        <picture>
+          <source srcset="/assets/images/brand/logo-light.webp" type="image/webp">
+          <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker หน้าแรก">
+        </picture>
+      </a>
+      <nav class="ed-nav" aria-label="เมนูหลัก">
+        <a href="/home" data-cinematic>หน้าแรก</a>
+        <a href="/shop" data-cinematic>สินค้าทั้งหมด</a>
+        <a href="/shop?new_arrival=1&amp;sort=newest" data-cinematic>มาใหม่</a>
+        <a href="/shop?best_seller=1&amp;sort=best_selling" data-cinematic>ขายดี</a>
+        <a href="/shop?on_sale=1" data-cinematic>ลดราคา</a>
+      </nav>
+      <div class="ed-header__tools">
+        <a class="ed-iconbtn" href="/shop" aria-label="ค้นหาสินค้า" data-cinematic><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+        <a class="ed-iconbtn ed-bag" href="/cart" data-cart-link aria-label="ตะกร้าสินค้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span class="ed-bag__count" data-cart-count hidden></span></a>
+        <a class="ed-iconbtn ed-account" href="/login" data-account-link aria-label="เข้าสู่ระบบ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/></svg><span class="ed-account__initial" data-account-initial hidden></span></a>
+        <button class="ed-iconbtn ed-menu-btn" type="button" data-drawer-toggle aria-controls="ed-drawer" aria-expanded="false" aria-label="เปิดเมนู"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+      </div>
+    </div>
+    <span class="ed-progress" aria-hidden="true"></span>
+  </header>
+  <div class="ed-drawer" id="ed-drawer">
+    <nav aria-label="เมนูมือถือ">
+      <a href="/home" data-cinematic>หน้าแรก</a>
+      <a href="/shop" data-cinematic>สินค้าทั้งหมด</a>
+      <a href="/shop?new_arrival=1&amp;sort=newest" data-cinematic>มาใหม่</a>
+      <a href="/shop?best_seller=1&amp;sort=best_selling" data-cinematic>ขายดี</a>
+      <a href="/shop?on_sale=1" data-cinematic>ลดราคา</a>
+      <a href="/cart">ตะกร้า</a>
+      <a href="/login" data-account-drawer>เข้าสู่ระบบ</a>
+    </nav>
+    <p class="ed-caption">Welcome to the Future of Sneakers</p>
+  </div>
+
+  <main id="main" class="ed-wrap auth" data-auth-page="register">
+    <div class="auth__aside">
+      <p class="auth__word ed-mega" aria-hidden="true">Join</p>
+      <div class="auth__art" data-auth-art aria-hidden="true"></div>
+      <div class="auth__intro">
+        <p class="ed-meta">สมาชิกใหม่</p>
+        <h1 class="ed-display">สมัครสมาชิก</h1>
+        <p class="ed-lead">สะสมคะแนนทุกการสั่งซื้อ รับสิทธิ์วันเกิด และเก็บที่อยู่ไว้ใช้ครั้งต่อไป</p>
+      </div>
+    </div>
+    <form class="auth__form" data-auth-form novalidate>
+      <div class="ed-note auth__alert" data-form-alert role="alert" hidden></div>
+      <div class="auth__pair">
+          <div class="ed-field">
+            <label class="ed-label" for="reg-first">ชื่อ</label>
+            <input class="ed-input" id="reg-first" type="text" name="firstName" autocomplete="given-name" required maxlength="100" aria-describedby="reg-first-error">
+            <span class="ed-field__line" aria-hidden="true"></span>
+            <p class="ed-error" id="reg-first-error"></p>
+          </div>
+          <div class="ed-field">
+            <label class="ed-label" for="reg-last">นามสกุล</label>
+            <input class="ed-input" id="reg-last" type="text" name="lastName" autocomplete="family-name" required maxlength="100" aria-describedby="reg-last-error">
+            <span class="ed-field__line" aria-hidden="true"></span>
+            <p class="ed-error" id="reg-last-error"></p>
+          </div>
+      </div>
+          <div class="ed-field">
+            <label class="ed-label" for="reg-email">อีเมล</label>
+            <input class="ed-input" id="reg-email" type="email" name="email" autocomplete="email" required maxlength="191" inputmode="email" aria-describedby="reg-email-error">
+            <span class="ed-field__line" aria-hidden="true"></span>
+            <p class="ed-error" id="reg-email-error"></p>
+          </div>
+          <div class="ed-field">
+            <label class="ed-label" for="reg-phone">เบอร์โทรศัพท์ (ไม่บังคับ)</label>
+            <input class="ed-input" id="reg-phone" type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="12" data-rule="phoneTH" data-label="เบอร์โทรศัพท์" aria-describedby="reg-phone-error">
+            <span class="ed-field__line" aria-hidden="true"></span>
+            <p class="ed-error" id="reg-phone-error"></p>
+          </div>
+          <div class="ed-field">
+            <label class="ed-label" for="reg-password">รหัสผ่าน</label>
+            <input class="ed-input" id="reg-password" type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="128" data-rule="passwordStrong" aria-describedby="reg-password-error reg-password-hint">
+            <span class="ed-field__line" aria-hidden="true"></span>
+            <button class="auth__eye" type="button" data-toggle-password aria-pressed="false" aria-label="แสดงรหัสผ่าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <p class="ed-caption auth__hint" id="reg-password-hint">อย่างน้อย 8 ตัว มีทั้งตัวอักษรภาษาอังกฤษและตัวเลข</p><p class="ed-error" id="reg-password-error"></p>
+          </div>
+          <div class="ed-field">
+            <label class="ed-label" for="reg-confirm">ยืนยันรหัสผ่าน</label>
+            <input class="ed-input" id="reg-confirm" type="password" name="confirmPassword" autocomplete="new-password" required data-match="password" data-label="การยืนยันรหัสผ่าน" aria-describedby="reg-confirm-error">
+            <span class="ed-field__line" aria-hidden="true"></span>
+            <p class="ed-error" id="reg-confirm-error"></p>
+          </div>
+          <div class="ed-field">
+            <label class="ed-check auth__terms"><input id="reg-terms" type="checkbox" name="acceptTerms" required data-label="เงื่อนไขการใช้งาน" aria-describedby="reg-terms-error"><span>ยอมรับเงื่อนไขการใช้งานและการเก็บข้อมูลส่วนบุคคลของร้าน เพื่อใช้สำหรับการสั่งซื้อและสะสมคะแนน</span></label>
+            <p class="ed-error" id="reg-terms-error"></p>
+          </div>
+          <button class="ed-btn auth__submit" type="submit" data-magnetic>สมัครสมาชิก</button>
+          <p class="ed-caption auth__switch">มีบัญชีแล้ว <a class="ed-link" href="/login" data-keep-next>เข้าสู่ระบบ</a></p>
+    </form>
+  </main>
+
+  <footer class="ed-footer">
+    <div class="ed-wrap ed-footer__grid">
+      <div class="ed-footer__brand">
+        <picture>
+          <source srcset="/assets/images/brand/logo-light.webp" type="image/webp">
+          <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker" loading="lazy">
+        </picture>
+        <p class="ed-caption" data-store-tagline>Welcome to the Future of Sneakers</p>
+      </div>
+      <nav class="ed-footer__col" aria-labelledby="f-cat">
+        <h2 id="f-cat">หมวดหมู่</h2>
+        <ul data-footer-categories><li><a href="/shop">สินค้าทั้งหมด</a></li></ul>
+      </nav>
+      <nav class="ed-footer__col" aria-labelledby="f-browse">
+        <h2 id="f-browse">เลือกดู</h2>
+        <ul>
+          <li><a href="/shop?new_arrival=1&amp;sort=newest">มาใหม่</a></li>
+          <li><a href="/shop?best_seller=1&amp;sort=best_selling">ขายดี</a></li>
+          <li><a href="/shop?on_sale=1">ลดราคา</a></li>
+          <li><a href="/about">เกี่ยวกับเรา</a></li>
+          <li><a href="/contact">ติดต่อเรา</a></li>
+          <li><a href="/?intro=1">ดูอินโทรอีกครั้ง</a></li>
+        </ul>
+      </nav>
+      <div class="ed-footer__col" data-store-contact-wrap hidden>
+        <h2>ติดต่อร้าน</h2>
+        <ul data-store-contact></ul>
+      </div>
+    </div>
+    <p class="ed-footer__word" aria-hidden="true">DEXSIN SNEAKER</p>
+    <div class="ed-wrap ed-footer__base">
+      <small class="ed-meta">© <span data-year>2026</span> Dexsin Sneaker</small>
+      <small class="ed-meta">ภาพสินค้าเป็นภาพวาดแทน จนกว่าร้านจะอัปโหลดภาพถ่ายจริง</small>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="Dexsin Sneaker — ร้านรองเท้าสนีกเกอร์หลายแบรนด์ Lifestyle, Basketball, Running, Sportstyle, Streetwear และ Boots">
+  <title>Dexsin Sneaker — Welcome to the Future of Sneakers</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png">
+  <link rel="preload" as="image" href="/assets/images/brand/mark-shoe.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Prompt:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/pages/intro.css">
+  <noscript><link rel="stylesheet" href="/assets/css/pages/intro-noscript.css"></noscript>
+  <script type="module" src="/assets/js/pages/intro.js"></script>
+</head>
+<body class="intro is-loading">
+  <canvas class="intro-particles" data-particles aria-hidden="true"></canvas>
+
+  <div class="intro-loader" data-loader role="status" aria-live="polite">
+    <div class="intro-loader__bar" aria-hidden="true"><span></span></div>
+    <p class="intro-loader__text">กำลังโหลด <span data-loader-pct>0%</span></p>
+  </div>
+
+  <a class="intro-skip" href="/home" data-skip>ข้ามอินโทร</a>
+
+  <main class="intro-main">
+    <h1 class="intro-title">
+      <span class="intro-logo">
+        <picture>
+          <source srcset="/assets/images/brand/logo-light.webp" type="image/webp">
+          <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker" fetchpriority="high">
+        </picture>
+      </span>
+      <span class="intro-welcome"><span>WELCOME</span> <span>TO</span> <span>THE</span> <span>FUTURE</span> <span>OF</span> <span>SNEAKERS</span></span>
+    </h1>
+
+    <div class="intro-stage" aria-hidden="true">
+      <div class="intro-spot"></div>
+      <div class="intro-rig">
+        <div class="intro-shoe" data-shoe></div>
+        <div class="intro-reflection"><div class="intro-shoe intro-shoe--reflect" data-shoe-reflect></div></div>
+      </div>
+      <img class="intro-static-shoe" src="/assets/images/brand/mark-shoe.png" width="277" height="255" alt="">
+    </div>
+
+    <div class="intro-cta">
+      <a class="dx-btn dx-btn--primary dx-btn--lg intro-enter" href="/home" data-enter>ENTER EXPERIENCE</a>
+    </div>
+  </main>
+
+  <div class="intro-veil" aria-hidden="true"></div>
+</body>
+</html>

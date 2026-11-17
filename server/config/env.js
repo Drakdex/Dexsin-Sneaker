@@ -1,0 +1,170 @@
+'use strict';
+
+/**
+ * server/config/env.js
+ * ---------------------------------------------------------------------------
+ * โหลดและตรวจสอบค่า Environment ทั้งหมดของระบบในที่เดียว
+ * - อ่านไฟล์ .env ด้วย process.loadEnvFile (Node.js 22+) — ไม่ต้องใช้ dotenv
+ * - ค่าที่ตั้งไว้ใน environment จริงมีลำดับความสำคัญสูงกว่าไฟล์ .env
+ * - ตรวจค่าที่จำเป็น ถ้าผิดพลาดจะหยุดระบบพร้อมข้อความบอกวิธีแก้
+ * - ค่า secret ทั้งหมดอยู่ฝั่ง server เท่านั้น ห้ามส่งไป frontend
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT_DIR = path.resolve(__dirname, '..', '..');
+const ENV_FILE = path.join(ROOT_DIR, '.env');
+
+if (fs.existsSync(ENV_FILE)) {
+  if (typeof process.loadEnvFile !== 'function') {
+    throw new Error('Dexsin Sneaker ต้องใช้ Node.js 22 ขึ้นไป (ไม่พบ process.loadEnvFile)');
+  }
+  process.loadEnvFile(ENV_FILE);
+}
+
+const env = process.env;
+const problems = [];
+
+function str(name, fallback) {
+  const value = env[name];
+  if (value === undefined || value === '') return fallback;
+  return String(value).trim();
+}
+
+function int(name, fallback, { min = -Infinity, max = Infinity } = {}) {
+  const raw = env[name];
+  if (raw === undefined || raw === '') return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < min || value > max) {
+    problems.push(`${name} ต้องเป็นจำนวนเต็มระหว่าง ${min} ถึง ${max} (ได้รับ "${raw}")`);
+    return fallback;
+  }
+  return value;
+}
+
+function bool(name, fallback) {
+  const raw = env[name];
+  if (raw === undefined || raw === '') return fallback;
+  const v = String(raw).trim().toLowerCase();
+  if (['true', '1', 'yes', 'on'].includes(v)) return true;
+  if (['false', '0', 'no', 'off'].includes(v)) return false;
+  problems.push(`${name} ต้องเป็น true หรือ false (ได้รับ "${raw}")`);
+  return fallback;
+}
+
+const NODE_ENV = str('NODE_ENV', 'development');
+if (!['development', 'production', 'test'].includes(NODE_ENV)) {
+  problems.push(`NODE_ENV ต้องเป็น development, production หรือ test (ได้รับ "${NODE_ENV}")`);
+}
+const isProduction = NODE_ENV === 'production';
+
+const PORT = int('PORT', 3000, { min: 1, max: 65535 });
+const APP_URL = str('APP_URL', `http://localhost:${PORT}`);
+let appOrigin = null;
+try {
+  appOrigin = new URL(APP_URL).origin;
+} catch {
+  problems.push(`APP_URL ไม่ใช่ URL ที่ถูกต้อง (ได้รับ "${APP_URL}")`);
+}
+
+// --- Database ---------------------------------------------------------------
+const DB_NAME = str('DB_NAME', 'dexsin_sneaker');
+if (!/^[A-Za-z0-9_]{1,64}$/.test(DB_NAME)) {
+  problems.push('DB_NAME ใช้ได้เฉพาะ A-Z, a-z, 0-9 และ _ (ไม่เกิน 64 ตัวอักษร)');
+}
+const DB_TIMEZONE = str('DB_TIMEZONE', '+07:00');
+if (!/^[+-](0\d|1[0-4]):[0-5]\d$/.test(DB_TIMEZONE)) {
+  problems.push(`DB_TIMEZONE ต้องอยู่ในรูปแบบ +07:00 (ได้รับ "${DB_TIMEZONE}")`);
+}
+
+// --- Auth -------------------------------------------------------------------
+const JWT_SECRET = str('JWT_SECRET', '');
+if (!JWT_SECRET) {
+  problems.push('ยังไม่ได้ตั้ง JWT_SECRET — รัน "npm run setup:env" เพื่อสร้างไฟล์ .env พร้อม secret แบบสุ่ม');
+} else if (JWT_SECRET.length < 32) {
+  problems.push('JWT_SECRET ต้องยาวอย่างน้อย 32 ตัวอักษร');
+} else if (isProduction && /change|example|secret123|dexsin/i.test(JWT_SECRET)) {
+  problems.push('JWT_SECRET ดูเหมือนค่าตัวอย่าง — ห้ามใช้ใน production');
+}
+const JWT_EXPIRES_IN = str('JWT_EXPIRES_IN', '7d');
+if (!/^\d+[smhd]$/.test(JWT_EXPIRES_IN)) {
+  problems.push(`JWT_EXPIRES_IN ต้องอยู่ในรูปแบบ เช่น 30m, 12h, 7d (ได้รับ "${JWT_EXPIRES_IN}")`);
+}
+
+const extraOrigins = str('CORS_EXTRA_ORIGINS', '')
+  ? str('CORS_EXTRA_ORIGINS', '').split(',').map((s) => s.trim()).filter(Boolean)
+  : [];
+
+if (problems.length > 0) {
+  const message = [
+    '',
+    '╔══════════════════════════════════════════════════════════════╗',
+    '║  DEXSIN SNEAKER — การตั้งค่า Environment ไม่ถูกต้อง             ║',
+    '╚══════════════════════════════════════════════════════════════╝',
+    ...problems.map((p) => `  • ${p}`),
+    '',
+    `  ไฟล์ที่อ่าน: ${fs.existsSync(ENV_FILE) ? ENV_FILE : '(ไม่พบไฟล์ .env)'}`,
+    '  ดูตัวอย่างที่ .env.example',
+    '',
+  ].join('\n');
+  const error = new Error(message);
+  error.code = 'CONFIG_INVALID';
+  throw error;
+}
+
+function durationToMs(value) {
+  const n = Number(value.slice(0, -1));
+  const unit = value.slice(-1);
+  return n * { s: 1000, m: 60000, h: 3600000, d: 86400000 }[unit];
+}
+
+const config = Object.freeze({
+  env: NODE_ENV,
+  isProduction,
+  isTest: NODE_ENV === 'test',
+  rootDir: ROOT_DIR,
+  app: Object.freeze({
+    name: 'Dexsin Sneaker',
+    port: PORT,
+    url: APP_URL,
+    origin: appOrigin,
+    allowedOrigins: Object.freeze([
+      appOrigin,
+      `http://localhost:${PORT}`,
+      `http://127.0.0.1:${PORT}`,
+      ...extraOrigins,
+    ].filter((v, i, arr) => v && arr.indexOf(v) === i)),
+    trustProxy: bool('TRUST_PROXY', false),
+    logRequests: bool('LOG_REQUESTS', !isProduction),
+  }),
+  db: Object.freeze({
+    host: str('DB_HOST', '127.0.0.1'),
+    port: int('DB_PORT', 3306, { min: 1, max: 65535 }),
+    user: str('DB_USER', 'root'),
+    // XAMPP ค่าเริ่มต้นไม่มีรหัสผ่าน จึงอนุญาตค่าว่าง
+    password: env.DB_PASSWORD ?? '',
+    database: DB_NAME,
+    connectionLimit: int('DB_CONNECTION_LIMIT', 10, { min: 1, max: 100 }),
+    timezone: DB_TIMEZONE,
+  }),
+  auth: Object.freeze({
+    jwtSecret: JWT_SECRET,
+    jwtExpiresIn: JWT_EXPIRES_IN,
+    jwtMaxAgeMs: durationToMs(JWT_EXPIRES_IN),
+    cookieName: 'dx_token',
+    cookieSecure: bool('COOKIE_SECURE', isProduction),
+    passwordResetTtlMinutes: int('PASSWORD_RESET_TTL_MINUTES', 30, { min: 5, max: 1440 }),
+  }),
+  upload: Object.freeze({
+    maxFileSizeBytes: int('UPLOAD_MAX_MB', 5, { min: 1, max: 20 }) * 1024 * 1024,
+    publicDir: path.join(ROOT_DIR, 'uploads'),
+    privateDir: path.join(ROOT_DIR, 'storage', 'private'),
+  }),
+  paths: Object.freeze({
+    publicDir: path.join(ROOT_DIR, 'public'),
+    databaseDir: path.join(ROOT_DIR, 'database'),
+  }),
+});
+
+module.exports = config;

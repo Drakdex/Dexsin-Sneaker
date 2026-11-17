@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="th" class="ed adm-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="robots" content="noindex, nofollow">
+  <title>การจองลองที่ร้าน — Dexsin Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/commerce.css">
+  <link rel="stylesheet" href="/assets/css/pages/admin.css">
+  <script type="module" src="/assets/js/admin/bookings.js"></script>
+</head>
+<body class="adm">
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <header class="adm-header">
+    <a class="adm-header__logo" href="/admin/">
+      <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker — แผงผู้ดูแล">
+      <span class="adm-header__tag">Admin</span>
+    </a>
+    <div class="adm-header__tools">
+      <a class="ed-link" href="/home">ไปหน้าร้าน</a>
+      <span class="adm-header__user" data-admin-user></span>
+      <button class="ed-link" type="button" data-admin-logout>ออกจากระบบ</button>
+      <button class="ed-iconbtn adm-menu-btn" type="button" data-admin-menu aria-controls="adm-nav" aria-expanded="false" aria-label="เปิดเมนูผู้ดูแล"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </header>
+  <div class="adm-layout">
+    <nav class="adm-nav" id="adm-nav" aria-label="เมนูผู้ดูแล" data-admin-nav></nav>
+    <p class="adm-gate" data-admin-gate role="status">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</p>
+    <main id="main" class="adm-main" data-admin-main hidden>
+      <header class="adm-head">
+        <div>
+          <p class="ed-meta">แผงผู้ดูแล</p>
+          <h1 class="adm-title">การจองลองที่ร้าน</h1>
+          <p class="ed-caption">ยืนยันการจอง เตรียมของให้ลอง และบันทึกเมื่อลูกค้ามารับ (ระบบสร้างคำสั่งซื้อแบบรับที่ร้านและตัดสต็อกให้อัตโนมัติ)</p>
+        </div>
+      </header>
+
+      <nav class="adm-tabs" aria-label="ทางลัดการจอง" data-bk-tabs></nav>
+
+      <form class="adm-filters adm-filters--3" data-bk-filter novalidate>
+        <div class="ed-field adm-filters__q">
+          <label class="ed-label" for="bk-q">ค้นหา (เลขจอง ชื่อ อีเมล เบอร์โทร)</label>
+          <input class="ed-input" id="bk-q" type="search" name="q" maxlength="80" autocomplete="off">
+          <span class="ed-field__line" aria-hidden="true"></span>
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="bk-date">วันนัดรับ</label>
+          <input class="ed-input" id="bk-date" type="date" name="date">
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="bk-status">สถานะ</label>
+          <select class="ed-select" id="bk-status" name="status">
+            <option value="">ทั้งหมด</option>
+            <option value="pending">รอร้านยืนยัน</option>
+            <option value="confirmed">ยืนยันแล้ว</option>
+            <option value="ready">พร้อมให้ลอง</option>
+            <option value="completed">รับสินค้าแล้ว</option>
+            <option value="cancelled">ยกเลิกแล้ว</option>
+            <option value="expired">เลยเวลานัด</option>
+            <option value="no_show">ไม่มารับ</option>
+          </select>
+        </div>
+        <div class="adm-filters__actions">
+          <button class="ed-btn ed-btn--sm" type="submit">กรอง</button>
+          <button class="ed-link" type="button" data-bk-reset>ล้างตัวกรอง</button>
+        </div>
+      </form>
+
+      <section class="adm-section" aria-labelledby="bk-list-title">
+        <h2 class="ed-sr" id="bk-list-title">รายการการจอง</h2>
+        <p class="adm-count" data-bk-count aria-live="polite"></p>
+        <div class="dx-table-wrap">
+          <table class="dx-table adm-table adm-bookings adm-table--stack">
+            <caption class="ed-sr">การจอง พร้อมปุ่มดำเนินการตามสถานะ</caption>
+            <thead><tr><th scope="col">นัดรับ</th><th scope="col">ลูกค้า</th><th scope="col">สินค้า</th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th></tr></thead>
+            <tbody data-bk-rows><tr><td colspan="5" class="adm-empty">กำลังโหลด…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="adm-pager" data-bk-pager></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

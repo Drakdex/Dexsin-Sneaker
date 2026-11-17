@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th" class="ed adm-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="robots" content="noindex, nofollow">
+  <title>สินค้า — Dexsin Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/commerce.css">
+  <link rel="stylesheet" href="/assets/css/pages/admin.css">
+  <script type="module" src="/assets/js/admin/products.js"></script>
+</head>
+<body class="adm">
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <header class="adm-header">
+    <a class="adm-header__logo" href="/admin/">
+      <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker — แผงผู้ดูแล">
+      <span class="adm-header__tag">Admin</span>
+    </a>
+    <div class="adm-header__tools">
+      <a class="ed-link" href="/home">ไปหน้าร้าน</a>
+      <span class="adm-header__user" data-admin-user></span>
+      <button class="ed-link" type="button" data-admin-logout>ออกจากระบบ</button>
+      <button class="ed-iconbtn adm-menu-btn" type="button" data-admin-menu aria-controls="adm-nav" aria-expanded="false" aria-label="เปิดเมนูผู้ดูแล"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </header>
+  <div class="adm-layout">
+    <nav class="adm-nav" id="adm-nav" aria-label="เมนูผู้ดูแล" data-admin-nav></nav>
+    <p class="adm-gate" data-admin-gate role="status">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</p>
+    <main id="main" class="adm-main" data-admin-main hidden>
+      <header class="adm-head">
+        <div>
+          <p class="ed-meta">แผงผู้ดูแล</p>
+          <h1 class="adm-title">สินค้า</h1>
+          <p class="ed-caption">เพิ่ม/แก้ไขสินค้า สี ไซซ์ (SKU) สต็อก และรูปภาพ — "ลบ" สินค้าคือเปลี่ยนสถานะเป็นเก็บถาวร (ประวัติคำสั่งซื้อยังอยู่)</p>
+        </div>
+        <a class="ed-btn ed-btn--sm" href="/admin/product?id=new">เพิ่มสินค้าใหม่</a>
+      </header>
+
+      <form class="adm-filters" data-pr-filter novalidate>
+        <div class="ed-field adm-filters__q">
+          <label class="ed-label" for="pr-q">ค้นหา (ชื่อ รุ่น รหัสรุ่น SKU)</label>
+          <input class="ed-input" id="pr-q" type="search" name="q" maxlength="80" autocomplete="off">
+          <span class="ed-field__line" aria-hidden="true"></span>
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="pr-brand">แบรนด์</label>
+          <select class="ed-select" id="pr-brand" name="brand_id"><option value="">ทั้งหมด</option></select>
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="pr-cat">หมวดหมู่</label>
+          <select class="ed-select" id="pr-cat" name="category_id"><option value="">ทั้งหมด</option></select>
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="pr-status">สถานะ</label>
+          <select class="ed-select" id="pr-status" name="status">
+            <option value="">ทั้งหมด</option>
+            <option value="active">เปิดขาย</option>
+            <option value="draft">ฉบับร่าง</option>
+            <option value="archived">เก็บถาวร</option>
+          </select>
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="pr-stock">สต็อก</label>
+          <select class="ed-select" id="pr-stock" name="stock">
+            <option value="">ทั้งหมด</option>
+            <option value="low">มี SKU ใกล้หมด</option>
+            <option value="out">หมดทุกไซซ์</option>
+          </select>
+        </div>
+        <div class="adm-filters__actions">
+          <button class="ed-btn ed-btn--sm" type="submit">กรอง</button>
+          <button class="ed-link" type="button" data-pr-reset>ล้างตัวกรอง</button>
+        </div>
+      </form>
+
+      <section class="adm-section" aria-labelledby="pr-list-title">
+        <h2 class="ed-sr" id="pr-list-title">รายการสินค้า</h2>
+        <p class="adm-count" data-pr-count aria-live="polite"></p>
+        <div class="dx-table-wrap">
+          <table class="dx-table adm-table adm-table--stack adm-products">
+            <caption class="ed-sr">สินค้า ใหม่สุดก่อน</caption>
+            <thead><tr><th scope="col">ภาพ</th><th scope="col">สินค้า</th><th scope="col">สถานะ</th><th scope="col" class="is-num">ราคา</th><th scope="col">สต็อก</th></tr></thead>
+            <tbody data-pr-rows><tr><td colspan="5" class="adm-empty">กำลังโหลด…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="adm-pager" data-pr-pager></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

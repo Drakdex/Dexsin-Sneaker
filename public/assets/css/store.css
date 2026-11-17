@@ -1,0 +1,281 @@
+/* =============================================================================
+   DEXSIN SNEAKER — Storefront shell (Phase 5)
+   File: public/assets/css/store.css
+   header + เมนูมือถือ + ค้นหา, footer, ภาพแทนรองเท้า, rail, chip, pagination, breadcrumb
+   ใช้ร่วมกับ tokens/base/layout/components — ไม่ประกาศสีใหม่นอกเหนือ tokens
+   ============================================================================= */
+
+/* ---- ฉากต่อจาก Intro (ม่วง → จาง) ------------------------------------------- */
+.dx-arrival {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 55%, rgba(168, 85, 247, 0.55) 0%, var(--dx-black) 60%);
+}
+.is-arriving .dx-arrival { animation: dx-arrive 900ms var(--ease-out) forwards; }
+@keyframes dx-arrive { from { opacity: 1; } to { opacity: 0; } }
+
+/* ---- Header --------------------------------------------------------------- */
+.dx-header__inner { gap: var(--space-4); }
+.dx-header__menu { display: flex; align-items: center; gap: var(--space-6); flex: 1; justify-content: space-between; }
+.dx-header__menu .dx-nav { display: flex; }
+
+.dx-search { position: relative; width: min(100%, 300px); }
+.dx-search__input.dx-input { height: 42px; padding-right: 44px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.04); }
+.dx-search__input::-webkit-search-cancel-button { filter: invert(1) opacity(0.6); }
+.dx-search__btn {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.dx-search__btn:hover { color: var(--color-text); background: rgba(255, 255, 255, 0.07); }
+.dx-search__btn svg { width: 18px; height: 18px; }
+
+.dx-menu-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  position: relative;
+}
+.dx-menu-btn span,
+.dx-menu-btn span::before,
+.dx-menu-btn span::after {
+  position: absolute;
+  left: 12px;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-text);
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast);
+}
+.dx-menu-btn span { top: 21px; }
+.dx-menu-btn span::before, .dx-menu-btn span::after { content: ""; left: 0; }
+.dx-menu-btn span::before { top: -6px; }
+.dx-menu-btn span::after { top: 6px; }
+.dx-menu-btn[aria-expanded="true"] span { background: transparent; }
+.dx-menu-btn[aria-expanded="true"] span::before { transform: translateY(6px) rotate(45deg); }
+.dx-menu-btn[aria-expanded="true"] span::after { transform: translateY(-6px) rotate(-45deg); }
+
+@media (max-width: 959px) {
+  .dx-menu-btn { display: block; }
+  .dx-header__menu {
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--container-pad) var(--space-8);
+    background: rgba(8, 8, 8, 0.96);
+    border-bottom: 1px solid var(--color-border);
+    max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), visibility 0s linear var(--dur-base);
+  }
+  .is-menu-open .dx-header__menu { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+  .dx-header__menu .dx-nav { flex-direction: column; align-items: stretch; order: 2; }
+  .dx-header__menu .dx-nav a { padding: var(--space-3) var(--space-2); font-size: var(--text-lg); font-family: var(--font-display); border-bottom: 1px solid var(--color-border); border-radius: 0; }
+  .dx-search { width: 100%; order: 1; }
+  .is-menu-open { overflow: hidden; }
+}
+
+/* ---- Footer --------------------------------------------------------------- */
+.dx-site-footer { margin-top: var(--space-16); padding-block: var(--space-16) var(--space-8); }
+.dx-site-footer__grid { display: grid; gap: var(--space-10); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.dx-site-footer__brand { display: flex; flex-direction: column; gap: var(--space-4); }
+.dx-site-footer h2 { font-size: var(--text-md); color: var(--color-text); margin-bottom: var(--space-4); letter-spacing: 0; }
+.dx-site-footer ul { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+.dx-site-footer a { color: var(--color-text-muted); text-decoration: none; }
+.dx-site-footer a:hover { color: var(--color-text); }
+.dx-site-footer__base { margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
+
+/* ---- ภาพแทนรองเท้า (sneaker-art.js) ---------------------------------------- */
+.dx-art-wrap {
+  position: absolute;
+  inset: 10% 7% 8%;
+  display: grid;
+  place-items: center;
+  transform: translateZ(40px);
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.dx-art { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.55)); }
+.dx-product-card:hover .dx-art-wrap { transform: translateZ(60px) scale(1.04) rotate(-2deg); }
+.dx-product-card.is-soldout .dx-art-wrap { opacity: 0.45; filter: grayscale(1); }
+/* ป้าย "ภาพตัวอย่าง" — ต้องมองเห็นเสมอ */
+.dx-art-tag {
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  background: rgba(8, 8, 8, 0.72);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.dx-product-card__stage .dx-art-tag { right: 6px; bottom: 0; }
+
+.dx-price--lg .dx-price__now { font-size: var(--text-3xl); font-weight: 700; letter-spacing: -0.01em; }
+.dx-price--lg .dx-price__was { font-size: var(--text-md); }
+
+.dx-product-card__name { font-size: var(--text-lg); }
+.dx-product-card__colors span { margin-left: 2px; }
+.dx-product-card__link:focus-visible { outline-offset: 4px; border-radius: var(--radius-md); }
+
+/* ---- หัวข้อส่วน ------------------------------------------------------------- */
+.dx-block { padding-block: clamp(var(--space-12), 7vw, var(--space-20)); }
+.dx-block__head { display: flex; align-items: end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-8); }
+.dx-block__title { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; }
+.dx-block__sub { color: var(--color-text-muted); margin-top: var(--space-2); }
+
+/* ---- Rail: เลื่อนแนวนอน (snap) -------------------------------------------- */
+.dx-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(260px, calc((100% - 3 * var(--space-5)) / 4));
+  gap: var(--space-5);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding: var(--space-2) 2px var(--space-6);
+  scrollbar-width: thin;
+  scrollbar-color: var(--dx-raised-2) transparent;
+}
+.dx-rail > * { scroll-snap-align: start; }
+@media (max-width: 720px) { .dx-rail { grid-auto-columns: 78%; } }
+.dx-rail-nav { display: flex; gap: var(--space-2); }
+.dx-rail-nav .dx-icon-btn svg { width: 18px; height: 18px; }
+
+/* ---- Grid ของการ์ด ---------------------------------------------------------- */
+.dx-card-grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+
+/* ---- Chip (ตัวกรองที่เลือกอยู่) -------------------------------------------- */
+.dx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 34px;
+  padding: 4px 6px 4px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: rgba(139, 92, 246, 0.1);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+.dx-chip button {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text);
+  line-height: 1;
+}
+.dx-chip button:hover { background: rgba(255, 255, 255, 0.18); }
+
+/* ---- Pagination ----------------------------------------------------------- */
+.dx-pagination { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2); margin-top: var(--space-10); }
+.dx-pagination a, .dx-pagination span {
+  min-width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.dx-pagination a:hover { color: var(--color-text); border-color: var(--color-border-strong); }
+.dx-pagination [aria-current="page"] { color: var(--color-on-accent); background: var(--gradient-accent); border-color: transparent; font-weight: 600; }
+.dx-pagination .is-disabled { opacity: 0.4; }
+
+/* ---- Breadcrumb ----------------------------------------------------------- */
+.dx-breadcrumb ol { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+.dx-breadcrumb li + li::before { content: "/"; margin-right: var(--space-2); color: var(--dx-mute-2); }
+.dx-breadcrumb a { color: var(--color-text-muted); text-decoration: none; }
+.dx-breadcrumb a:hover { color: var(--color-text); }
+.dx-breadcrumb [aria-current="page"] { color: var(--color-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-product-card:hover .dx-art-wrap { transform: translateZ(40px); }
+}
+
+/* ---- 3D Showcase (showcase.js) — Layered Visual ---------------------------- */
+.dx-showcase {
+  position: relative;
+  perspective: 1100px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dx-showcase__scene {
+  --rx: 0deg;
+  --ry: 0deg;
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 700ms var(--ease-out);
+}
+.dx-showcase.is-tilting .dx-showcase__scene { transition: transform 90ms linear; }
+.dx-showcase__layers, .dx-showcase__photo { position: absolute; inset: 0; transform-style: preserve-3d; }
+.dx-showcase__layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform: translateZ(var(--z, 0px));
+}
+.dx-showcase__layer .dx-art { width: 100%; filter: none; }
+.dx-showcase__layer--upper .dx-art { filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45)); }
+.dx-showcase__layer--detail .dx-art { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+.dx-showcase__photo { display: grid; place-items: center; transform: translateZ(30px); }
+.dx-showcase__photo img { max-height: 100%; object-fit: contain; filter: drop-shadow(0 24px 24px rgba(0, 0, 0, 0.6)); }
+.dx-showcase > .dx-art-tag { right: var(--space-4); bottom: var(--space-4); z-index: 3; }
+.dx-showcase__scene.is-entering { animation: dx-showcase-in 820ms var(--ease-out) both; }
+@keyframes dx-showcase-in {
+  from { opacity: 0; transform: translateX(14%) rotateY(-38deg) rotateX(var(--rx)); }
+  to   { opacity: 1; transform: rotateX(var(--rx)) rotateY(var(--ry)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dx-showcase__scene, .dx-showcase__scene.is-entering { animation: none; transition: none; }
+}
+
+/* ---- มือถือ: การ์ดสองคอลัมน์ ------------------------------------------------- */
+@media (max-width: 599px) {
+  .dx-card-grid, .shop .dx-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .dx-card-grid .dx-product-card__body { padding: var(--space-3); gap: var(--space-1); }
+  .dx-card-grid .dx-product-card__name { font-size: var(--text-md); }
+  .dx-card-grid .dx-product-card__brand { font-size: var(--text-xs); }
+  .dx-card-grid .dx-product-card__meta { flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+  .dx-card-grid .dx-price__now { font-size: var(--text-md); }
+  .dx-card-grid .dx-product-card__badges { left: 10px; top: 12px; gap: 4px; }
+  .dx-card-grid .dx-product-card__badges .dx-badge:nth-child(n + 2) { display: none; }
+  .dx-card-grid .dx-product-card__stage { --frame-inset: 6px; }
+  .dx-card-grid .dx-art-tag { font-size: 10px; padding: 0 5px; }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "dexsin-sneaker",
+  "version": "0.8.0",
+  "private": true,
+  "description": "Dexsin Sneaker — Premium multi-brand sneaker e-commerce (Node.js + Express + MySQL + Vanilla JS)",
+  "main": "server/server.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "setup:env": "node scripts/setup-env.js",
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "db:init": "node scripts/db-init.js",
+    "db:init:demo": "node scripts/db-init.js --with-demo",
+    "db:migrate": "node scripts/migrate.js up",
+    "db:migrate:status": "node scripts/migrate.js status",
+    "db:migrate:down": "node scripts/migrate.js down",
+    "db:check": "node scripts/db-check.js",
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:integration": "node --test --test-concurrency=1 \"tests/integration/**/*.test.js\"",
+    "test:schema": "node --no-warnings tests/schema/verify-schema.js",
+    "test:stock-race": "node scripts/test-stock-race.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.0",
+    "mysql2": "^3.11.0"
+  }
+}

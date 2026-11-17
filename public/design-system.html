@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="th" class="ed">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="description" content="Design Direction v2 ของ Dexsin Sneaker — High-End Sneaker Editorial × Luxury Streetwear">
+  <title>Design System v2 — Dexsin Sneaker</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Prompt:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/pages/design-system.css">
+  <script type="module" src="/assets/js/pages/design-system.js"></script>
+</head>
+<body>
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <div class="ed-curtain" aria-hidden="true"><img class="ed-curtain__mark" src="/assets/images/brand/mark-shoe.png" width="277" height="255" alt=""></div>
+
+  <!-- Header ------------------------------------------------------------------>
+  <header class="ed-header">
+    <div class="ed-wrap ed-header__inner">
+      <a class="ed-header__logo" href="/home" data-cinematic>
+        <picture>
+          <source srcset="/assets/images/brand/logo-light.webp" type="image/webp">
+          <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker หน้าแรก">
+        </picture>
+      </a>
+      <nav class="ed-nav" aria-label="เมนูหลัก">
+        <a href="/home" data-cinematic>หน้าแรก</a>
+        <a href="/shop" data-cinematic>สินค้าทั้งหมด</a>
+        <a href="/shop?new_arrival=1&amp;sort=newest" data-cinematic>มาใหม่</a>
+        <a href="/shop?best_seller=1&amp;sort=best_selling" data-cinematic>ขายดี</a>
+        <a href="/design-system" aria-current="page">Design System</a>
+      </nav>
+      <div class="ed-header__tools">
+        <a class="ed-iconbtn" href="/shop" aria-label="ค้นหาสินค้า" data-cinematic><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+        <button class="ed-iconbtn ed-menu-btn" type="button" data-drawer-toggle aria-controls="ed-drawer" aria-expanded="false" aria-label="เปิดเมนู"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+      </div>
+    </div>
+    <span class="ed-progress" aria-hidden="true"></span>
+  </header>
+  <div class="ed-drawer" id="ed-drawer">
+    <nav aria-label="เมนูมือถือ">
+      <a href="/home">หน้าแรก</a>
+      <a href="/shop">สินค้าทั้งหมด</a>
+      <a href="/shop?new_arrival=1&amp;sort=newest">มาใหม่</a>
+      <a href="/shop?best_seller=1&amp;sort=best_selling">ขายดี</a>
+      <a href="/design-system" aria-current="page">Design System</a>
+    </nav>
+    <p class="ed-caption">Welcome to the Future of Sneakers</p>
+  </div>
+
+  <main id="main">
+    <h1 class="ed-sr">Dexsin Sneaker Design System v2 — High-End Sneaker Editorial</h1>
+
+    <!-- 1 · Hero campaign ------------------------------------------------------->
+    <section class="dsx-hero" aria-labelledby="hero-name" data-hero>
+      <p class="dsx-hero__word ed-mega" aria-hidden="true" data-parallax="-0.18"><span>DEX</span><span>SIN</span></p>
+      <div class="dsx-hero__stage" data-parallax="0.06">
+        <div class="dsx-hero__shoe" data-hero-shoe></div>
+        <span class="dsx-hero__floor" aria-hidden="true"></span>
+      </div>
+
+      <div class="ed-wrap dsx-hero__grid">
+        <div class="dsx-hero__copy">
+          <p class="dsx-hero__brand" data-hero-brand>Nike</p>
+          <h2 class="ed-poster dsx-hero__name" id="hero-name" data-hero-name>Air Force 1 ’07</h2>
+          <p class="ed-lead" data-hero-lead>ทรงคลาสสิกที่ยืนระยะมากว่าสี่ทศวรรษ หนังเต็มแผ่น พื้นคัพโซลหนักแน่น</p>
+          <div class="dsx-hero__actions">
+            <a class="ed-btn" href="/shop" data-magnetic data-cinematic>เลือกดูคอลเลกชัน</a>
+            <a class="ed-link" href="/product?slug=nike-air-force-1-07" data-hero-link data-cinematic>ดูรายละเอียดรุ่นนี้</a>
+          </div>
+        </div>
+
+        <aside class="dsx-hero__side" aria-label="รองเท้าแนะนำ">
+          <p class="ed-meta"><span data-hero-index>01</span> / <span data-hero-total>03</span></p>
+          <div class="dsx-hero__controls">
+            <button class="ed-iconbtn dsx-hero__ctrl" type="button" data-hero-prev aria-label="รุ่นก่อนหน้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+            <button class="ed-iconbtn dsx-hero__ctrl" type="button" data-hero-next aria-label="รุ่นถัดไป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <dl class="dsx-hero__spec">
+            <dt>ราคา</dt><dd class="ed-num" data-hero-price>฿3,900</dd>
+            <dt>วัสดุ</dt><dd data-hero-material>หนัง, พื้นยาง</dd>
+          </dl>
+        </aside>
+      </div>
+      <p class="dsx-hero__note ed-meta">ภาพวาดแทนภาพถ่ายสินค้า — รอภาพจริงจากร้าน</p>
+    </section>
+
+    <!-- 2 · Manifesto ---------------------------------------------------------->
+    <section class="ed-section ed-wrap dsx-intro" aria-labelledby="intro-title">
+      <div class="ed-grid">
+        <p class="ed-meta dsx-col-label">Design Direction v2</p>
+        <div class="dsx-intro__body">
+          <h2 class="ed-display" id="intro-title" data-reveal="mask">รองเท้าคือพระเอก ทุกอย่างที่เหลือถอยออกมาให้เห็น</h2>
+          <div class="dsx-intro__cols" data-reveal-group="120">
+            <p class="ed-body" data-reveal>พื้นดำคาร์บอนกับตัวอักษรไอวอรี ให้ความรู้สึกเหมือนหน้านิตยสารแฟชั่นมากกว่าหน้าร้านค้าออนไลน์ ม่วงไฟฟ้าใช้เป็นจุดเดียวต่อหน้าจอ</p>
+            <p class="ed-body" data-reveal>ไม่มีกรอบการ์ดครอบสินค้า ไม่มีแสง neon ทั้งหน้า แสงมีไว้สำหรับรองเท้าเท่านั้น เหมือนการจัดไฟในสตูดิโอถ่ายภาพ</p>
+            <p class="ed-body" data-reveal>การเคลื่อนไหวช้าและแม่นยำ ภาพค่อย ๆ เปิดออก ตัวหนังสือเลื่อนขึ้นจากเส้น และทุกการเปลี่ยนหน้ามีม่านปิดเปิดเหมือนตัดฉาก</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · Color -------------------------------------------------------------->
+    <section class="ed-section dsx-colors" aria-labelledby="color-title">
+      <div class="ed-wrap ed-grid dsx-head">
+        <p class="ed-meta dsx-col-label">สี</p>
+        <h2 class="ed-title dsx-head__title" id="color-title" data-reveal="mask">สี่สี สัดส่วนชัดเจน</h2>
+      </div>
+      <div class="dsx-bands" data-reveal-group="80">
+        <div class="dsx-band dsx-band--carbon" data-reveal><span class="dsx-band__name">Carbon Black</span><span class="dsx-band__role">พื้นหลังหลัก 70%</span><code>#060607</code></div>
+        <div class="dsx-band dsx-band--charcoal" data-reveal><span class="dsx-band__name">Dark Charcoal</span><span class="dsx-band__role">เวทีสินค้า, พื้นยก 20%</span><code>#0D0D0F · #151518</code></div>
+        <div class="dsx-band dsx-band--ivory" data-reveal><span class="dsx-band__name">Ivory White</span><span class="dsx-band__role">ตัวอักษร ปุ่มหลัก 8%</span><code>#ECE7DD</code></div>
+        <div class="dsx-band dsx-band--purple" data-reveal><span class="dsx-band__name">Electric Purple</span><span class="dsx-band__role">จุดเน้นเดียว 2%</span><code>#8B5CF6</code></div>
+      </div>
+      <div class="ed-wrap dsx-ratio" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    </section>
+
+    <!-- 4 · Typography --------------------------------------------------------->
+    <section class="ed-section ed-wrap dsx-type" aria-labelledby="type-title">
+      <div class="ed-grid dsx-head">
+        <p class="ed-meta dsx-col-label">ตัวอักษร</p>
+        <h2 class="ed-title dsx-head__title" id="type-title" data-reveal="mask">Prompt สำหรับเสียงดัง Plex สำหรับเสียงเบา</h2>
+      </div>
+      <div class="dsx-type__specimen">
+        <p class="ed-mega dsx-type__mega" data-reveal="mask" aria-hidden="true">Sneaker</p>
+        <div class="dsx-type__rows" data-reveal-group="90">
+          <div class="dsx-type__row" data-reveal><span class="ed-meta">Poster · Prompt 700</span><p class="ed-poster">รุ่นใหม่ฤดูนี้</p></div>
+          <div class="dsx-type__row" data-reveal><span class="ed-meta">Display · Prompt 600</span><p class="ed-display">ทุกคู่ผ่านการคัดเลือก</p></div>
+          <div class="dsx-type__row" data-reveal><span class="ed-meta">Title · Prompt 600</span><p class="ed-title">New Balance 2002R</p></div>
+          <div class="dsx-type__row" data-reveal><span class="ed-meta">Lead · Plex 400</span><p class="ed-lead">หนังกลับผสมตาข่าย พื้นโฟมนุ่ม ใส่ได้ทั้งวัน</p></div>
+          <div class="dsx-type__row" data-reveal><span class="ed-meta">Body · Plex 400</span><p class="ed-body">ข้อความเนื้อหายาวไม่เกิน 62 ตัวอักษรต่อบรรทัด ระยะบรรทัด 1.7 เพื่อให้สระและวรรณยุกต์ภาษาไทยไม่ชนกัน</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · Product studio ----------------------------------------------------->
+    <section class="ed-section dsx-studio" aria-labelledby="studio-title" data-studio>
+      <div class="ed-wrap ed-grid dsx-head">
+        <p class="ed-meta dsx-col-label">Product Showcase</p>
+        <h2 class="ed-title dsx-head__title" id="studio-title" data-reveal="mask">จัดไฟแบบสตูดิโอ ให้รายละเอียดพูดแทน</h2>
+      </div>
+      <div class="ed-wrap dsx-studio__grid">
+        <figure class="dsx-studio__stage" data-reveal="image">
+          <div class="dsx-studio__inner" data-studio-stage>
+            <div class="dsx-studio__shoe" data-studio-shoe></div>
+            <span class="dsx-studio__floor" aria-hidden="true"></span>
+            <ol class="dsx-callouts" aria-label="จุดเด่นของรุ่น">
+              <li class="dsx-callout dsx-callout--a"><span>Upper</span> หนังเต็มแผ่น</li>
+              <li class="dsx-callout dsx-callout--b"><span>Eyestay</span> รูร้อยเชือก 7 คู่</li>
+              <li class="dsx-callout dsx-callout--c"><span>Cupsole</span> พื้นยางเย็บรอบ</li>
+            </ol>
+          </div>
+          <figcaption class="ed-caption">เลื่อนเมาส์บนภาพเพื่อเอียงดู · ภาพวาดซ้อนชั้น ไม่ใช่โมเดล 3D และไม่ใช่ภาพถ่ายจริง</figcaption>
+        </figure>
+
+        <div class="dsx-studio__info">
+          <p class="ed-meta">Jordan</p>
+          <h3 class="ed-display">Air Jordan 1 Retro High OG</h3>
+          <p class="ed-price ed-price--lg">฿6,500</p>
+          <form class="dsx-studio__form" data-studio-form novalidate>
+            <fieldset class="ed-swatches" data-studio-colors>
+              <legend>สี <span data-studio-color-name>Black / Red</span></legend>
+            </fieldset>
+            <fieldset class="ed-sizes" data-studio-sizes>
+              <legend>ไซซ์ EU</legend>
+            </fieldset>
+            <p class="ed-caption dsx-studio__status" data-studio-status aria-live="polite">เลือกไซซ์เพื่อดูสถานะสินค้า</p>
+          </form>
+          <a class="ed-btn" href="/product?slug=air-jordan-1-retro-high-og" data-magnetic data-cinematic>ดูหน้าสินค้า</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · Editorial grid ----------------------------------------------------->
+    <section class="ed-section ed-wrap dsx-collection" aria-labelledby="collection-title">
+      <div class="ed-grid dsx-head">
+        <p class="ed-meta dsx-col-label">Product Grid</p>
+        <h2 class="ed-title dsx-head__title" id="collection-title" data-reveal="mask">ไม่มีกรอบ มีแต่พื้นที่หายใจ</h2>
+      </div>
+      <div class="dsx-collection__grid" data-collection></div>
+    </section>
+
+    <!-- 7 · Components --------------------------------------------------------->
+    <section class="ed-section ed-wrap dsx-parts" aria-labelledby="parts-title">
+      <div class="ed-grid dsx-head">
+        <p class="ed-meta dsx-col-label">Components</p>
+        <h2 class="ed-title dsx-head__title" id="parts-title" data-reveal="mask">ชิ้นส่วนที่ใช้ซ้ำทุกหน้า</h2>
+      </div>
+      <div class="dsx-parts__grid">
+        <div class="dsx-part">
+          <p class="ed-meta">ปุ่ม</p>
+          <div class="dsx-part__row">
+            <button class="ed-btn" type="button" data-magnetic data-demo-busy>บันทึกการตั้งค่า</button>
+            <button class="ed-btn ed-btn--line" type="button" data-magnetic data-demo-curtain>เล่นทรานซิชัน</button>
+          </div>
+          <div class="dsx-part__row">
+            <button class="ed-btn ed-btn--sm" type="button" data-demo-toast>แสดงการแจ้งเตือน</button>
+            <a class="ed-link" href="/shop" data-cinematic>ลิงก์ข้อความ</a>
+          </div>
+        </div>
+        <form class="dsx-part" data-demo-form novalidate>
+          <p class="ed-meta">ฟอร์ม</p>
+          <div class="ed-field">
+            <label class="ed-label" for="demo-email">อีเมลรับข่าวรุ่นใหม่</label>
+            <input class="ed-input" id="demo-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="demo-email-error" required>
+            <span class="ed-field__line" aria-hidden="true"></span>
+            <p class="ed-error" id="demo-email-error"></p>
+          </div>
+          <button class="ed-btn ed-btn--line ed-btn--sm" type="submit">ตรวจสอบอีเมล</button>
+        </form>
+        <div class="dsx-part">
+          <p class="ed-meta">ป้ายและราคา</p>
+          <div class="dsx-part__row">
+            <span class="ed-tag ed-tag--accent">มาใหม่</span>
+            <span class="ed-tag ed-tag--sale">ลด 10%</span>
+            <span class="ed-tag">ขายดี</span>
+            <span class="ed-tag ed-tag--out">สินค้าหมด</span>
+          </div>
+          <p class="ed-price ed-price--lg">฿3,400 <s>฿3,800</s></p>
+        </div>
+        <div class="dsx-part">
+          <p class="ed-meta">การเคลื่อนไหว</p>
+          <ul class="dsx-motion">
+            <li><strong>Smooth reveal</strong> หัวข้อเลื่อนขึ้นจากเส้น ภาพเปิดจากกลาง</li>
+            <li><strong>Parallax</strong> ตัวอักษร DEXSIN กับรองเท้าในฉากแรกเลื่อนคนละความเร็ว</li>
+            <li><strong>Magnetic</strong> ปุ่มหลักขยับตามเคอร์เซอร์</li>
+            <li><strong>3D hover</strong> ภาพสินค้าเอียงตามเคอร์เซอร์</li>
+            <li><strong>Cinematic</strong> ม่านปิดเปิดเมื่อเปลี่ยนหน้า</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dsx-footer">
+    <div class="ed-wrap dsx-footer__top">
+      <p class="ed-caption">Dexsin Sneaker — ร้านรองเท้าหลายแบรนด์ คัดทุกคู่ด้วยตัวเอง</p>
+      <nav class="dsx-footer__nav" aria-label="ลิงก์ท้ายหน้า">
+        <a class="ed-link" href="/shop" data-cinematic>สินค้าทั้งหมด</a>
+        <a class="ed-link" href="/?intro=1">ดูอินโทรอีกครั้ง</a>
+        <a class="ed-link" href="/design-system-legacy">Design System v1</a>
+      </nav>
+    </div>
+    <p class="dsx-footer__word" aria-hidden="true" data-reveal="mask">DEXSIN SNEAKER</p>
+  </footer>
+
+  <div class="dsx-toast" role="status" aria-live="polite" data-toast hidden></div>
+</body>
+</html>

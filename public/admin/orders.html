@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="th" class="ed adm-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="robots" content="noindex, nofollow">
+  <title>คำสั่งซื้อ — Dexsin Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/commerce.css">
+  <link rel="stylesheet" href="/assets/css/pages/admin.css">
+  <script type="module" src="/assets/js/admin/orders.js"></script>
+</head>
+<body class="adm">
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <header class="adm-header">
+    <a class="adm-header__logo" href="/admin/">
+      <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker — แผงผู้ดูแล">
+      <span class="adm-header__tag">Admin</span>
+    </a>
+    <div class="adm-header__tools">
+      <a class="ed-link" href="/home">ไปหน้าร้าน</a>
+      <span class="adm-header__user" data-admin-user></span>
+      <button class="ed-link" type="button" data-admin-logout>ออกจากระบบ</button>
+      <button class="ed-iconbtn adm-menu-btn" type="button" data-admin-menu aria-controls="adm-nav" aria-expanded="false" aria-label="เปิดเมนูผู้ดูแล"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </header>
+  <div class="adm-layout">
+    <nav class="adm-nav" id="adm-nav" aria-label="เมนูผู้ดูแล" data-admin-nav></nav>
+    <p class="adm-gate" data-admin-gate role="status">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</p>
+    <main id="main" class="adm-main" data-admin-main hidden>
+      <header class="adm-head">
+        <div>
+          <p class="ed-meta">แผงผู้ดูแล</p>
+          <h1 class="adm-title">คำสั่งซื้อ</h1>
+          <p class="ed-caption">ตรวจสลิป อนุมัติการชำระเงิน และติดตามการจัดส่ง</p>
+        </div>
+      </header>
+
+      <nav class="adm-tabs" aria-label="ทางลัดสถานะ" data-or-tabs>
+        <a href="/admin/orders?payment_status=pending_review">รอตรวจสลิป</a>
+        <a href="/admin/orders?status=paid">ชำระแล้ว รอจัดเตรียม</a>
+        <a href="/admin/orders?status=processing">กำลังจัดเตรียม</a>
+        <a href="/admin/orders?status=shipped">กำลังจัดส่ง</a>
+        <a href="/admin/orders?status=pending_payment">รอชำระเงิน</a>
+        <a href="/admin/orders">ทั้งหมด</a>
+      </nav>
+
+      <form class="adm-filters" data-or-filter novalidate>
+        <div class="ed-field adm-filters__q">
+          <label class="ed-label" for="or-q">ค้นหา (เลขที่ ชื่อ อีเมล เบอร์โทร)</label>
+          <input class="ed-input" id="or-q" type="search" name="q" maxlength="80" autocomplete="off" aria-describedby="or-q-error">
+          <span class="ed-field__line" aria-hidden="true"></span>
+          <p class="ed-error" id="or-q-error"></p>
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="or-status">สถานะคำสั่งซื้อ</label>
+          <select class="ed-select" id="or-status" name="status">
+            <option value="">ทั้งหมด</option>
+            <option value="pending_payment">รอชำระเงิน</option>
+            <option value="paid">ชำระเงินแล้ว</option>
+            <option value="processing">กำลังจัดเตรียม</option>
+            <option value="shipped">จัดส่งแล้ว</option>
+            <option value="delivered">ได้รับสินค้าแล้ว</option>
+            <option value="completed">สำเร็จ</option>
+            <option value="cancelled">ยกเลิกแล้ว</option>
+            <option value="refunded">คืนเงินแล้ว</option>
+          </select>
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="or-pay">สถานะการชำระเงิน</label>
+          <select class="ed-select" id="or-pay" name="payment_status">
+            <option value="">ทั้งหมด</option>
+            <option value="unpaid">ยังไม่ชำระ</option>
+            <option value="pending_review">รอตรวจสลิป</option>
+            <option value="rejected">สลิปไม่ผ่าน</option>
+            <option value="paid">ชำระแล้ว</option>
+            <option value="refunded">คืนเงินแล้ว</option>
+          </select>
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="or-from">ตั้งแต่วันที่</label>
+          <input class="ed-input" id="or-from" type="date" name="from" aria-describedby="or-from-error">
+          <p class="ed-error" id="or-from-error"></p>
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="or-to">ถึงวันที่</label>
+          <input class="ed-input" id="or-to" type="date" name="to" aria-describedby="or-to-error">
+          <p class="ed-error" id="or-to-error"></p>
+        </div>
+        <div class="adm-filters__actions">
+          <button class="ed-btn ed-btn--sm" type="submit">กรอง</button>
+          <button class="ed-link" type="button" data-or-reset>ล้างตัวกรอง</button>
+        </div>
+      </form>
+
+      <section class="adm-section" aria-labelledby="or-list-title">
+        <h2 class="ed-sr" id="or-list-title">รายการคำสั่งซื้อ</h2>
+        <p class="adm-count" data-or-count aria-live="polite"></p>
+        <div class="dx-table-wrap">
+          <table class="dx-table adm-table adm-table--stack">
+            <caption class="ed-sr">คำสั่งซื้อ ใหม่สุดก่อน</caption>
+            <thead><tr><th scope="col">เลขที่ / วันที่</th><th scope="col">ลูกค้า</th><th scope="col">การชำระเงิน</th><th scope="col">สถานะ</th><th scope="col" class="is-num">คู่</th><th scope="col" class="is-num">ยอดสุทธิ</th></tr></thead>
+            <tbody data-or-rows><tr><td colspan="6" class="adm-empty">กำลังโหลด…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="adm-pager" data-or-pager></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

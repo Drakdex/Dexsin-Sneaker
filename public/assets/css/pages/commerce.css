@@ -1,0 +1,177 @@
+/* =============================================================================
+   DEXSIN SNEAKER — ตะกร้า · ชำระเงิน · คำสั่งซื้อ · ส่วนเสริมหน้าบัญชี (Phase 7, Editorial v2)
+   File: public/assets/css/pages/commerce.css
+   หลัก: รายการเป็นแถวคั่นเส้นบาง ไม่มีการ์ดล้อม · สรุปยอดเป็นพื้นผิวเดียวของหน้า (charcoal)
+         ม่วงใช้จุดเดียว: เส้นความคืบหน้าส่งฟรี / ตัวเลือกที่ถูกเลือก
+   ============================================================================= */
+
+.cx { padding-top: calc(var(--ed-header-h) + var(--ed-s-8)); padding-bottom: var(--ed-section); }
+.cx__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ed-s-5); flex-wrap: wrap; padding-bottom: var(--ed-s-6); border-bottom: 1px solid var(--ed-line); }
+.cx__title { font-size: clamp(3rem, 1.6rem + 6vw, 7.5rem); }
+.cx__sub { color: var(--ed-stone); font-size: var(--ed-t-sm); }
+.cx__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: var(--ed-s-9); align-items: start; margin-top: var(--ed-s-7); }
+.cx__layout--single { grid-template-columns: minmax(0, 1fr); }
+.cx__main { display: flex; flex-direction: column; gap: var(--ed-s-8); min-width: 0; }
+
+/* ---- ภาพย่อ ---- */
+.cx-thumb { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; background: var(--ed-charcoal); overflow: hidden; }
+.cx-thumb img, .cx-thumb svg { width: 88%; height: auto; object-fit: contain; }
+.cx-thumb .ed-plinth__note { position: absolute; left: 6px; bottom: 6px; font-size: 9px; }
+
+/* ---- รายการในตะกร้า / คำสั่งซื้อ ---- */
+.cx-lines { list-style: none; margin: 0; padding: 0; }
+.cx-line { display: grid; grid-template-columns: 136px minmax(0, 1fr) auto auto; gap: var(--ed-s-5); align-items: center; padding-block: var(--ed-s-5); border-bottom: 1px solid var(--ed-line); }
+.cx-line:first-child { padding-top: 0; }
+.cx-line--compact { grid-template-columns: 72px minmax(0, 1fr) auto; gap: var(--ed-s-4); padding-block: var(--ed-s-4); }
+.cx-line__info { display: flex; flex-direction: column; gap: var(--ed-s-1); min-width: 0; }
+.cx-line__brand { font-size: var(--ed-t-xs); color: var(--ed-stone); }
+.cx-line__name { font-family: var(--ed-display); font-weight: 500; font-size: var(--ed-t-md); color: var(--ed-ivory); text-decoration: none; }
+a.cx-line__name:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.cx-line__meta { font-size: var(--ed-t-sm); color: var(--ed-bone); }
+.cx-line__warn { font-size: var(--ed-t-sm); color: var(--ed-warn); }
+.cx-line__warn--out { color: var(--ed-danger); }
+.cx-line__end { display: flex; flex-direction: column; align-items: flex-end; gap: var(--ed-s-2); }
+.cx-line__total { font-family: var(--ed-display); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cx-line__unit { font-size: var(--ed-t-xs); color: var(--ed-stone); white-space: nowrap; }
+.cx-line.is-problem .cx-thumb { opacity: 0.55; }
+
+/* ---- ตัวเลือกจำนวน ---- */
+.cx-qty { display: inline-grid; grid-template-columns: 40px 40px 40px; align-items: center; border: 1px solid var(--ed-line-strong); border-radius: var(--ed-radius); }
+.cx-qty button { height: 40px; border: 0; background: none; color: var(--ed-ivory); font-size: 1.1rem; cursor: pointer; }
+.cx-qty button:hover:not(:disabled) { background: var(--ed-graphite); }
+.cx-qty button:disabled { color: var(--ed-ash); cursor: not-allowed; }
+.cx-qty button:focus-visible { outline: 2px solid var(--ed-purple); outline-offset: -2px; }
+.cx-qty output { text-align: center; font-family: var(--ed-display); font-variant-numeric: tabular-nums; }
+
+/* ---- สรุปยอด (พื้นผิวเดียวของหน้า) ---- */
+.cx-summary { position: sticky; top: calc(var(--ed-header-h) + var(--ed-s-5)); display: flex; flex-direction: column; gap: var(--ed-s-5); padding: var(--ed-s-6); background: var(--ed-charcoal); }
+.cx-summary[hidden] { display: none; }
+.cx-summary__title { font-family: var(--ed-display); font-size: var(--ed-t-lg); font-weight: 500; }
+.cx-sum { display: flex; flex-direction: column; gap: var(--ed-s-3); margin: 0; }
+.cx-sum div { display: flex; justify-content: space-between; gap: var(--ed-s-4); }
+.cx-sum dt { color: var(--ed-bone); font-size: var(--ed-t-sm); }
+.cx-sum dd { margin: 0; font-variant-numeric: tabular-nums; }
+.cx-sum .is-discount dd { color: var(--ed-ok); }
+.cx-sum .is-total { padding-top: var(--ed-s-4); margin-top: var(--ed-s-2); border-top: 1px solid var(--ed-line-strong); align-items: baseline; }
+.cx-sum .is-total dt { color: var(--ed-ivory); font-size: var(--ed-t-base); }
+.cx-sum .is-total dd { font-family: var(--ed-display); font-size: var(--ed-t-xl); font-weight: 600; letter-spacing: -0.02em; }
+.cx-summary .ed-btn { width: 100%; justify-content: center; }
+.cx-summary .ed-btn[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
+
+/* ส่งฟรี — จุดม่วงจุดเดียวของหน้าตะกร้า */
+.cx-ship { display: flex; flex-direction: column; gap: var(--ed-s-2); font-size: var(--ed-t-sm); color: var(--ed-bone); }
+.cx-ship__bar { height: 2px; background: var(--ed-ash); overflow: hidden; }
+.cx-ship__bar span { display: block; height: 100%; background: var(--ed-purple); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform 600ms var(--ed-ease); }
+
+/* ---- ฟอร์มขั้นตอน checkout ---- */
+.cx-step { display: flex; flex-direction: column; gap: var(--ed-s-5); }
+.cx-step__head { display: flex; align-items: baseline; gap: var(--ed-s-4); padding-bottom: var(--ed-s-3); border-bottom: 1px solid var(--ed-line); }
+.cx-step__no { font-family: var(--ed-display); font-size: var(--ed-t-sm); color: var(--ed-stone); font-variant-numeric: tabular-nums; }
+.cx-step__title { font-family: var(--ed-display); font-size: var(--ed-t-xl); font-weight: 500; }
+.cx-options { display: flex; flex-direction: column; border: 0; margin: 0; padding: 0; }
+.cx-option { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--ed-s-4); padding: var(--ed-s-4) var(--ed-s-4) var(--ed-s-4) 0; border-bottom: 1px solid var(--ed-line); cursor: pointer; }
+.cx-option input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--ed-purple); }
+.cx-option:has(input:checked) { box-shadow: inset 2px 0 0 var(--ed-purple); padding-left: var(--ed-s-4); grid-template-columns: 20px minmax(0, 1fr); }
+.cx-option:has(input:disabled) { cursor: not-allowed; opacity: 0.5; }
+.cx-option:has(input:focus-visible) { outline: 2px solid var(--ed-purple); outline-offset: 2px; }
+.cx-option__title { font-family: var(--ed-display); font-weight: 500; }
+.cx-option__text { display: block; margin-top: var(--ed-s-1); font-size: var(--ed-t-sm); color: var(--ed-bone); }
+.cx-inline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ed-s-4); align-items: end; max-width: 520px; }
+.cx-applied { display: flex; align-items: center; justify-content: space-between; gap: var(--ed-s-4); max-width: 520px; padding: var(--ed-s-3) 0; border-bottom: 1px dashed var(--ed-line-strong); font-size: var(--ed-t-sm); }
+.cx-applied strong { font-family: var(--ed-display); letter-spacing: 0.06em; }
+.cx-hint { font-size: var(--ed-t-sm); color: var(--ed-stone); }
+
+/* ---- หน้าคำสั่งซื้อ ---- */
+.cx-order__no { font-family: var(--ed-display); font-weight: 700; font-size: clamp(2rem, 1.2rem + 3.6vw, 4.6rem); letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; word-break: break-all; }
+.cx-status { display: inline-flex; align-items: center; gap: var(--ed-s-2); font-size: var(--ed-t-sm); color: var(--ed-ivory); }
+.cx-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ed-stone); }
+.cx-status[data-state="pending_payment"]::before { background: var(--ed-warn); }
+.cx-status[data-state="paid"]::before, .cx-status[data-state="processing"]::before, .cx-status[data-state="shipped"]::before,
+.cx-status[data-state="delivered"]::before, .cx-status[data-state="completed"]::before,
+.cx-status[data-state="confirmed"]::before, .cx-status[data-state="ready"]::before,
+.cx-status[data-state="approved"]::before, .cx-status[data-state="fulfilled"]::before { background: var(--ed-ok); }
+.cx-status[data-state="cancelled"], .cx-status[data-state="expired"], .cx-status[data-state="no_show"], .cx-status[data-state="refunded"] { color: var(--ed-stone); }
+.cx-pay { display: flex; flex-direction: column; gap: var(--ed-s-5); padding: var(--ed-s-6); background: var(--ed-charcoal); }
+.cx-pay__due { font-family: var(--ed-display); font-size: var(--ed-t-lg); }
+.cx-pay__due strong { font-variant-numeric: tabular-nums; }
+.cx-banks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ed-line); }
+.cx-banks li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ed-s-3); padding-block: var(--ed-s-4); border-bottom: 1px solid var(--ed-line); }
+.cx-banks__no { font-family: var(--ed-display); font-size: var(--ed-t-lg); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.cx-file { display: flex; flex-direction: column; gap: var(--ed-s-2); }
+.cx-file input[type="file"] { color: var(--ed-bone); font-size: var(--ed-t-sm); }
+.cx-file input[type="file"]::file-selector-button { margin-right: var(--ed-s-4); padding: 10px 16px; border: 1px solid var(--ed-line-strong); border-radius: var(--ed-radius); background: transparent; color: var(--ed-ivory); font-family: var(--ed-display); cursor: pointer; }
+.cx-file__preview[hidden] { display: none; }
+.cx-file__preview { max-width: 180px; max-height: 240px; object-fit: contain; background: var(--ed-graphite); }
+.cx .ed-input[type="datetime-local"], .cx .ed-input[type="date"] { color-scheme: dark; }
+.cx-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ed-s-6); }
+.cx-info h3 { font-size: var(--ed-t-xs); font-weight: 500; color: var(--ed-stone); margin-bottom: var(--ed-s-2); }
+.cx-info p { color: var(--ed-bone); font-size: var(--ed-t-sm); line-height: 1.7; }
+.cx-timeline { list-style: none; margin: 0; padding: 0 0 0 var(--ed-s-5); border-left: 1px solid var(--ed-line-strong); display: flex; flex-direction: column; gap: var(--ed-s-4); }
+.cx-timeline li { position: relative; display: flex; flex-direction: column; gap: 2px; font-size: var(--ed-t-sm); }
+.cx-timeline li::before { content: ""; position: absolute; left: calc(-1 * var(--ed-s-5) - 4px); top: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--ed-ivory); }
+.cx-timeline li:last-child::before { background: var(--ed-purple); }
+.cx-timeline time { color: var(--ed-stone); font-size: var(--ed-t-xs); }
+.cx-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ed-s-5); }
+
+/* ---- หน้าบัญชี: คำสั่งซื้อ / การจอง / รายการโปรด / รางวัล ---- */
+.cx-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ed-line); }
+.cx-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: var(--ed-s-4); align-items: center; padding-block: var(--ed-s-4); border-bottom: 1px solid var(--ed-line); }
+.cx-row__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cx-row__title { font-family: var(--ed-display); font-weight: 500; color: var(--ed-ivory); text-decoration: none; }
+a.cx-row__title:hover { text-decoration: underline; text-underline-offset: 4px; }
+.cx-row__meta { font-size: var(--ed-t-xs); color: var(--ed-stone); }
+.cx-row__end { display: flex; align-items: center; gap: var(--ed-s-4); justify-content: flex-end; white-space: nowrap; }
+.cx-row__amount { font-family: var(--ed-display); font-variant-numeric: tabular-nums; }
+.cx-wish { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--ed-s-6) var(--ed-s-5); }
+.cx-wish__item { display: flex; flex-direction: column; gap: var(--ed-s-2); }
+.cx-wish__item a { color: inherit; text-decoration: none; }
+.cx-wish__name { font-family: var(--ed-display); font-weight: 500; font-size: var(--ed-t-sm); }
+.cx-wish__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--ed-s-2); font-size: var(--ed-t-sm); }
+.cx-reward { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ed-s-4); align-items: center; padding-block: var(--ed-s-5); border-bottom: 1px solid var(--ed-line); }
+.cx-reward__pts { font-family: var(--ed-display); font-size: var(--ed-t-xl); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cx-reward__pts small { font-size: var(--ed-t-xs); color: var(--ed-stone); font-weight: 400; letter-spacing: 0; margin-left: 4px; }
+.cx-coupon { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ed-s-2) var(--ed-s-4); padding-block: var(--ed-s-3); border-bottom: 1px dashed var(--ed-line-strong); }
+.cx-coupon code { font-family: var(--ed-display); font-size: var(--ed-t-md); letter-spacing: 0.08em; color: var(--ed-ivory); }
+.cx-sub { font-family: var(--ed-display); font-size: var(--ed-t-md); font-weight: 500; margin-top: var(--ed-s-4); }
+
+/* ---- ย้ายจากรายการโปรดไปตะกร้า (dialog, wishlist-move.js) ---- */
+.cx-wish__move { align-self: flex-start; }
+.cx-move { display: flex; flex-direction: column; gap: var(--ed-s-5); }
+.cx-move__price { display: flex; align-items: baseline; gap: var(--ed-s-3); font-family: var(--ed-display); font-size: var(--ed-t-lg); font-variant-numeric: tabular-nums; }
+.cx-move__price s { font-family: var(--ed-body); font-size: var(--ed-t-sm); color: var(--ed-stone); }
+.cx-move__colors legend span { color: var(--ed-ivory); }
+.cx-move__colors .ed-swatch.is-out label { opacity: 0.4; }
+.cx-move__qty { max-width: 160px; }
+.cx-move__opts { padding-top: 0; }
+.cx-move__opts .ed-error:empty { min-height: 0; }
+
+/* ---- จองลองที่ร้าน (dialog) ---- */
+.cx-days { display: flex; gap: var(--ed-s-2); overflow-x: auto; padding-bottom: var(--ed-s-2); scrollbar-width: thin; }
+.cx-days label, .cx-times label { position: relative; flex: none; }
+.cx-days input, .cx-times input { position: absolute; opacity: 0; inset: 0; }
+.cx-days span, .cx-times span { display: grid; place-items: center; min-width: 76px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--ed-line-strong); border-radius: var(--ed-radius); font-size: var(--ed-t-sm); text-align: center; cursor: pointer; }
+.cx-days input:checked + span, .cx-times input:checked + span { border-color: var(--ed-purple); box-shadow: inset 0 0 0 1px var(--ed-purple); color: var(--ed-ivory); }
+.cx-days input:focus-visible + span, .cx-times input:focus-visible + span { outline: 2px solid var(--ed-purple); outline-offset: 2px; }
+.cx-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--ed-s-2); }
+.cx-times input:disabled + span { color: var(--ed-ash); text-decoration: line-through; cursor: not-allowed; }
+.cx-book { display: flex; flex-direction: column; gap: var(--ed-s-5); }
+.cx-book fieldset { min-width: 0; border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ed-s-3); }
+.cx-book legend { font-size: var(--ed-t-sm); color: var(--ed-bone); margin-bottom: var(--ed-s-2); }
+
+@media (max-width: 1023px) {
+  .cx__layout { grid-template-columns: 1fr; gap: var(--ed-s-7); }
+  .cx-summary { position: static; }
+}
+@media (max-width: 679px) {
+  .cx-line { grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "thumb info" "thumb qty" "end end"; gap: var(--ed-s-3) var(--ed-s-4); }
+  .cx-line > .cx-thumb { grid-area: thumb; align-self: start; }
+  .cx-line > .cx-line__info { grid-area: info; }
+  .cx-line > .cx-qty { grid-area: qty; justify-self: start; }
+  .cx-line > .cx-line__end { grid-area: end; flex-direction: row; justify-content: space-between; align-items: baseline; }
+  .cx-line--compact { grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: none; }
+  .cx-line--compact > * { grid-area: auto !important; }
+  .cx-row { grid-template-columns: 1fr auto; }
+  .cx-row > .cx-row__mid { grid-column: 1 / -1; order: 3; }
+  .cx-info { grid-template-columns: 1fr; }
+  .cx-summary, .cx-pay { padding: var(--ed-s-5); }
+}

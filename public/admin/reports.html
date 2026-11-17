@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="th" class="ed adm-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="robots" content="noindex, nofollow">
+  <title>รายงานยอดขาย — Dexsin Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/commerce.css">
+  <link rel="stylesheet" href="/assets/css/pages/admin.css">
+  <script type="module" src="/assets/js/admin/reports.js"></script>
+</head>
+<body class="adm">
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <header class="adm-header">
+    <a class="adm-header__logo" href="/admin/">
+      <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker — แผงผู้ดูแล">
+      <span class="adm-header__tag">Admin</span>
+    </a>
+    <div class="adm-header__tools">
+      <a class="ed-link" href="/home">ไปหน้าร้าน</a>
+      <span class="adm-header__user" data-admin-user></span>
+      <button class="ed-link" type="button" data-admin-logout>ออกจากระบบ</button>
+      <button class="ed-iconbtn adm-menu-btn" type="button" data-admin-menu aria-controls="adm-nav" aria-expanded="false" aria-label="เปิดเมนูผู้ดูแล"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </header>
+  <div class="adm-layout">
+    <nav class="adm-nav" id="adm-nav" aria-label="เมนูผู้ดูแล" data-admin-nav></nav>
+    <p class="adm-gate" data-admin-gate role="status">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</p>
+    <main id="main" class="adm-main adm-report" data-admin-main hidden>
+      <header class="adm-head">
+        <div>
+          <p class="ed-meta">แผงผู้ดูแล</p>
+          <h1 class="adm-title">รายงานยอดขาย</h1>
+          <p class="ed-caption">รายได้และคำสั่งซื้อที่ชำระเงินแล้ว ตามช่วงเวลา (เวลาร้าน)</p>
+        </div>
+        <a class="ed-btn ed-btn--line ed-btn--sm" download data-rp-export>ดาวน์โหลด CSV</a>
+      </header>
+
+      <nav class="adm-tabs" aria-label="ช่วงเวลาสำเร็จรูป" data-rp-presets>
+        <a href="/admin/reports?preset=7d" data-preset="7d">7 วัน</a>
+        <a href="/admin/reports?preset=30d" data-preset="30d">30 วัน</a>
+        <a href="/admin/reports?preset=90d" data-preset="90d">90 วัน</a>
+        <a href="/admin/reports?preset=this_month" data-preset="this_month">เดือนนี้</a>
+        <a href="/admin/reports?preset=last_month" data-preset="last_month">เดือนที่แล้ว</a>
+        <a href="/admin/reports?preset=this_year" data-preset="this_year">ปีนี้</a>
+      </nav>
+
+      <form class="adm-filters adm-filters--3" data-rp-filter novalidate>
+        <div class="ed-field">
+          <label class="ed-label" for="rp-from">ตั้งแต่วันที่</label>
+          <input class="ed-input" id="rp-from" type="date" name="from" required aria-describedby="rp-from-error">
+          <p class="ed-error" id="rp-from-error"></p>
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="rp-to">ถึงวันที่</label>
+          <input class="ed-input" id="rp-to" type="date" name="to" required aria-describedby="rp-to-error">
+          <p class="ed-error" id="rp-to-error"></p>
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="rp-group">แสดงเป็นราย</label>
+          <select class="ed-select" id="rp-group" name="group">
+            <option value="">อัตโนมัติ</option>
+            <option value="day">วัน</option>
+            <option value="week">สัปดาห์</option>
+            <option value="month">เดือน</option>
+          </select>
+        </div>
+        <div class="adm-filters__actions">
+          <button class="ed-btn ed-btn--sm" type="submit">แสดงรายงาน</button>
+        </div>
+      </form>
+
+      <p class="ed-note" role="alert" data-rp-error hidden></p>
+
+      <div class="adm-report__body" data-rp-body aria-busy="true">
+        <p class="adm-count" data-rp-range aria-live="polite">กำลังโหลด…</p>
+        <div class="adm-alerts" data-rp-notes></div>
+
+        <section class="adm-section adm-stats" aria-labelledby="rp-sum-title">
+          <h2 class="ed-sr" id="rp-sum-title">สรุปตัวเลข</h2>
+          <div data-rp-stats></div>
+          <dl class="adm-report__detail" data-rp-detail></dl>
+        </section>
+
+        <section class="adm-section" aria-labelledby="rp-rev-title">
+          <h2 class="adm-subtitle" id="rp-rev-title">รายได้สุทธิ (บาท)</h2>
+          <figure class="adm-chart">
+            <div class="adm-chart__plot" data-rp-revenue-plot><canvas role="img" data-rp-revenue></canvas></div>
+            <p class="adm-chart__empty" data-rp-revenue-empty hidden>ไม่มีคำสั่งซื้อที่ชำระแล้วในช่วงนี้</p>
+          </figure>
+        </section>
+
+        <section class="adm-section" aria-labelledby="rp-ord-title">
+          <h2 class="adm-subtitle" id="rp-ord-title">จำนวนคำสั่งซื้อที่ชำระแล้ว</h2>
+          <figure class="adm-chart adm-chart--short">
+            <div class="adm-chart__plot" data-rp-orders-plot><canvas role="img" data-rp-orders></canvas></div>
+            <p class="adm-chart__empty" data-rp-orders-empty hidden>ไม่มีคำสั่งซื้อที่ชำระแล้วในช่วงนี้</p>
+          </figure>
+        </section>
+
+        <div class="adm-split">
+          <section class="adm-section" aria-labelledby="rp-ch-title">
+            <h2 class="adm-subtitle" id="rp-ch-title">ตามช่องทาง</h2>
+            <ul class="adm-bars" data-rp-channel></ul>
+          </section>
+          <section class="adm-section" aria-labelledby="rp-me-title">
+            <h2 class="adm-subtitle" id="rp-me-title">ตามวิธีชำระเงิน</h2>
+            <ul class="adm-bars" data-rp-method></ul>
+          </section>
+        </div>
+
+        <section class="adm-section" aria-labelledby="rp-table-title">
+          <details class="adm-report__table">
+            <summary><h2 class="adm-subtitle" id="rp-table-title">ตารางข้อมูล</h2></summary>
+            <div class="dx-table-wrap">
+              <table class="dx-table adm-table">
+                <caption class="ed-sr">ยอดขายแยกตามช่วงเวลา</caption>
+                <thead><tr><th scope="col" data-rp-period-head>ช่วง</th><th scope="col" class="is-num">คำสั่งซื้อ</th><th scope="col" class="is-num">รายได้สุทธิ</th><th scope="col" class="is-num">ยอดสินค้า</th><th scope="col" class="is-num">ส่วนลด</th><th scope="col" class="is-num">ค่าส่ง</th></tr></thead>
+                <tbody data-rp-rows><tr><td colspan="6" class="adm-empty">กำลังโหลด…</td></tr></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+
+        <aside class="adm-section ed-caption adm-foot" aria-labelledby="rp-def-title">
+          <h2 class="ed-label" id="rp-def-title">นิยามตัวเลข</h2>
+          <p>นับเฉพาะคำสั่งซื้อที่ชำระเงินแล้ว ตามวันที่ชำระ (เวลาร้าน) · ไม่นับคำสั่งซื้อที่ยังไม่ชำระหรือยกเลิก · รายได้สุทธิ = ยอดสินค้า − ส่วนลด (โปรโมชั่น + วันเกิด) + ค่าส่ง · ค่าเฉลี่ยต่อคำสั่งซื้อ = รายได้สุทธิ ÷ จำนวนคำสั่งซื้อ · เปอร์เซ็นต์เทียบกับช่วงก่อนหน้าที่ยาวเท่ากัน · รายสัปดาห์เริ่มวันจันทร์</p>
+        </aside>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

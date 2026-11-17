@@ -1,0 +1,8 @@
+/* =============================================================================
+   DEXSIN SNEAKER — หน้า 404 (Editorial v2)
+   File: public/assets/css/pages/error.css
+   ============================================================================= */
+.err { min-height: 100svh; display: grid; align-content: center; gap: var(--ed-s-6); padding-top: var(--ed-header-h); }
+.err__code { color: transparent; -webkit-text-stroke: 1px var(--ed-line-strong); margin-left: -0.05em; }
+.err__body { display: flex; flex-direction: column; gap: var(--ed-s-4); max-width: 46ch; }
+.err__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ed-s-6); margin-top: var(--ed-s-4); }

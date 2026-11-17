@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="th" class="ed adm-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="robots" content="noindex, nofollow">
+  <title>สมาชิก — Dexsin Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/commerce.css">
+  <link rel="stylesheet" href="/assets/css/pages/admin.css">
+  <script type="module" src="/assets/js/admin/members.js"></script>
+</head>
+<body class="adm">
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <header class="adm-header">
+    <a class="adm-header__logo" href="/admin/">
+      <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker — แผงผู้ดูแล">
+      <span class="adm-header__tag">Admin</span>
+    </a>
+    <div class="adm-header__tools">
+      <a class="ed-link" href="/home">ไปหน้าร้าน</a>
+      <span class="adm-header__user" data-admin-user></span>
+      <button class="ed-link" type="button" data-admin-logout>ออกจากระบบ</button>
+      <button class="ed-iconbtn adm-menu-btn" type="button" data-admin-menu aria-controls="adm-nav" aria-expanded="false" aria-label="เปิดเมนูผู้ดูแล"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </header>
+  <div class="adm-layout">
+    <nav class="adm-nav" id="adm-nav" aria-label="เมนูผู้ดูแล" data-admin-nav></nav>
+    <p class="adm-gate" data-admin-gate role="status">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</p>
+    <main id="main" class="adm-main" data-admin-main hidden>
+      <header class="adm-head">
+        <div>
+          <p class="ed-meta">แผงผู้ดูแล</p>
+          <h1 class="adm-title">สมาชิก</h1>
+          <p class="ed-caption">ดูประวัติ ระงับ/เปิดบัญชี และปรับคะแนน · ร้านแก้อีเมล/รหัสผ่านของสมาชิกไม่ได้ (สมาชิกจัดการเอง)</p>
+        </div>
+      </header>
+      <form class="adm-filters adm-filters--3" data-mb-filter novalidate>
+        <div class="ed-field adm-filters__q">
+          <label class="ed-label" for="mb-q">ค้นหา (ชื่อ อีเมล เบอร์โทร)</label>
+          <input class="ed-input" id="mb-q" type="search" name="q" maxlength="80" autocomplete="off">
+          <span class="ed-field__line" aria-hidden="true"></span>
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="mb-status">สถานะบัญชี</label>
+          <select class="ed-select" id="mb-status" name="status"><option value="">ทั้งหมด</option><option value="active">ใช้งานได้</option><option value="suspended">ถูกระงับ</option></select>
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="mb-role">บทบาท</label>
+          <select class="ed-select" id="mb-role" name="role"><option value="member">สมาชิก</option><option value="admin">ผู้ดูแล</option></select>
+        </div>
+        <div class="adm-filters__actions">
+          <button class="ed-btn ed-btn--sm" type="submit">ค้นหา</button>
+          <button class="ed-link" type="button" data-mb-reset>ล้างตัวกรอง</button>
+        </div>
+      </form>
+      <section class="adm-section" aria-labelledby="mb-list-title">
+        <h2 class="ed-sr" id="mb-list-title">รายชื่อ</h2>
+        <p class="adm-count" data-mb-count aria-live="polite"></p>
+        <div class="dx-table-wrap">
+          <table class="dx-table adm-table adm-table--stack">
+            <caption class="ed-sr">สมาชิก ล่าสุดก่อน</caption>
+            <thead><tr><th scope="col">สมาชิก</th><th scope="col">สถานะ</th><th scope="col" class="is-num">คะแนน</th><th scope="col" class="is-num">คำสั่งซื้อ</th><th scope="col" class="is-num">ยอดที่ชำระแล้ว</th><th scope="col">เข้าระบบล่าสุด</th></tr></thead>
+            <tbody data-mb-rows><tr><td colspan="6" class="adm-empty">กำลังโหลด…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="adm-pager" data-mb-pager></div>
+      </section>
+    </main>  </div>
+</body>
+</html>

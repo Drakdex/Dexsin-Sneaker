@@ -1,0 +1,85 @@
+/* =============================================================================
+   DEXSIN SNEAKER — Editorial Design Tokens (Design Direction v2)
+   File: public/assets/css/editorial/tokens.css
+   High-End Sneaker Editorial × Luxury Streetwear × Futuristic Experience
+
+   หลัก
+   - สีพื้นเป็นถ่าน/ดำคาร์บอน ตัวอักษรไอวอรี · ม่วงไฟฟ้า "ใช้เป็นจุด" ไม่เกิน 2% ของพื้นที่
+   - ไม่ใช้แสง neon ทั้งหน้า ไม่ใช้ gradient เป็นตัวสร้างความหรู — ความหรูมาจาก type, scale, whitespace, แสงเงาบนสินค้า
+   - ฟอนต์เดิมของโปรเจกต์: Prompt (display) + IBM Plex Sans Thai (body)
+   ============================================================================= */
+
+:root {
+  /* ---- สี ---- */
+  --ed-carbon: #060607;      /* พื้นหลังหลัก */
+  --ed-charcoal: #0D0D0F;    /* พื้นที่สินค้า / plinth */
+  --ed-graphite: #151518;    /* พื้นยกระดับ */
+  --ed-ash: #2C2C31;         /* เส้นเข้ม */
+  --ed-ivory: #ECE7DD;       /* ตัวอักษรหลัก / ปุ่มหลัก */
+  --ed-bone: #C4BDB0;        /* ตัวอักษรรอง (สว่าง) */
+  --ed-stone: #8F8A81;       /* ตัวอักษรรอง / คำอธิบาย */
+  --ed-purple: #8B5CF6;      /* Electric Purple — จุดเน้นเท่านั้น */
+  --ed-purple-ink: #B9A3FF;  /* ม่วงสำหรับตัวอักษรบนพื้นมืด */
+  --ed-line: rgba(236, 231, 221, 0.10);
+  --ed-line-strong: rgba(236, 231, 221, 0.28);
+  --ed-danger: #F87171;
+  --ed-ok: #A7F3D0;
+  --ed-warn: #FCD34D;
+
+  /* ---- ฟอนต์ ---- */
+  --ed-display: "Prompt", "Noto Sans Thai", system-ui, sans-serif;
+  --ed-body: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
+
+  /* ---- สเกลตัวอักษร (ยึดสัดส่วน 1.333 + ขนาดโปสเตอร์) ---- */
+  --ed-t-xs: 0.75rem;
+  --ed-t-sm: 0.875rem;
+  --ed-t-base: 1rem;
+  --ed-t-md: 1.125rem;
+  --ed-t-lg: 1.333rem;
+  --ed-t-xl: 1.777rem;
+  --ed-t-2xl: clamp(1.9rem, 1.4rem + 1.6vw, 2.37rem);
+  --ed-t-3xl: clamp(2.4rem, 1.6rem + 3vw, 4.2rem);
+  --ed-t-poster: clamp(3.2rem, 1.8rem + 6.4vw, 8.5rem);
+  --ed-t-mega: clamp(5.5rem, 2rem + 17vw, 22rem);
+
+  /* ---- ระยะ ---- */
+  --ed-s-1: 4px;
+  --ed-s-2: 8px;
+  --ed-s-3: 12px;
+  --ed-s-4: 16px;
+  --ed-s-5: 24px;
+  --ed-s-6: 32px;
+  --ed-s-7: 48px;
+  --ed-s-8: 64px;
+  --ed-s-9: 96px;
+  --ed-s-10: 144px;
+  --ed-section: clamp(88px, 9vw, 168px);
+  --ed-gutter: clamp(20px, 4.2vw, 72px);
+  --ed-max: 1560px;
+  --ed-header-h: 76px;
+
+  /* ---- รูปทรง ---- */
+  --ed-radius: 2px;          /* มุมเกือบเหลี่ยม — งานพิมพ์ ไม่ใช่แอป */
+  --ed-radius-pill: 999px;
+
+  /* ---- การเคลื่อนไหว ---- */
+  --ed-ease: cubic-bezier(0.16, 1, 0.3, 1);          /* expo out — reveal */
+  --ed-ease-io: cubic-bezier(0.76, 0, 0.24, 1);      /* curtain / page transition */
+  --ed-fast: 220ms;
+  --ed-base: 480ms;
+  --ed-slow: 1100ms;
+  --ed-cinematic: 900ms;
+
+  /* ---- แสงบนสินค้า (เฉพาะเวทีสินค้า) ---- */
+  --ed-spot: radial-gradient(42% 46% at 50% 40%, rgba(236, 231, 221, 0.065), transparent 72%);
+  --ed-floor: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.9), transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ed-fast: 0ms;
+    --ed-base: 0ms;
+    --ed-slow: 0ms;
+    --ed-cinematic: 0ms;
+  }
+}

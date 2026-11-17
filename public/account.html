@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="th" class="ed">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="description" content="บัญชีสมาชิก Dexsin Sneaker">
+  <title>บัญชีของฉัน — Dexsin Sneaker</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/commerce.css">
+  <link rel="stylesheet" href="/assets/css/pages/account.css">
+  <script type="module" src="/assets/js/pages/account.js"></script>
+</head>
+<body>
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <div class="ed-curtain" aria-hidden="true"><img class="ed-curtain__mark" src="/assets/images/brand/mark-shoe.png" width="277" height="255" alt=""></div>
+
+  <header class="ed-header">
+    <div class="ed-wrap ed-header__inner">
+      <a class="ed-header__logo" href="/home" data-cinematic>
+        <picture>
+          <source srcset="/assets/images/brand/logo-light.webp" type="image/webp">
+          <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker หน้าแรก">
+        </picture>
+      </a>
+      <nav class="ed-nav" aria-label="เมนูหลัก">
+        <a href="/home" data-cinematic>หน้าแรก</a>
+        <a href="/shop" data-cinematic>สินค้าทั้งหมด</a>
+        <a href="/shop?new_arrival=1&amp;sort=newest" data-cinematic>มาใหม่</a>
+        <a href="/shop?best_seller=1&amp;sort=best_selling" data-cinematic>ขายดี</a>
+        <a href="/shop?on_sale=1" data-cinematic>ลดราคา</a>
+      </nav>
+      <div class="ed-header__tools">
+        <a class="ed-iconbtn" href="/shop" aria-label="ค้นหาสินค้า" data-cinematic><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+        <a class="ed-iconbtn ed-bag" href="/cart" data-cart-link aria-label="ตะกร้าสินค้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span class="ed-bag__count" data-cart-count hidden></span></a>
+        <a class="ed-iconbtn ed-account" href="/login" data-account-link aria-label="เข้าสู่ระบบ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/></svg><span class="ed-account__initial" data-account-initial hidden></span></a>
+        <button class="ed-iconbtn ed-menu-btn" type="button" data-drawer-toggle aria-controls="ed-drawer" aria-expanded="false" aria-label="เปิดเมนู"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+      </div>
+    </div>
+    <span class="ed-progress" aria-hidden="true"></span>
+  </header>
+  <div class="ed-drawer" id="ed-drawer">
+    <nav aria-label="เมนูมือถือ">
+      <a href="/home" data-cinematic>หน้าแรก</a>
+      <a href="/shop" data-cinematic>สินค้าทั้งหมด</a>
+      <a href="/shop?new_arrival=1&amp;sort=newest" data-cinematic>มาใหม่</a>
+      <a href="/shop?best_seller=1&amp;sort=best_selling" data-cinematic>ขายดี</a>
+      <a href="/shop?on_sale=1" data-cinematic>ลดราคา</a>
+      <a href="/cart">ตะกร้า</a>
+      <a href="/login" data-account-drawer>เข้าสู่ระบบ</a>
+    </nav>
+    <p class="ed-caption">Welcome to the Future of Sneakers</p>
+  </div>
+
+  <main id="main" class="ed-wrap acct" data-account aria-busy="true">
+    <header class="acct__head">
+      <div class="acct__hello">
+        <p class="ed-meta">บัญชีของฉัน</p>
+        <h1 class="ed-poster acct__name" data-acct-name>กำลังโหลด…</h1>
+        <p class="ed-caption" data-acct-meta></p>
+      </div>
+      <div class="acct__points" aria-live="polite">
+        <span class="acct__points-num ed-num" data-points>–</span>
+        <span class="ed-caption">คะแนนสะสมคงเหลือ</span>
+      </div>
+    </header>
+    <p class="ed-note acct__flash" data-acct-flash role="status" hidden></p>
+
+    <div class="acct__layout">
+      <nav class="acct__nav" aria-label="เมนูบัญชี">
+        <a href="#orders">คำสั่งซื้อ</a>
+        <a href="#bookings">การจอง</a>
+        <a href="#wishlist">รายการโปรด</a>
+        <a href="#overview">คะแนนสะสม</a>
+        <a href="#rewards">แลกคะแนน</a>
+        <a href="#profile">ข้อมูลส่วนตัว</a>
+        <a href="#addresses">ที่อยู่จัดส่ง</a>
+        <a href="#password">รหัสผ่าน</a>
+        <button class="ed-link acct__logout" type="button" data-logout>ออกจากระบบ</button>
+      </nav>
+
+      <div class="acct__sections">
+        <section class="acct__section" id="orders" aria-labelledby="or-title">
+          <div class="acct__section-head">
+            <h2 class="ed-title" id="or-title">คำสั่งซื้อ</h2>
+            <a class="ed-link" href="/cart">ตะกร้า</a>
+          </div>
+          <ul class="cx-rows" data-orders><li class="acct__empty">กำลังโหลด…</li></ul>
+        </section>
+
+        <section class="acct__section" id="bookings" aria-labelledby="bk-title">
+          <h2 class="ed-title" id="bk-title">การจองลองที่ร้าน</h2>
+          <ul class="cx-rows" data-bookings><li class="acct__empty">กำลังโหลด…</li></ul>
+        </section>
+
+        <section class="acct__section" id="wishlist" aria-labelledby="ws-title">
+          <h2 class="ed-title" id="ws-title">รายการโปรด</h2>
+          <div class="cx-wish" data-wishlist><p class="acct__empty">กำลังโหลด…</p></div>
+        </section>
+
+        <section class="acct__section" id="overview" aria-labelledby="ov-title">
+          <h2 class="ed-title" id="ov-title">คะแนนสะสม</h2>
+          <dl class="acct__stats">
+            <div><dt>คงเหลือ</dt><dd class="ed-num" data-stat-balance>–</dd></div>
+            <div><dt>ได้รับทั้งหมด</dt><dd class="ed-num" data-stat-earned>–</dd></div>
+            <div><dt>ใช้ไปแล้ว</dt><dd class="ed-num" data-stat-redeemed>–</dd></div>
+          </dl>
+          <div class="dx-table-wrap">
+            <table class="dx-table acct__history">
+              <caption class="ed-sr">ประวัติคะแนนล่าสุด</caption>
+              <thead><tr><th scope="col">วันที่</th><th scope="col">รายการ</th><th scope="col" class="is-num">คะแนน</th><th scope="col" class="is-num">คงเหลือ</th></tr></thead>
+              <tbody data-history></tbody>
+            </table>
+          </div>
+          <p class="ed-caption">คะแนนได้จากยอดสินค้าที่ชำระเงินแล้ว (ไม่รวมค่าจัดส่ง)</p>
+        </section>
+
+        <section class="acct__section" id="rewards" aria-labelledby="rw-title">
+          <h2 class="ed-title" id="rw-title">แลกคะแนน</h2>
+          <div data-birthday-status></div>
+          <h3 class="cx-sub">คูปองของฉัน</h3>
+          <div data-coupons><p class="acct__empty">กำลังโหลด…</p></div>
+          <h3 class="cx-sub">ของรางวัล</h3>
+          <div data-rewards><p class="acct__empty">กำลังโหลด…</p></div>
+          <h3 class="cx-sub" id="redemptions">ประวัติการแลกรางวัล</h3>
+          <ul class="cx-rows" data-redemptions aria-labelledby="redemptions"><li class="acct__empty">กำลังโหลด…</li></ul>
+        </section>
+
+        <section class="acct__section" id="profile" aria-labelledby="pf-title">
+          <h2 class="ed-title" id="pf-title">ข้อมูลส่วนตัว</h2>
+          <form class="acct__form" data-profile-form novalidate>
+            <div class="acct__pair">
+              <div class="ed-field">
+                <label class="ed-label" for="pf-first">ชื่อ</label>
+                <input class="ed-input" id="pf-first" type="text" name="firstName" autocomplete="given-name" required maxlength="100" aria-describedby="pf-first-error">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-error" id="pf-first-error"></p>
+              </div>
+              <div class="ed-field">
+                <label class="ed-label" for="pf-last">นามสกุล</label>
+                <input class="ed-input" id="pf-last" type="text" name="lastName" autocomplete="family-name" required maxlength="100" aria-describedby="pf-last-error">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-error" id="pf-last-error"></p>
+              </div>
+            </div>
+            <div class="ed-field">
+              <label class="ed-label" for="pf-email">อีเมล (ใช้เข้าสู่ระบบ แก้ไขไม่ได้)</label>
+              <input class="ed-input" id="pf-email" type="email" readonly data-email>
+            </div>
+              <div class="ed-field">
+                <label class="ed-label" for="pf-phone">เบอร์โทรศัพท์</label>
+                <input class="ed-input" id="pf-phone" type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="12" data-rule="phoneTH" data-label="เบอร์โทรศัพท์" aria-describedby="pf-phone-error">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-error" id="pf-phone-error"></p>
+              </div>
+              <div class="ed-field">
+                <label class="ed-label" for="pf-birth">วันเกิด</label>
+                <input class="ed-input" id="pf-birth" type="date" name="birthDate" autocomplete="bday" aria-describedby="pf-birth-error pf-birth-hint">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-caption" id="pf-birth-hint">ใช้รับสิทธิ์วันเกิด ตั้งได้ครั้งเดียว</p><p class="ed-error" id="pf-birth-error"></p>
+              </div>
+            <button class="ed-btn ed-btn--sm" type="submit">บันทึกข้อมูล</button>
+          </form>
+        </section>
+
+        <section class="acct__section" id="addresses" aria-labelledby="ad-title">
+          <div class="acct__section-head">
+            <h2 class="ed-title" id="ad-title">ที่อยู่จัดส่ง</h2>
+            <button class="ed-btn ed-btn--line ed-btn--sm" type="button" data-address-add aria-controls="address-form" aria-expanded="false">เพิ่มที่อยู่</button>
+          </div>
+          <ul class="acct__addresses" data-addresses></ul>
+          <form class="acct__form acct__address-form" id="address-form" data-address-form novalidate hidden>
+            <h3 class="acct__form-title" data-address-title>เพิ่มที่อยู่ใหม่</h3>
+            <div class="acct__pair">
+              <div class="ed-field">
+                <label class="ed-label" for="ad-label">ชื่อเรียก (ไม่บังคับ)</label>
+                <input class="ed-input" id="ad-label" type="text" name="label" maxlength="50" placeholder="บ้าน, ที่ทำงาน" aria-describedby="ad-label-error">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-error" id="ad-label-error"></p>
+              </div>
+              <div class="ed-field">
+                <label class="ed-label" for="ad-name">ชื่อผู้รับ</label>
+                <input class="ed-input" id="ad-name" type="text" name="recipientName" autocomplete="name" required minlength="2" maxlength="150" aria-describedby="ad-name-error">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-error" id="ad-name-error"></p>
+              </div>
+            </div>
+              <div class="ed-field">
+                <label class="ed-label" for="ad-phone">เบอร์โทรผู้รับ</label>
+                <input class="ed-input" id="ad-phone" type="tel" name="phone" autocomplete="tel" inputmode="tel" required maxlength="12" data-rule="phoneTH" data-label="เบอร์โทรผู้รับ" aria-describedby="ad-phone-error">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-error" id="ad-phone-error"></p>
+              </div>
+              <div class="ed-field">
+                <label class="ed-label" for="ad-line1">ที่อยู่</label>
+                <input class="ed-input" id="ad-line1" type="text" name="line1" autocomplete="address-line1" required minlength="3" maxlength="255" placeholder="บ้านเลขที่ หมู่บ้าน ถนน" aria-describedby="ad-line1-error">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-error" id="ad-line1-error"></p>
+              </div>
+              <div class="ed-field">
+                <label class="ed-label" for="ad-line2">ที่อยู่ (ต่อ ไม่บังคับ)</label>
+                <input class="ed-input" id="ad-line2" type="text" name="line2" autocomplete="address-line2" maxlength="255" aria-describedby="ad-line2-error">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-error" id="ad-line2-error"></p>
+              </div>
+            <div class="acct__pair">
+              <div class="ed-field">
+                <label class="ed-label" for="ad-sub">ตำบล/แขวง</label>
+                <input class="ed-input" id="ad-sub" type="text" name="subdistrict" required maxlength="100" aria-describedby="ad-sub-error">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-error" id="ad-sub-error"></p>
+              </div>
+              <div class="ed-field">
+                <label class="ed-label" for="ad-dist">อำเภอ/เขต</label>
+                <input class="ed-input" id="ad-dist" type="text" name="district" required maxlength="100" aria-describedby="ad-dist-error">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-error" id="ad-dist-error"></p>
+              </div>
+            </div>
+            <div class="acct__pair">
+              <div class="ed-field">
+                <label class="ed-label" for="ad-prov">จังหวัด</label>
+                <input class="ed-input" id="ad-prov" type="text" name="province" autocomplete="address-level1" required maxlength="100" aria-describedby="ad-prov-error">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-error" id="ad-prov-error"></p>
+              </div>
+              <div class="ed-field">
+                <label class="ed-label" for="ad-zip">รหัสไปรษณีย์</label>
+                <input class="ed-input" id="ad-zip" type="text" name="postalCode" autocomplete="postal-code" inputmode="numeric" required pattern="[0-9]{5}" data-pattern-message="รหัสไปรษณีย์ต้องเป็นตัวเลข 5 หลัก" maxlength="5" aria-describedby="ad-zip-error">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-error" id="ad-zip-error"></p>
+              </div>
+            </div>
+            <label class="ed-check"><input type="checkbox" name="isDefault" id="ad-default"><span>ตั้งเป็นที่อยู่หลัก</span></label>
+            <div class="acct__actions">
+              <button class="ed-btn ed-btn--sm" type="submit" data-address-submit>บันทึกที่อยู่</button>
+              <button class="ed-link" type="button" data-address-cancel>ยกเลิก</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="acct__section" id="password" aria-labelledby="pw-title">
+          <h2 class="ed-title" id="pw-title">เปลี่ยนรหัสผ่าน</h2>
+          <form class="acct__form" data-password-form novalidate>
+              <div class="ed-field">
+                <label class="ed-label" for="pw-current">รหัสผ่านปัจจุบัน</label>
+                <input class="ed-input" id="pw-current" type="password" name="currentPassword" autocomplete="current-password" required maxlength="128" aria-describedby="pw-current-error">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-error" id="pw-current-error"></p>
+              </div>
+              <div class="ed-field">
+                <label class="ed-label" for="pw-new">รหัสผ่านใหม่</label>
+                <input class="ed-input" id="pw-new" type="password" name="newPassword" autocomplete="new-password" required minlength="8" maxlength="128" data-rule="passwordStrong" aria-describedby="pw-new-error pw-new-hint">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-caption" id="pw-new-hint">อย่างน้อย 8 ตัว มีทั้งตัวอักษรภาษาอังกฤษและตัวเลข · อุปกรณ์อื่นจะต้องเข้าสู่ระบบใหม่</p><p class="ed-error" id="pw-new-error"></p>
+              </div>
+              <div class="ed-field">
+                <label class="ed-label" for="pw-confirm">ยืนยันรหัสผ่านใหม่</label>
+                <input class="ed-input" id="pw-confirm" type="password" name="confirmPassword" autocomplete="new-password" required data-match="newPassword" data-label="การยืนยันรหัสผ่าน" aria-describedby="pw-confirm-error">
+                <span class="ed-field__line" aria-hidden="true"></span>
+                <p class="ed-error" id="pw-confirm-error"></p>
+              </div>
+            <button class="ed-btn ed-btn--sm" type="submit">เปลี่ยนรหัสผ่าน</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="ed-footer">
+    <div class="ed-wrap ed-footer__grid">
+      <div class="ed-footer__brand">
+        <picture>
+          <source srcset="/assets/images/brand/logo-light.webp" type="image/webp">
+          <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker" loading="lazy">
+        </picture>
+        <p class="ed-caption" data-store-tagline>Welcome to the Future of Sneakers</p>
+      </div>
+      <nav class="ed-footer__col" aria-labelledby="f-cat">
+        <h2 id="f-cat">หมวดหมู่</h2>
+        <ul data-footer-categories><li><a href="/shop">สินค้าทั้งหมด</a></li></ul>
+      </nav>
+      <nav class="ed-footer__col" aria-labelledby="f-browse">
+        <h2 id="f-browse">เลือกดู</h2>
+        <ul>
+          <li><a href="/shop?new_arrival=1&amp;sort=newest">มาใหม่</a></li>
+          <li><a href="/shop?best_seller=1&amp;sort=best_selling">ขายดี</a></li>
+          <li><a href="/shop?on_sale=1">ลดราคา</a></li>
+          <li><a href="/about">เกี่ยวกับเรา</a></li>
+          <li><a href="/contact">ติดต่อเรา</a></li>
+          <li><a href="/?intro=1">ดูอินโทรอีกครั้ง</a></li>
+        </ul>
+      </nav>
+      <div class="ed-footer__col" data-store-contact-wrap hidden>
+        <h2>ติดต่อร้าน</h2>
+        <ul data-store-contact></ul>
+      </div>
+    </div>
+    <p class="ed-footer__word" aria-hidden="true">DEXSIN SNEAKER</p>
+    <div class="ed-wrap ed-footer__base">
+      <small class="ed-meta">© <span data-year>2026</span> Dexsin Sneaker</small>
+      <small class="ed-meta">ภาพสินค้าเป็นภาพวาดแทน จนกว่าร้านจะอัปโหลดภาพถ่ายจริง</small>
+    </div>
+  </footer>
+</body>
+</html>

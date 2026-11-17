@@ -1,0 +1,494 @@
+/* =============================================================================
+   DEXSIN SNEAKER — Components
+   File: public/assets/css/components.css
+   ทุกคลาสขึ้นต้นด้วย dx- · ใช้ token จาก tokens.css เท่านั้น
+   ============================================================================= */
+
+/* ---------------------------------------------------------------------------
+   Signature: Frame & Node — เส้นกรอบที่มีจุดเว้นบนขอบ (มาจากโลโก้)
+   ใช้: <div class="dx-frame">…</div>   ปรับตำแหน่งจุด: --node-x
+   --------------------------------------------------------------------------- */
+.dx-frame { position: relative; isolation: isolate; --frame-bg: var(--color-surface); --frame-inset: 10px; }
+.dx-frame::before {
+  content: "";
+  position: absolute;
+  inset: var(--frame-inset);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 1;
+}
+.dx-frame::after {
+  content: "";
+  position: absolute;
+  top: var(--frame-inset);
+  left: var(--node-x, 64%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--dx-neon);
+  box-shadow: 0 0 0 5px var(--frame-bg), 0 0 14px 2px rgba(168, 85, 247, 0.7);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.dx-sparkle {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  background: currentColor;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  vertical-align: -0.08em;
+}
+
+.dx-glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-border);
+}
+
+.dx-surface {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* ---------------------------------------------------------------------------
+   Buttons
+   --------------------------------------------------------------------------- */
+.dx-btn {
+  --btn-h: 46px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--btn-h);
+  padding: 0 var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.dx-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.dx-btn:active:not(:disabled) { transform: translateY(1px); }
+.dx-btn:disabled, .dx-btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+
+.dx-btn--primary { background: var(--gradient-accent); color: var(--color-on-accent); }
+.dx-btn--primary:hover { box-shadow: var(--glow-md); }
+
+.dx-btn--secondary { background: rgba(255, 255, 255, 0.06); border-color: var(--color-border-strong); color: var(--color-text); }
+.dx-btn--secondary:hover { background: rgba(255, 255, 255, 0.11); }
+
+.dx-btn--ghost { color: var(--color-text-muted); }
+.dx-btn--ghost:hover { color: var(--color-text); background: rgba(255, 255, 255, 0.05); }
+
+.dx-btn--danger { border-color: rgba(248, 113, 113, 0.5); color: var(--dx-danger); }
+.dx-btn--danger:hover { background: rgba(248, 113, 113, 0.12); }
+
+.dx-btn--sm { --btn-h: 36px; padding: 0 var(--space-3); font-size: var(--text-sm); }
+.dx-btn--lg { --btn-h: 56px; padding: 0 var(--space-8); font-size: 1.0625rem; }
+.dx-btn--block { width: 100%; }
+
+/* Loading: <button aria-busy="true"> — ข้อความถูกซ่อน แสดง spinner แทน */
+.dx-btn[aria-busy="true"] { color: transparent !important; pointer-events: none; }
+.dx-btn[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-color: var(--btn-spinner, var(--color-text)) transparent var(--btn-spinner, var(--color-text)) transparent;
+  animation: dx-spin 700ms linear infinite;
+}
+.dx-btn--primary[aria-busy="true"] { --btn-spinner: var(--dx-black); }
+
+.dx-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: rgba(8, 8, 8, 0.55);
+  color: var(--color-text);
+  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+.dx-icon-btn svg { width: 20px; height: 20px; }
+.dx-icon-btn:hover { border-color: var(--color-border-strong); }
+.dx-icon-btn[aria-pressed="true"] { color: var(--dx-neon); border-color: rgba(168, 85, 247, 0.6); box-shadow: var(--glow-sm); }
+.dx-icon-btn[aria-pressed="true"] svg path { fill: currentColor; }
+
+.dx-link { color: var(--dx-lilac); text-decoration: underline; text-decoration-color: rgba(196, 181, 253, 0.4); }
+.dx-link:hover { text-decoration-color: currentColor; }
+
+/* ---------------------------------------------------------------------------
+   Forms
+   --------------------------------------------------------------------------- */
+.dx-field { display: flex; flex-direction: column; gap: var(--space-2); }
+.dx-label { font-size: var(--text-sm); font-weight: 500; color: var(--color-text); }
+.dx-label .dx-req { color: var(--dx-neon); margin-left: 2px; }
+.dx-hint { font-size: var(--text-sm); color: var(--color-text-muted); }
+.dx-error { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--text-sm); color: var(--dx-danger); }
+.dx-error:empty { display: none; }
+
+.dx-input, .dx-select, .dx-textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+.dx-textarea { min-height: 120px; padding: var(--space-3) var(--space-4); resize: vertical; line-height: 1.6; }
+.dx-select {
+  appearance: none;
+  padding-right: var(--space-10);
+  background-image: linear-gradient(45deg, transparent 50%, var(--dx-mute) 50%), linear-gradient(135deg, var(--dx-mute) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.dx-input::placeholder, .dx-textarea::placeholder { color: var(--dx-mute-2); }
+.dx-input:hover, .dx-select:hover, .dx-textarea:hover { border-color: var(--color-border-strong); }
+.dx-input:focus-visible, .dx-select:focus-visible, .dx-textarea:focus-visible {
+  outline: none;
+  border-color: var(--dx-neon);
+  box-shadow: var(--glow-sm);
+}
+.dx-input[aria-invalid="true"], .dx-select[aria-invalid="true"], .dx-textarea[aria-invalid="true"] {
+  border-color: var(--dx-danger);
+  box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.35);
+}
+.dx-input:disabled, .dx-select:disabled, .dx-textarea:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.dx-check { display: inline-flex; align-items: center; gap: var(--space-3); cursor: pointer; font-size: var(--text-md); }
+.dx-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--dx-neon); cursor: pointer; }
+
+/* Size picker — ไซซ์ที่หมดแสดงขีดฆ่า ยังเลือกไม่ได้ */
+.dx-size-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--space-2); border: 0; padding: 0; margin: 0; }
+.dx-size-grid legend { margin-bottom: var(--space-3); font-size: var(--text-sm); font-weight: 500; padding: 0; }
+.dx-size input, .dx-swatch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.dx-size label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.dx-size label small { font-family: var(--font-body); font-weight: 400; font-size: var(--text-xs); color: var(--color-text-muted); }
+.dx-size label:hover { border-color: var(--color-border-strong); }
+.dx-size input:checked + label { border-color: var(--dx-neon); background: rgba(139, 92, 246, 0.14); box-shadow: var(--glow-sm); }
+.dx-size input:focus-visible + label { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.dx-size input:disabled + label { opacity: 0.38; cursor: not-allowed; text-decoration: line-through; }
+
+.dx-swatches { display: flex; flex-wrap: wrap; gap: var(--space-3); border: 0; padding: 0; margin: 0; }
+.dx-swatches legend { margin-bottom: var(--space-3); font-size: var(--text-sm); font-weight: 500; padding: 0; }
+.dx-swatch label {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--swatch, #777);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: box-shadow var(--dur-base) var(--ease-out);
+}
+.dx-swatch input:checked + label { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 0 3px var(--color-bg), 0 0 0 5px var(--dx-neon); }
+.dx-swatch input:focus-visible + label { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+
+.dx-qty { display: inline-flex; align-items: stretch; border: 1px solid var(--color-border); border-radius: var(--radius-sm); overflow: hidden; background: var(--color-surface-raised); }
+.dx-qty button { width: 44px; border: 0; background: transparent; color: var(--color-text); font-size: 1.25rem; transition: background-color var(--dur-fast) var(--ease-out); }
+.dx-qty button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.07); }
+.dx-qty button:disabled { color: var(--dx-mute-2); }
+.dx-qty input {
+  width: 56px;
+  border: 0;
+  border-inline: 1px solid var(--color-border);
+  background: transparent;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.dx-qty input::-webkit-outer-spin-button, .dx-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* ---------------------------------------------------------------------------
+   Badges & price
+   --------------------------------------------------------------------------- */
+.dx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text);
+}
+.dx-badge--new { background: rgba(168, 85, 247, 0.18); color: var(--dx-lilac); box-shadow: inset 0 0 0 1px rgba(168, 85, 247, 0.45); }
+.dx-badge--best { background: var(--dx-white); color: var(--dx-black); }
+.dx-badge--sale { background: rgba(248, 113, 113, 0.16); color: #FCA5A5; }
+.dx-badge--low { background: rgba(251, 191, 36, 0.14); color: #FCD34D; }
+.dx-badge--out { background: rgba(255, 255, 255, 0.06); color: var(--color-text-muted); }
+.dx-badge--success { background: rgba(52, 211, 153, 0.14); color: #6EE7B7; }
+
+.dx-price { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2); font-variant-numeric: tabular-nums; }
+.dx-price__now { font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); }
+.dx-price__was { color: var(--color-text-muted); text-decoration: line-through; font-size: var(--text-sm); }
+.dx-price__off { color: #FCA5A5; font-size: var(--text-sm); font-weight: 600; }
+
+/* ---------------------------------------------------------------------------
+   Product card — 3D tilt ตามตำแหน่งเมาส์ (motion.js ตั้ง --rx, --ry, --mx, --my)
+   --------------------------------------------------------------------------- */
+.dx-product-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform var(--dur-slow) var(--ease-out), border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out);
+}
+.dx-product-card.is-tilting { transition: transform 60ms linear, border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out); }
+.dx-product-card:hover { border-color: var(--color-border-strong); box-shadow: var(--shadow-2); }
+.dx-product-card__link { display: flex; flex-direction: column; flex: 1; color: inherit; text-decoration: none; border-radius: inherit; }
+.dx-product-card__stage {
+  --frame-bg: #0d0c10;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: #0d0c10 var(--gradient-stage);
+  transform-style: preserve-3d;
+}
+.dx-product-card__stage::selection { background: transparent; }
+.dx-product-card__img {
+  position: absolute;
+  inset: 12%;
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+  transform: translateZ(40px);
+  filter: drop-shadow(0 22px 22px rgba(0, 0, 0, 0.6));
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.dx-product-card:hover .dx-product-card__img { transform: translateZ(60px) scale(1.04); }
+/* แสงสะท้อนตามเมาส์ */
+.dx-product-card__stage .dx-glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.14), transparent 45%);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+  z-index: 3;
+  pointer-events: none;
+}
+.dx-product-card:hover .dx-glare { opacity: 1; }
+.dx-product-card__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.dx-product-card__placeholder img { width: 34%; height: auto; opacity: 0.35; transform: translateZ(30px); }
+.dx-product-card__badges { position: absolute; left: 20px; top: 22px; z-index: 4; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.dx-product-card__wish { position: absolute; right: 18px; top: 18px; z-index: 5; }
+.dx-product-card.is-soldout .dx-product-card__placeholder,
+.dx-product-card.is-soldout .dx-product-card__img { opacity: 0.45; filter: grayscale(1); }
+.dx-product-card.is-soldout .dx-price__now { color: var(--color-text-muted); }
+.dx-product-card__body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5); flex: 1; }
+.dx-product-card__brand { font-size: var(--text-sm); color: var(--color-text-muted); }
+.dx-product-card__name { font-size: var(--text-lg); line-height: var(--leading-snug); }
+.dx-product-card__meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: auto; padding-top: var(--space-3); }
+.dx-product-card__colors { display: flex; gap: 6px; align-items: center; font-size: var(--text-xs); color: var(--color-text-muted); }
+.dx-product-card__colors i { width: 12px; height: 12px; border-radius: 50%; background: var(--swatch, #777); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+
+/* ---------------------------------------------------------------------------
+   Feedback: alert, empty, spinner, status, skeleton
+   --------------------------------------------------------------------------- */
+.dx-alert {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--alert-color, var(--dx-neon));
+  background: var(--color-surface);
+}
+.dx-alert strong { display: block; margin-bottom: 2px; }
+.dx-alert p { color: var(--color-text-muted); font-size: var(--text-sm); }
+.dx-alert--success { --alert-color: var(--dx-success); }
+.dx-alert--warning { --alert-color: var(--dx-warning); }
+.dx-alert--danger { --alert-color: var(--dx-danger); }
+
+.dx-empty {
+  --frame-bg: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-16) var(--space-6);
+  text-align: center;
+  border-radius: var(--radius-md);
+}
+.dx-empty img { width: 72px; opacity: 0.4; }
+.dx-empty p { color: var(--color-text-muted); }
+
+.dx-spinner {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-top-color: var(--dx-neon);
+  animation: dx-spin 700ms linear infinite;
+}
+
+.dx-status { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
+.dx-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--status-color, var(--dx-mute)); box-shadow: 0 0 10px var(--status-color, transparent); }
+.dx-status--ok { --status-color: var(--dx-success); }
+.dx-status--warn { --status-color: var(--dx-warning); }
+.dx-status--error { --status-color: var(--dx-danger); }
+.dx-status--loading { --status-color: var(--dx-neon); }
+.dx-status--loading::before { animation: dx-pulse 1s var(--ease-in-out) infinite; }
+
+.dx-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-xs);
+}
+.dx-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  animation: dx-shimmer 1.4s var(--ease-in-out) infinite;
+}
+.dx-skeleton--text { height: 0.9em; margin-block: 0.35em; }
+.dx-skeleton--stage { aspect-ratio: 4 / 3; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+
+/* ---------------------------------------------------------------------------
+   Toast — แจ้งผลการกระทำ (ui.js)
+   --------------------------------------------------------------------------- */
+.dx-toast-region {
+  position: fixed;
+  right: var(--space-6);
+  bottom: var(--space-6);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(380px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+.dx-toast {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-2);
+  pointer-events: auto;
+  animation: dx-toast-in var(--dur-slow) var(--ease-out) both;
+}
+.dx-toast.is-leaving { animation: dx-toast-out var(--dur-base) var(--ease-in-out) both; }
+.dx-toast__icon { width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; background: var(--toast-color, var(--dx-neon)); box-shadow: 0 0 12px var(--toast-color, var(--dx-neon)); }
+.dx-toast__title { font-weight: 600; }
+.dx-toast__msg { color: var(--color-text-muted); font-size: var(--text-sm); }
+.dx-toast__close { border: 0; background: transparent; color: var(--color-text-muted); width: 28px; height: 28px; border-radius: 50%; font-size: 1.1rem; line-height: 1; }
+.dx-toast__close:hover { color: var(--color-text); background: rgba(255, 255, 255, 0.08); }
+.dx-toast--success { --toast-color: var(--dx-success); }
+.dx-toast--error { --toast-color: var(--dx-danger); }
+.dx-toast--warning { --toast-color: var(--dx-warning); }
+@media (max-width: 479px) {
+  .dx-toast-region { right: 50%; transform: translateX(50%); bottom: var(--space-4); }
+}
+
+/* ---------------------------------------------------------------------------
+   Modal — ใช้ <dialog> ของ browser (ดัก focus และปิดด้วย Esc ให้เอง)
+   --------------------------------------------------------------------------- */
+.dx-modal {
+  width: min(520px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-2), 0 0 60px rgba(139, 92, 246, 0.15);
+}
+.dx-modal[open] { animation: dx-modal-in var(--dur-slow) var(--ease-out) both; }
+.dx-modal::backdrop { background: rgba(4, 4, 6, 0.7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.dx-modal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-6) var(--space-6) 0; }
+.dx-modal__body { padding: var(--space-4) var(--space-6); color: var(--color-text-muted); }
+.dx-modal__foot { display: flex; justify-content: flex-end; gap: var(--space-3); padding: var(--space-4) var(--space-6) var(--space-6); }
+
+/* ---------------------------------------------------------------------------
+   Table (Admin)
+   --------------------------------------------------------------------------- */
+.dx-table-wrap { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.dx-table { width: 100%; font-size: var(--text-sm); }
+.dx-table th, .dx-table td { padding: var(--space-3) var(--space-4); text-align: left; border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+.dx-table th { font-weight: 500; color: var(--color-text-muted); background: rgba(255, 255, 255, 0.02); }
+.dx-table tbody tr:last-child td { border-bottom: 0; }
+.dx-table tbody tr:hover td { background: rgba(255, 255, 255, 0.025); }
+.dx-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------------------
+   Keyframes
+   --------------------------------------------------------------------------- */
+@keyframes dx-spin { to { transform: rotate(360deg); } }
+@keyframes dx-pulse { 50% { opacity: 0.35; } }
+@keyframes dx-shimmer { to { transform: translateX(100%); } }
+@keyframes dx-toast-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes dx-toast-out { to { opacity: 0; transform: translateY(8px); } }
+@keyframes dx-modal-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }

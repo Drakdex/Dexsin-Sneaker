@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="th" class="ed">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="description" content="เลือกดูรองเท้าทุกแบรนด์ กรองตามแบรนด์ หมวด รุ่น ราคา ไซซ์ และสี">
+  <title>สินค้าทั้งหมด — Dexsin Sneaker</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/shop.css">
+  <script type="module" src="/assets/js/pages/shop.js"></script>
+</head>
+<body>
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <div class="ed-curtain" aria-hidden="true"><img class="ed-curtain__mark" src="/assets/images/brand/mark-shoe.png" width="277" height="255" alt=""></div>
+
+  <header class="ed-header">
+    <div class="ed-wrap ed-header__inner">
+      <a class="ed-header__logo" href="/home" data-cinematic>
+        <picture>
+          <source srcset="/assets/images/brand/logo-light.webp" type="image/webp">
+          <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker หน้าแรก">
+        </picture>
+      </a>
+      <nav class="ed-nav" aria-label="เมนูหลัก">
+        <a href="/home" data-cinematic>หน้าแรก</a>
+        <a href="/shop" aria-current="page" data-cinematic>สินค้าทั้งหมด</a>
+        <a href="/shop?new_arrival=1&amp;sort=newest" data-cinematic>มาใหม่</a>
+        <a href="/shop?best_seller=1&amp;sort=best_selling" data-cinematic>ขายดี</a>
+        <a href="/shop?on_sale=1" data-cinematic>ลดราคา</a>
+      </nav>
+      <div class="ed-header__tools">
+        <a class="ed-iconbtn" href="/shop" aria-label="ค้นหาสินค้า" data-cinematic><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+        <a class="ed-iconbtn ed-bag" href="/cart" data-cart-link aria-label="ตะกร้าสินค้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span class="ed-bag__count" data-cart-count hidden></span></a>
+        <a class="ed-iconbtn ed-account" href="/login" data-account-link aria-label="เข้าสู่ระบบ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/></svg><span class="ed-account__initial" data-account-initial hidden></span></a>
+        <button class="ed-iconbtn ed-menu-btn" type="button" data-drawer-toggle aria-controls="ed-drawer" aria-expanded="false" aria-label="เปิดเมนู"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+      </div>
+    </div>
+    <span class="ed-progress" aria-hidden="true"></span>
+  </header>
+  <div class="ed-drawer" id="ed-drawer">
+    <nav aria-label="เมนูมือถือ">
+      <a href="/home" data-cinematic>หน้าแรก</a>
+      <a href="/shop" aria-current="page" data-cinematic>สินค้าทั้งหมด</a>
+      <a href="/shop?new_arrival=1&amp;sort=newest" data-cinematic>มาใหม่</a>
+      <a href="/shop?best_seller=1&amp;sort=best_selling" data-cinematic>ขายดี</a>
+      <a href="/shop?on_sale=1" data-cinematic>ลดราคา</a>
+      <a href="/cart">ตะกร้า</a>
+      <a href="/login" data-account-drawer>เข้าสู่ระบบ</a>
+    </nav>
+    <p class="ed-caption">Welcome to the Future of Sneakers</p>
+  </div>
+
+  <main id="main" class="ed-wrap shop">
+    <nav class="ed-crumbs shop__crumbs" aria-label="ตำแหน่งในเว็บไซต์">
+      <ol><li><a href="/home">หน้าแรก</a></li><li aria-current="page">สินค้า</li></ol>
+    </nav>
+    <header class="shop__head">
+      <h1 class="ed-poster shop__title" data-shop-title>สินค้าทั้งหมด</h1>
+      <p class="ed-meta shop__count" data-shop-count aria-live="polite">กำลังโหลดสินค้า…</p>
+    </header>
+
+    <div class="shop__layout">
+      <aside class="shop__filters" id="shop-filters" aria-labelledby="filters-title" data-filters>
+        <div class="shop__filters-head">
+          <h2 id="filters-title" class="shop__filters-title">ตัวกรอง</h2>
+          <button class="ed-iconbtn shop__filters-close" type="button" data-filters-close aria-label="ปิดตัวกรอง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <form class="shop__form" data-filter-form novalidate aria-busy="true">
+          <div class="ed-field">
+            <label class="ed-label" for="f-q">ค้นหาในร้าน</label>
+            <input class="ed-input" id="f-q" name="q" type="search" maxlength="80" placeholder="ชื่อรุ่น แบรนด์ หรือรหัส" autocomplete="off" aria-describedby="f-q-error">
+            <span class="ed-field__line" aria-hidden="true"></span>
+            <p class="ed-error" id="f-q-error"></p>
+          </div>
+          <div data-facets>
+            <div class="dx-skeleton dx-skeleton--text shop__sk"></div>
+            <div class="dx-skeleton dx-skeleton--text shop__sk"></div>
+            <div class="dx-skeleton dx-skeleton--text shop__sk"></div>
+          </div>
+        </form>
+        <div class="shop__filters-foot">
+          <button class="ed-btn ed-btn--line ed-btn--sm" type="button" data-clear-filters>ล้างตัวกรอง</button>
+          <button class="ed-btn ed-btn--sm shop__apply" type="button" data-filters-close>ดูผลลัพธ์</button>
+        </div>
+      </aside>
+
+      <section class="shop__results" aria-labelledby="results-title">
+        <h2 class="ed-sr" id="results-title">ผลลัพธ์</h2>
+        <div class="shop__toolbar">
+          <button class="ed-link shop__filters-open" type="button" data-filters-open aria-controls="shop-filters" aria-expanded="false">ตัวกรอง <span data-filter-count></span></button>
+          <div class="shop__chips" data-chips aria-label="ตัวกรองที่เลือก" role="group" hidden></div>
+          <div class="shop__sort">
+            <label class="ed-label" for="f-sort">เรียงตาม</label>
+            <select class="ed-select" id="f-sort" name="sort" data-sort></select>
+          </div>
+        </div>
+        <div class="ed-tiles" data-grid aria-busy="true"></div>
+        <nav class="ed-pagination" data-pagination aria-label="เลือกหน้า" hidden></nav>
+      </section>
+    </div>
+    <noscript><p class="ed-note">หน้ารายการสินค้าต้องเปิด JavaScript</p></noscript>
+  </main>
+
+  <footer class="ed-footer">
+    <div class="ed-wrap ed-footer__grid">
+      <div class="ed-footer__brand">
+        <picture>
+          <source srcset="/assets/images/brand/logo-light.webp" type="image/webp">
+          <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker" loading="lazy">
+        </picture>
+        <p class="ed-caption" data-store-tagline>Welcome to the Future of Sneakers</p>
+      </div>
+      <nav class="ed-footer__col" aria-labelledby="f-cat">
+        <h2 id="f-cat">หมวดหมู่</h2>
+        <ul data-footer-categories><li><a href="/shop">สินค้าทั้งหมด</a></li></ul>
+      </nav>
+      <nav class="ed-footer__col" aria-labelledby="f-browse">
+        <h2 id="f-browse">เลือกดู</h2>
+        <ul>
+          <li><a href="/shop?new_arrival=1&amp;sort=newest">มาใหม่</a></li>
+          <li><a href="/shop?best_seller=1&amp;sort=best_selling">ขายดี</a></li>
+          <li><a href="/shop?on_sale=1">ลดราคา</a></li>
+          <li><a href="/about">เกี่ยวกับเรา</a></li>
+          <li><a href="/contact">ติดต่อเรา</a></li>
+          <li><a href="/?intro=1">ดูอินโทรอีกครั้ง</a></li>
+        </ul>
+      </nav>
+      <div class="ed-footer__col" data-store-contact-wrap hidden>
+        <h2>ติดต่อร้าน</h2>
+        <ul data-store-contact></ul>
+      </div>
+    </div>
+    <p class="ed-footer__word" aria-hidden="true">DEXSIN SNEAKER</p>
+    <div class="ed-wrap ed-footer__base">
+      <small class="ed-meta">© <span data-year>2026</span> Dexsin Sneaker</small>
+      <small class="ed-meta">ภาพสินค้าเป็นภาพวาดแทน จนกว่าร้านจะอัปโหลดภาพถ่ายจริง</small>
+    </div>
+  </footer>
+</body>
+</html>

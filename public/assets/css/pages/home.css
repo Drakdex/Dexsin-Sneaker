@@ -1,0 +1,21 @@
+/* =============================================================================
+   DEXSIN SNEAKER — หน้าแรก (Editorial v2)
+   File: public/assets/css/pages/home.css — ส่วนร่วมอยู่ใน editorial/store.css
+   ============================================================================= */
+
+/* ขายดี: กริดไม่สมมาตร (ใหญ่ 1 + เล็ก) */
+.ed-collection { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--ed-s-9) var(--ed-s-5); }
+.ed-collection > :nth-child(1) { grid-column: 1 / span 7; grid-row: span 2; }
+.ed-collection > :nth-child(1) .ed-plinth { aspect-ratio: 4 / 4.6; }
+.ed-collection > :nth-child(2), .ed-collection > :nth-child(3) { grid-column: 9 / span 4; }
+.ed-collection > :nth-child(4) { grid-column: 2 / span 4; }
+.ed-collection > :nth-child(5) { grid-column: 7 / span 5; margin-top: var(--ed-s-10); }
+.ed-collection > :nth-child(n + 6) { grid-column: span 4; }
+@media (max-width: 899px) {
+  .ed-collection { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ed-s-7) var(--ed-s-3); }
+  .ed-collection > * { grid-column: auto !important; grid-row: auto !important; margin-top: 0 !important; }
+  .ed-collection > :nth-child(1) { grid-column: 1 / -1 !important; }
+  .ed-collection .ed-tile__info { grid-template-columns: 1fr; }
+  .ed-collection .ed-tile__tags { display: none; }
+}
+.ed-rail .ed-tile .ed-plinth { aspect-ratio: 4 / 4.6; }

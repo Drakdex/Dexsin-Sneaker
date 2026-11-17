@@ -1,0 +1,18 @@
+/* =============================================================================
+   DEXSIN SNEAKER — Intro เมื่อ browser ปิด JavaScript
+   File: public/assets/css/pages/intro-noscript.css (โหลดผ่าน <noscript>)
+   แสดงฉากนิ่งครบทุกองค์ประกอบ และปุ่มเข้าเว็บใช้งานได้ตามปกติ
+   ============================================================================= */
+.intro-loader, .intro-particles, .intro-rig, .intro-veil { display: none !important; }
+.intro-logo, .intro-welcome > span, .intro-cta, .intro-spot {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  clip-path: none !important;
+  pointer-events: auto !important;
+}
+.intro-static-shoe {
+  display: block !important;
+  width: clamp(200px, 40vw, 380px);
+  filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.8));
+}

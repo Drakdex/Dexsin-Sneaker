@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#080808">
+  <title>Design System — Dexsin Sneaker (v1 — Phase 3)</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Prompt:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/pages/design-system-legacy.css">
+  <script type="module" src="/assets/js/pages/design-system-legacy.js"></script>
+</head>
+<body>
+  <a class="dx-skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+  <header class="dx-header">
+    <div class="dx-container dx-header__inner">
+      <a class="dx-header__logo" href="/design-system" aria-label="Dexsin Sneaker — Design System">
+        <picture>
+          <source srcset="/assets/images/brand/logo-light.webp" type="image/webp">
+          <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker">
+        </picture>
+      </a>
+      <nav class="dx-nav" aria-label="หัวข้อในหน้านี้">
+        <a href="#brand">แบรนด์</a>
+        <a href="#color">สี</a>
+        <a href="#type">ตัวอักษร</a>
+        <a href="#buttons">ปุ่ม</a>
+        <a href="#forms">ฟอร์ม</a>
+        <a href="#product">สินค้า</a>
+        <a href="#feedback">การแจ้งเตือน</a>
+        <a href="#system">ระบบ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="dx-container ds-main">
+    <!-- ======================================================= INTRO -->
+    <section class="ds-intro" aria-labelledby="ds-title">
+      <div class="dx-stack">
+        <h1 id="ds-title" class="ds-title">Design <span class="dx-outline">System</span></h1>
+        <p class="dx-lead">สี ตัวอักษร และคอมโพเนนต์ที่ทุกหน้าของ Dexsin Sneaker ใช้ร่วมกัน ทุกปุ่มบนหน้านี้กดได้จริง</p>
+      </div>
+      <aside class="ds-health dx-surface" aria-labelledby="health-title" data-health>
+        <div class="dx-cluster dx-cluster--between">
+          <h2 id="health-title" class="ds-health__title">สถานะระบบ</h2>
+          <button type="button" class="dx-btn dx-btn--secondary dx-btn--sm" data-health-refresh>ตรวจอีกครั้ง</button>
+        </div>
+        <p class="dx-status dx-status--loading" data-health-status>กำลังตรวจสอบ…</p>
+        <dl class="ds-health__list" data-health-list></dl>
+      </aside>
+    </section>
+
+    <!-- ======================================================= BRAND -->
+    <section id="brand" class="dx-section" aria-labelledby="brand-title">
+      <div class="dx-section__head">
+        <h2 id="brand-title">แบรนด์</h2>
+        <p>โลโก้ของร้านในสามสี ใช้สีขาวบนพื้นดำเป็นหลัก สีม่วงใช้เฉพาะจุดที่ต้องการเน้น และสีดำใช้บนพื้นสว่างหรืองานพิมพ์ ไฟล์อยู่ที่ <code>/assets/images/brand/</code></p>
+      </div>
+      <div class="ds-logo-grid">
+        <figure class="ds-logo-tile">
+          <picture>
+            <source srcset="/assets/images/brand/logo-light.webp" type="image/webp">
+            <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="โลโก้ Dexsin Sneaker สีขาว" loading="lazy">
+          </picture>
+          <figcaption>logo-light — บนพื้นดำ (ค่าเริ่มต้น)</figcaption>
+        </figure>
+        <figure class="ds-logo-tile">
+          <picture>
+            <source srcset="/assets/images/brand/logo-neon.webp" type="image/webp">
+            <img src="/assets/images/brand/logo-neon.png" width="1200" height="405" alt="โลโก้ Dexsin Sneaker สีม่วง" loading="lazy">
+          </picture>
+          <figcaption>logo-neon — จุดเน้น เช่น Intro</figcaption>
+        </figure>
+        <figure class="ds-logo-tile ds-logo-tile--light">
+          <picture>
+            <source srcset="/assets/images/brand/logo-dark.webp" type="image/webp">
+            <img src="/assets/images/brand/logo-dark.png" width="1200" height="405" alt="โลโก้ Dexsin Sneaker สีดำ" loading="lazy">
+          </picture>
+          <figcaption>logo-dark — บนพื้นสว่าง, ใบเสร็จ</figcaption>
+        </figure>
+        <figure class="ds-logo-tile ds-logo-tile--icons">
+          <div class="dx-cluster">
+            <img src="/assets/images/brand/mark-shoe.png" width="277" height="255" alt="สัญลักษณ์รองเท้า" class="ds-mark" loading="lazy">
+            <img src="/assets/images/brand/icon-512.png" width="512" height="512" alt="ไอคอนแอป" class="ds-appicon" loading="lazy">
+          </div>
+          <figcaption>สัญลักษณ์และไอคอน — favicon, ไอคอนบนมือถือ</figcaption>
+        </figure>
+      </div>
+      <p class="ds-note">ขนาดเล็กสุด: กว้าง 120px บนจอ · เว้นที่ว่างรอบโลโก้อย่างน้อยเท่าความสูงของตัว "x" ใน Dexsin</p>
+    </section>
+
+    <!-- ======================================================= COLOR -->
+    <section id="color" class="dx-section" aria-labelledby="color-title">
+      <div class="dx-section__head">
+        <h2 id="color-title">สี</h2>
+        <p>เจ็ดสีหลักตามแนวทางแบรนด์ คลิกที่สีเพื่อคัดลอกรหัส ค่า contrast คำนวณเทียบพื้นหลัก #080808 (เกณฑ์อ่านง่าย WCAG AA คือ 4.5 ขึ้นไป)</p>
+      </div>
+      <div class="ds-swatches" data-swatches>
+        <button type="button" class="ds-swatch" data-hex="#080808" data-name="Primary Background" data-role="พื้นหลักของทุกหน้า"></button>
+        <button type="button" class="ds-swatch" data-hex="#111014" data-name="Secondary Background" data-role="การ์ด แผง พื้นที่รอง"></button>
+        <button type="button" class="ds-swatch" data-hex="#8B5CF6" data-name="Purple" data-text data-role="ปุ่มหลัก ราคา จุดเลือก"></button>
+        <button type="button" class="ds-swatch" data-hex="#A855F7" data-name="Neon Purple" data-text data-role="แสง glow, focus, ลิงก์"></button>
+        <button type="button" class="ds-swatch" data-hex="#FFFFFF" data-name="White" data-text data-role="ข้อความหลัก"></button>
+        <button type="button" class="ds-swatch" data-hex="#A1A1AA" data-name="Secondary Text" data-text data-role="คำอธิบาย ข้อความรอง"></button>
+        <button type="button" class="ds-swatch" data-hex="#2A2A2A" data-copy="rgba(255,255,255,0.10)" data-name="Border" data-role="เส้นขอบ 10% ขาว"></button>
+      </div>
+      <h3 class="ds-subhead">สีสถานะ</h3>
+      <div class="ds-swatches ds-swatches--small" data-swatches>
+        <button type="button" class="ds-swatch" data-hex="#34D399" data-name="Success" data-text data-role="สำเร็จ, มีสินค้า"></button>
+        <button type="button" class="ds-swatch" data-hex="#FBBF24" data-name="Warning" data-text data-role="ใกล้หมด, รอตรวจสอบ"></button>
+        <button type="button" class="ds-swatch" data-hex="#F87171" data-name="Danger" data-text data-role="ผิดพลาด, ลดราคา"></button>
+        <button type="button" class="ds-swatch" data-hex="#C4B5FD" data-name="Lilac" data-text data-role="ข้อความเน้นขนาดเล็ก"></button>
+      </div>
+    </section>
+
+    <!-- ======================================================= TYPE -->
+    <section id="type" class="dx-section" aria-labelledby="type-title">
+      <div class="dx-section__head">
+        <h2 id="type-title">ตัวอักษร</h2>
+        <p>Prompt สำหรับหัวข้อและราคา รูปทรงเรขาคณิตเข้ากับโลโก้ · IBM Plex Sans Thai สำหรับเนื้อหา อ่านภาษาไทยได้สบายตา · สเกล 1.25</p>
+      </div>
+      <div class="ds-type">
+        <div class="ds-type__row ds-type__row--hero">
+          <span class="ds-type__meta">Display · Prompt 800 · 92px</span>
+          <p class="dx-display">Future of <span class="dx-outline dx-outline--neon">Sneakers</span></p>
+        </div>
+        <div class="ds-type__row"><span class="ds-type__meta">H1 · 49px</span><p class="ds-h1">รองเท้าที่ใช่ สำหรับทุกก้าว</p></div>
+        <div class="ds-type__row"><span class="ds-type__meta">H2 · 39px</span><p class="ds-h2">สินค้าใหม่ประจำสัปดาห์</p></div>
+        <div class="ds-type__row"><span class="ds-type__meta">H3 · 25px</span><p class="ds-h3">Nike Air Force 1 '07</p></div>
+        <div class="ds-type__row"><span class="ds-type__meta">Body · IBM Plex Sans Thai 400 · 16px</span>
+          <p>รองเท้าทรงคอร์ทข้อต่ำ ส่วนบนเป็นหนัง พื้นยางหนา ใส่ได้ทุกวัน เลือกสีและไซซ์ที่ต้องการ แล้วสั่งซื้อออนไลน์หรือจองเพื่อลองที่ร้านได้</p></div>
+        <div class="ds-type__row"><span class="ds-type__meta">Small · 14px</span><p class="dx-muted"><small>จัดส่งภายใน 1–3 วันทำการ · คืนสินค้าได้ภายใน 7 วัน</small></p></div>
+        <div class="ds-type__row"><span class="ds-type__meta">ราคา · Prompt 600 · ตัวเลขกว้างเท่ากัน</span>
+          <p class="dx-price"><span class="dx-price__now">฿3,400</span><span class="dx-price__was">฿3,800</span><span class="dx-price__off">-10%</span></p></div>
+      </div>
+    </section>
+
+    <!-- ======================================================= BUTTONS -->
+    <section id="buttons" class="dx-section" aria-labelledby="buttons-title">
+      <div class="dx-section__head">
+        <h2 id="buttons-title">ปุ่ม</h2>
+        <p>ปุ่มหลักใช้ตัวอักษรดำบนพื้นม่วง (contrast 4.7:1 ขึ้นไป) หนึ่งพื้นที่ควรมีปุ่มหลักเพียงปุ่มเดียว ปุ่มที่กำลังทำงานจะแสดงวงหมุนและกดซ้ำไม่ได้</p>
+      </div>
+      <div class="ds-panel dx-stack dx-stack--lg">
+        <div class="dx-cluster">
+          <button type="button" class="dx-btn dx-btn--primary" data-demo-busy>เพิ่มลงตะกร้า</button>
+          <button type="button" class="dx-btn dx-btn--secondary" data-demo-toast="info">จองลองที่ร้าน</button>
+          <button type="button" class="dx-btn dx-btn--ghost" data-demo-toast="info">ดูตารางไซซ์</button>
+          <button type="button" class="dx-btn dx-btn--danger" data-demo-confirm>ลบออกจากตะกร้า</button>
+          <button type="button" class="dx-btn dx-btn--primary" disabled>สินค้าหมด</button>
+        </div>
+        <div class="dx-cluster">
+          <button type="button" class="dx-btn dx-btn--primary dx-btn--lg" data-demo-busy>ชำระเงิน</button>
+          <button type="button" class="dx-btn dx-btn--secondary" data-demo-busy>บันทึก</button>
+          <button type="button" class="dx-btn dx-btn--secondary dx-btn--sm" data-demo-busy>บันทึก</button>
+          <button type="button" class="dx-icon-btn" aria-pressed="false" aria-label="เพิ่มในรายการโปรด" data-wishlist>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 20.5s-7.5-4.4-9.3-9.2C1.4 7.6 3.8 4 7.4 4c2 0 3.4 1.1 4.6 2.6C13.2 5.1 14.6 4 16.6 4c3.6 0 6 3.6 4.7 7.3-1.8 4.8-9.3 9.2-9.3 9.2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= FORMS -->
+    <section id="forms" class="dx-section" aria-labelledby="forms-title">
+      <div class="dx-section__head">
+        <h2 id="forms-title">ฟอร์ม</h2>
+        <p>ตรวจข้อมูลทันทีเมื่อออกจากช่อง และตรวจทั้งฟอร์มเมื่อกดปุ่ม ข้อความ error ผูกกับช่องกรอกเพื่อให้ screen reader อ่านได้ ฝั่ง server ตรวจซ้ำทุกครั้ง</p>
+      </div>
+      <div class="dx-grid">
+        <form class="ds-panel dx-stack dx-col-lg-7" id="demo-form" data-demo-form>
+          <div class="ds-form-row">
+            <div class="dx-field">
+              <label class="dx-label" for="f-name">ชื่อ <span class="dx-req" aria-hidden="true">*</span></label>
+              <input class="dx-input" id="f-name" name="first_name" autocomplete="given-name" required maxlength="100" data-label="ชื่อ">
+              <p class="dx-error" id="f-name-error"></p>
+            </div>
+            <div class="dx-field">
+              <label class="dx-label" for="f-phone">เบอร์โทร</label>
+              <input class="dx-input" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" data-rule="phoneTH" data-label="เบอร์โทร" placeholder="08x-xxx-xxxx">
+              <p class="dx-error" id="f-phone-error"></p>
+            </div>
+          </div>
+          <div class="dx-field">
+            <label class="dx-label" for="f-email">อีเมล <span class="dx-req" aria-hidden="true">*</span></label>
+            <input class="dx-input" id="f-email" name="email" type="email" autocomplete="email" required maxlength="191" data-label="อีเมล" placeholder="you@example.com">
+            <p class="dx-error" id="f-email-error"></p>
+          </div>
+          <div class="ds-form-row">
+            <div class="dx-field">
+              <label class="dx-label" for="f-pass">รหัสผ่าน <span class="dx-req" aria-hidden="true">*</span></label>
+              <input class="dx-input" id="f-pass" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" data-rule="passwordStrong" data-label="รหัสผ่าน" aria-describedby="f-pass-hint">
+              <p class="dx-hint" id="f-pass-hint">อย่างน้อย 8 ตัว มีทั้งตัวอักษรและตัวเลข</p>
+              <p class="dx-error" id="f-pass-error"></p>
+            </div>
+            <div class="dx-field">
+              <label class="dx-label" for="f-pass2">ยืนยันรหัสผ่าน <span class="dx-req" aria-hidden="true">*</span></label>
+              <input class="dx-input" id="f-pass2" name="password_confirm" type="password" autocomplete="new-password" required data-match="password" data-label="รหัสผ่าน">
+              <p class="dx-error" id="f-pass2-error"></p>
+            </div>
+          </div>
+          <div class="ds-form-row">
+            <div class="dx-field">
+              <label class="dx-label" for="f-size">ไซซ์ที่ใส่ประจำ</label>
+              <select class="dx-select" id="f-size" name="size">
+                <option value="">ไม่ระบุ</option>
+                <option>EU 40</option><option>EU 41</option><option>EU 42</option><option>EU 43</option><option>EU 44</option>
+              </select>
+            </div>
+            <div class="dx-field">
+              <label class="dx-label" for="f-birth">วันเกิด</label>
+              <input class="dx-input" id="f-birth" name="birth_date" type="date" aria-describedby="f-birth-hint">
+              <p class="dx-hint" id="f-birth-hint">รับสิทธิพิเศษในเดือนเกิด ตั้งค่าได้ครั้งเดียว</p>
+            </div>
+          </div>
+          <div class="dx-field">
+            <label class="dx-label" for="f-note">หมายเหตุ</label>
+            <textarea class="dx-textarea" id="f-note" name="note" maxlength="500" placeholder="เช่น ขอลองไซซ์ใกล้เคียงด้วย"></textarea>
+          </div>
+          <div class="dx-field">
+            <label class="dx-check"><input type="checkbox" id="f-accept" name="accept" required data-label="เงื่อนไขการใช้งาน"> ยอมรับเงื่อนไขการใช้งาน</label>
+            <p class="dx-error" id="f-accept-error"></p>
+          </div>
+          <div class="dx-cluster">
+            <button type="submit" class="dx-btn dx-btn--primary">ตรวจสอบข้อมูล</button>
+            <button type="reset" class="dx-btn dx-btn--ghost">ล้างฟอร์ม</button>
+          </div>
+        </form>
+        <div class="dx-col-lg-5 dx-stack">
+          <div class="dx-alert">
+            <div><strong>ฟอร์มตัวอย่าง</strong><p>ปุ่ม "ตรวจสอบข้อมูล" ตรวจความถูกต้องอย่างเดียว ยังไม่บันทึกลงฐานข้อมูล ฟอร์มสมัครสมาชิกจริงจะเชื่อม API ใน Phase 6</p></div>
+          </div>
+          <div class="ds-panel dx-stack dx-stack--sm">
+            <h3 class="ds-subhead ds-subhead--flush">ลองทำให้ผิด</h3>
+            <ul class="ds-list">
+              <li>เว้นช่องที่มี * ว่าง</li>
+              <li>อีเมลไม่มี @ หรือเบอร์โทรไม่ขึ้นต้นด้วย 0</li>
+              <li>รหัสผ่านมีแต่ตัวอักษร หรือยืนยันไม่ตรงกัน</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= PRODUCT -->
+    <section id="product" class="dx-section" aria-labelledby="product-title">
+      <div class="dx-section__head">
+        <h2 id="product-title">สินค้า</h2>
+        <p>การ์ดสินค้าเอียงตามเมาส์แบบ 3D พร้อมแสงสะท้อน (ปิดเองบนมือถือและเมื่อเปิดโหมดลดการเคลื่อนไหว) ไซซ์และสีที่หมดเลือกไม่ได้</p>
+      </div>
+
+      <div class="dx-grid ds-picker">
+        <form class="ds-panel dx-stack dx-stack--lg dx-col-lg-7" data-picker aria-label="ตัวอย่างการเลือกสินค้า">
+          <fieldset class="dx-swatches">
+            <legend>สี: <span data-picked-color>White</span></legend>
+            <div class="dx-swatch"><input type="radio" id="c-wht" name="color" value="White" data-hex="#F5F5F5" checked><label for="c-wht"><span class="dx-visually-hidden">White</span></label></div>
+            <div class="dx-swatch"><input type="radio" id="c-blk" name="color" value="Black" data-hex="#111111"><label for="c-blk"><span class="dx-visually-hidden">Black</span></label></div>
+            <div class="dx-swatch"><input type="radio" id="c-grn" name="color" value="White / Green" data-hex="#1F7A4D"><label for="c-grn"><span class="dx-visually-hidden">White / Green</span></label></div>
+            <div class="dx-swatch"><input type="radio" id="c-red" name="color" value="Black / Red" data-hex="#B91C1C"><label for="c-red"><span class="dx-visually-hidden">Black / Red</span></label></div>
+          </fieldset>
+          <fieldset class="dx-size-grid">
+            <legend>ไซซ์ (EU)</legend>
+            <div class="dx-size"><input type="radio" id="s-40" name="size" value="EU 40"><label for="s-40">40<small>US 7</small></label></div>
+            <div class="dx-size"><input type="radio" id="s-41" name="size" value="EU 41" disabled><label for="s-41">41<small>หมด</small></label></div>
+            <div class="dx-size"><input type="radio" id="s-42" name="size" value="EU 42" checked><label for="s-42">42<small>US 8.5</small></label></div>
+            <div class="dx-size"><input type="radio" id="s-425" name="size" value="EU 42.5"><label for="s-425">42.5<small>US 9</small></label></div>
+            <div class="dx-size"><input type="radio" id="s-43" name="size" value="EU 43"><label for="s-43">43<small>US 9.5</small></label></div>
+            <div class="dx-size"><input type="radio" id="s-44" name="size" value="EU 44" disabled><label for="s-44">44<small>หมด</small></label></div>
+          </fieldset>
+          <div class="dx-cluster dx-cluster--between">
+            <div class="dx-qty" data-qty data-min="1" data-max="5">
+              <button type="button" data-qty-dec aria-label="ลดจำนวน">−</button>
+              <input type="number" name="qty" value="1" min="1" max="5" inputmode="numeric" aria-label="จำนวน">
+              <button type="button" data-qty-inc aria-label="เพิ่มจำนวน">+</button>
+            </div>
+            <p class="dx-muted" data-picked-summary aria-live="polite"></p>
+          </div>
+        </form>
+        <div class="dx-col-lg-5 ds-badges ds-panel dx-stack">
+          <h3 class="ds-subhead ds-subhead--flush">ป้ายสถานะสินค้า</h3>
+          <div class="dx-cluster">
+            <span class="dx-badge dx-badge--new">ใหม่</span>
+            <span class="dx-badge dx-badge--best"><span class="dx-sparkle" aria-hidden="true"></span>ขายดี</span>
+            <span class="dx-badge dx-badge--sale">ลด 10%</span>
+            <span class="dx-badge dx-badge--low">เหลือ 2 คู่</span>
+            <span class="dx-badge dx-badge--out">สินค้าหมด</span>
+            <span class="dx-badge dx-badge--success">ชำระแล้ว</span>
+          </div>
+          <h3 class="ds-subhead">ราคา</h3>
+          <p class="dx-price"><span class="dx-price__now">฿5,900</span><span class="dx-price__was">฿6,800</span><span class="dx-price__off">-13%</span></p>
+        </div>
+      </div>
+
+      <div class="dx-cluster dx-cluster--between ds-cards-head">
+        <h3 class="ds-subhead ds-subhead--flush">การ์ดสินค้า</h3>
+        <button type="button" class="dx-btn dx-btn--secondary dx-btn--sm" data-demo-skeleton>แสดงสถานะกำลังโหลด</button>
+      </div>
+      <p class="ds-note">ข้อมูลตัวอย่างจาก seed · ยังไม่มีรูปสินค้าจริง จึงแสดงสัญลักษณ์แทน</p>
+      <div class="dx-auto-grid ds-cards" data-cards></div>
+    </section>
+
+    <!-- ======================================================= FEEDBACK -->
+    <section id="feedback" class="dx-section" aria-labelledby="feedback-title">
+      <div class="dx-section__head">
+        <h2 id="feedback-title">การแจ้งเตือน</h2>
+        <p>Toast แจ้งผลการกระทำแล้วหายเอง · Alert อยู่ในเนื้อหาจนกว่าจะแก้ · Modal ใช้เมื่อต้องยืนยันก่อนทำต่อ</p>
+      </div>
+      <div class="dx-grid">
+        <div class="ds-panel dx-stack dx-col-lg-5">
+          <h3 class="ds-subhead ds-subhead--flush">Toast และ Modal</h3>
+          <div class="dx-cluster">
+            <button type="button" class="dx-btn dx-btn--secondary dx-btn--sm" data-demo-toast="success">สำเร็จ</button>
+            <button type="button" class="dx-btn dx-btn--secondary dx-btn--sm" data-demo-toast="error">ผิดพลาด</button>
+            <button type="button" class="dx-btn dx-btn--secondary dx-btn--sm" data-demo-toast="warning">เตือน</button>
+            <button type="button" class="dx-btn dx-btn--secondary dx-btn--sm" data-modal-open="demo-modal">เปิด Modal</button>
+          </div>
+          <h3 class="ds-subhead">กำลังโหลด</h3>
+          <div class="dx-cluster">
+            <span class="dx-spinner" role="status" aria-label="กำลังโหลด"></span>
+            <span class="dx-status dx-status--ok">พร้อมใช้งาน</span>
+            <span class="dx-status dx-status--warn">รอตรวจสอบ</span>
+            <span class="dx-status dx-status--error">ขัดข้อง</span>
+          </div>
+        </div>
+        <div class="dx-stack dx-col-lg-7">
+          <div class="dx-alert dx-alert--success" role="status"><div><strong>ชำระเงินสำเร็จ</strong><p>คำสั่งซื้อ DX-DEMO-0003 กำลังเตรียมจัดส่ง</p></div></div>
+          <div class="dx-alert dx-alert--warning"><div><strong>สินค้าบางรายการเหลือน้อย</strong><p>ASICS GEL-KAYANO 14 ไซซ์ EU 42.5 เหลือ 1 คู่</p></div></div>
+          <div class="dx-alert dx-alert--danger" role="alert"><div><strong>ไซซ์นี้หมดแล้ว</strong><p>เลือกไซซ์อื่น หรือกดรับแจ้งเตือนเมื่อสินค้าเข้า</p></div></div>
+          <div class="dx-empty dx-frame">
+            <img src="/assets/images/brand/mark-shoe.png" width="277" height="255" alt="" loading="lazy">
+            <h3>ตะกร้ายังว่าง</h3>
+            <p>เลือกรองเท้าที่ชอบ แล้วกดเพิ่มลงตะกร้า</p>
+          </div>
+        </div>
+      </div>
+
+      <dialog class="dx-modal" id="demo-modal" aria-labelledby="demo-modal-title">
+        <div class="dx-modal__head">
+          <h3 id="demo-modal-title">ยืนยันการจอง</h3>
+          <button type="button" class="dx-toast__close" data-modal-close aria-label="ปิด">×</button>
+        </div>
+        <div class="dx-modal__body">
+          <p>Air Jordan 1 Retro High OG สี Black / Red ไซซ์ EU 42 นัดรับที่ร้านวันเสาร์ 15:00 น.</p>
+        </div>
+        <div class="dx-modal__foot">
+          <button type="button" class="dx-btn dx-btn--ghost" data-modal-close value="cancel">ยกเลิก</button>
+          <button type="button" class="dx-btn dx-btn--primary" data-modal-close value="confirm">ยืนยันการจอง</button>
+        </div>
+      </dialog>
+    </section>
+
+    <!-- ======================================================= DATA -->
+    <section id="data" class="dx-section" aria-labelledby="data-title">
+      <div class="dx-section__head">
+        <h2 id="data-title">ตารางข้อมูล</h2>
+        <p>ใช้ในหน้าสมาชิกและ Admin ตัวเลขชิดขวาและกว้างเท่ากันเพื่อให้เทียบง่าย ตารางเลื่อนแนวนอนได้บนมือถือ</p>
+      </div>
+      <div class="dx-table-wrap">
+        <table class="dx-table">
+          <caption class="dx-visually-hidden">ตัวอย่างคำสั่งซื้อจาก demo.sql</caption>
+          <thead><tr><th scope="col">เลขที่</th><th scope="col">ลูกค้า</th><th scope="col">สถานะ</th><th scope="col" class="is-num">ยอดสุทธิ</th><th scope="col" class="is-num">คะแนน</th></tr></thead>
+          <tbody>
+            <tr><td>DX-DEMO-0001</td><td>ทดสอบ สมาชิก</td><td><span class="dx-badge dx-badge--success">จัดส่งแล้ว</span></td><td class="is-num">฿6,800</td><td class="is-num">272</td></tr>
+            <tr><td>DX-DEMO-0002</td><td>ทดสอบ สมาชิก</td><td><span class="dx-badge dx-badge--low">รอชำระเงิน</span></td><td class="is-num">฿5,800</td><td class="is-num">0</td></tr>
+            <tr><td>DX-DEMO-0003</td><td>ทดสอบ วันเกิด</td><td><span class="dx-badge dx-badge--new">กำลังเตรียม</span></td><td class="is-num">฿4,500</td><td class="is-num">180</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================= SYSTEM -->
+    <section id="system" class="dx-section" aria-labelledby="system-title">
+      <div class="dx-section__head">
+        <h2 id="system-title">ระบบ</h2>
+        <p>ไฟล์ที่ทุกหน้าใช้ร่วมกัน รายละเอียดการใช้งานอยู่ใน <code>docs/DESIGN_SYSTEM.md</code></p>
+      </div>
+      <div class="dx-table-wrap">
+        <table class="dx-table">
+          <thead><tr><th scope="col">ไฟล์</th><th scope="col">หน้าที่</th></tr></thead>
+          <tbody>
+            <tr><td><code>css/tokens.css</code></td><td>สี ฟอนต์ ระยะ มุมโค้ง การเคลื่อนไหว</td></tr>
+            <tr><td><code>css/base.css</code> · <code>layout.css</code></td><td>ค่าเริ่มต้น ตัวอักษร focus, container, grid, header, footer</td></tr>
+            <tr><td><code>css/components.css</code></td><td>ปุ่ม ฟอร์ม ป้าย ราคา การ์ดสินค้า toast modal ตาราง</td></tr>
+            <tr><td><code>js/core/api.js</code></td><td>เรียก REST API พร้อม timeout และข้อความ error ภาษาไทย</td></tr>
+            <tr><td><code>js/core/ui.js</code></td><td>toast, ปุ่มกำลังโหลด, modal, การยืนยัน, skeleton</td></tr>
+            <tr><td><code>js/core/forms.js</code></td><td>ตรวจฟอร์มฝั่ง browser และแสดง error จาก server</td></tr>
+            <tr><td><code>js/core/dom.js</code> · <code>motion.js</code></td><td>สร้าง element อย่างปลอดภัย จัดรูปแบบราคา, การ์ดเอียง 3D</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dx-footer">
+    <div class="dx-container dx-cluster dx-cluster--between">
+      <picture>
+        <source srcset="/assets/images/brand/logo-light.webp" type="image/webp">
+        <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker" loading="lazy">
+      </picture>
+      <p>Design System v1 — Phase 3</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,277 @@
+erDiagram
+  users {
+    int id PK
+    varchar email UK
+    int avatar_media_id FK
+    enum status
+  }
+  password_resets {
+    int id PK
+    int user_id FK
+    char token_hash UK
+  }
+  addresses {
+    int id PK
+    int user_id FK
+  }
+  media_files {
+    int id PK
+    varchar file_path UK
+    int uploaded_by FK
+  }
+  brands {
+    int id PK
+    varchar name UK
+    varchar slug UK
+    int logo_media_id FK
+  }
+  categories {
+    int id PK
+    int parent_id FK
+    varchar name
+    varchar slug UK
+    int image_media_id FK
+  }
+  products {
+    int id PK
+    int brand_id FK
+    int category_id FK
+    varchar name
+    varchar slug UK
+    varchar model
+    enum status
+  }
+  product_colors {
+    int id PK
+    int product_id FK
+    enum color_family
+  }
+  sizes {
+    smallint id PK
+    decimal eu_size UK
+  }
+  product_variants {
+    int id PK
+    int product_id FK
+    int color_id FK
+    smallint size_id FK
+    varchar sku UK
+  }
+  inventory {
+    int variant_id PK,FK
+    int quantity_on_hand
+    int quantity_reserved
+  }
+  inventory_movements {
+    bigint id PK
+    int variant_id FK
+    int created_by FK
+  }
+  product_images {
+    int id PK
+    int product_id FK
+    int color_id FK
+    int media_id FK
+  }
+  cart_items {
+    int id PK
+    int user_id FK
+    int variant_id FK
+  }
+  wishlists {
+    int id PK
+    int user_id FK
+    int product_id FK
+  }
+  promotions {
+    int id PK
+    varchar name
+    varchar code UK
+    int assigned_user_id FK
+    int banner_media_id FK
+    int created_by FK
+  }
+  promotion_targets {
+    int id PK
+    int promotion_id FK
+    int category_id FK
+    int brand_id FK
+    int product_id FK
+  }
+  banners {
+    int id PK
+    int media_id FK
+    int promotion_id FK
+  }
+  orders {
+    int id PK
+    varchar order_number UK
+    int user_id FK
+    enum status
+    int promotion_id FK
+    decimal total_amount
+  }
+  order_items {
+    int id PK
+    int order_id FK
+    int variant_id FK
+    int product_id FK
+    varchar sku
+  }
+  order_status_history {
+    int id PK
+    int order_id FK
+    int changed_by FK
+  }
+  promotion_usages {
+    int id PK
+    int promotion_id FK
+    int user_id FK
+    int order_id FK,UK
+  }
+  payments {
+    int id PK
+    int order_id FK
+    enum status
+    int slip_media_id FK
+    int reviewed_by FK
+  }
+  bookings {
+    int id PK
+    varchar booking_number UK
+    int user_id FK
+    int variant_id FK
+    enum status
+    int order_id FK
+    int handled_by FK
+  }
+  loyalty_rules {
+    int id PK
+    varchar name
+  }
+  loyalty_accounts {
+    int user_id PK,FK
+    int points_balance
+  }
+  point_transactions {
+    bigint id PK
+    int user_id FK
+    int created_by FK
+  }
+  rewards {
+    int id PK
+    varchar name
+    int image_media_id FK
+  }
+  reward_redemptions {
+    int id PK
+    varchar redemption_code UK
+    int user_id FK
+    int reward_id FK
+    enum status
+    int promotion_id FK
+    int handled_by FK
+  }
+  birthday_privileges {
+    int id PK
+    varchar name
+  }
+  birthday_claims {
+    int id PK
+    int user_id FK
+    int privilege_id FK
+    int order_id FK
+  }
+  contacts {
+    int id PK
+    varchar ticket_number UK
+    int user_id FK
+    varchar name
+    enum status
+    int replied_by FK
+  }
+  store_settings {
+    varchar setting_key PK
+    int updated_by FK
+  }
+  team_members {
+    int id PK
+    varchar name
+    int photo_media_id FK
+  }
+  page_sections {
+    int id PK
+    int media_id FK
+    int updated_by FK
+  }
+  admin_activity_logs {
+    bigint id PK
+    int admin_id FK
+  }
+  media_files |o--o{ users : "avatar_media_id"
+  users ||--o{ password_resets : "user_id"
+  users ||--o{ addresses : "user_id"
+  users |o--o{ media_files : "uploaded_by"
+  media_files |o--o{ brands : "logo_media_id"
+  categories |o--o{ categories : "parent_id"
+  media_files |o--o{ categories : "image_media_id"
+  brands ||--o{ products : "brand_id"
+  categories ||--o{ products : "category_id"
+  products ||--o{ product_colors : "product_id"
+  products ||--o{ product_variants : "product_id"
+  product_colors ||--o{ product_variants : "color_id+product_id"
+  sizes ||--o{ product_variants : "size_id"
+  product_variants ||--o| inventory : "variant_id"
+  product_variants ||--o{ inventory_movements : "variant_id"
+  users |o--o{ inventory_movements : "created_by"
+  products ||--o{ product_images : "product_id"
+  product_colors |o--o{ product_images : "color_id"
+  media_files ||--o{ product_images : "media_id"
+  users ||--o{ cart_items : "user_id"
+  product_variants ||--o{ cart_items : "variant_id"
+  users ||--o{ wishlists : "user_id"
+  products ||--o{ wishlists : "product_id"
+  users |o--o{ promotions : "assigned_user_id"
+  media_files |o--o{ promotions : "banner_media_id"
+  users |o--o{ promotions : "created_by"
+  promotions ||--o{ promotion_targets : "promotion_id"
+  categories |o--o{ promotion_targets : "category_id"
+  brands |o--o{ promotion_targets : "brand_id"
+  products |o--o{ promotion_targets : "product_id"
+  media_files ||--o{ banners : "media_id"
+  promotions |o--o{ banners : "promotion_id"
+  users ||--o{ orders : "user_id"
+  promotions |o--o{ orders : "promotion_id"
+  orders ||--o{ order_items : "order_id"
+  product_variants ||--o{ order_items : "variant_id"
+  products ||--o{ order_items : "product_id"
+  orders ||--o{ order_status_history : "order_id"
+  users |o--o{ order_status_history : "changed_by"
+  promotions ||--o{ promotion_usages : "promotion_id"
+  users ||--o{ promotion_usages : "user_id"
+  orders ||--o{ promotion_usages : "order_id"
+  orders ||--o{ payments : "order_id"
+  media_files |o--o{ payments : "slip_media_id"
+  users |o--o{ payments : "reviewed_by"
+  users ||--o{ bookings : "user_id"
+  product_variants ||--o{ bookings : "variant_id"
+  orders |o--o{ bookings : "order_id"
+  users |o--o{ bookings : "handled_by"
+  users ||--o| loyalty_accounts : "user_id"
+  users ||--o{ point_transactions : "user_id"
+  users |o--o{ point_transactions : "created_by"
+  media_files |o--o{ rewards : "image_media_id"
+  users ||--o{ reward_redemptions : "user_id"
+  rewards ||--o{ reward_redemptions : "reward_id"
+  promotions |o--o{ reward_redemptions : "promotion_id"
+  users |o--o{ reward_redemptions : "handled_by"
+  users ||--o{ birthday_claims : "user_id"
+  birthday_privileges ||--o{ birthday_claims : "privilege_id"
+  orders |o--o{ birthday_claims : "order_id"
+  users |o--o{ contacts : "user_id"
+  users |o--o{ contacts : "replied_by"
+  users |o--o{ store_settings : "updated_by"
+  media_files |o--o{ team_members : "photo_media_id"
+  media_files |o--o{ page_sections : "media_id"
+  users |o--o{ page_sections : "updated_by"
+  users |o--o{ admin_activity_logs : "admin_id"

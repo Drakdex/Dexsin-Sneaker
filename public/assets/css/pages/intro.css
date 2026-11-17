@@ -247,30 +247,32 @@ body:not(.is-loading) .intro-loader { opacity: 0; visibility: hidden; }
 .is-ready .intro-enter::before { opacity: 1; animation-play-state: running; }
 
 /* ---- 8. Transition ออกจาก intro (กด ENTER) ---------------------------------
-   รองเท้าย่อตัวนิดหนึ่งแล้วพุ่งออกขวา (ทิศเดียวกับเส้นความเร็วของโลโก้) ทิ้งแถบแสงไว้ข้างหลัง
+   รองเท้ายกขึ้นนิดหนึ่ง (เตรียมก้าว) แล้วพุ่งลงด้านล่าง ทะลุแท่นแสง ทิ้งลำแสงแนวตั้งไว้ข้างบน
+   แท่นแสงอยู่กับที่ (เลื่อนสวนทางกับ .intro-rig ที่มันอยู่ข้างใน) และวาบแสงตอนรองเท้าผ่าน
    → ม่านแสงม่วงกวาดขึ้นจากล่าง (แบบเดียวกับม่านเปลี่ยนหน้าในร้าน) → หน้าแรกเปิดม่านต่อ (site.js playArrival)
    ไม่ขยายรองเท้าเข้าหาจอ · ใช้ transform/opacity ทั้งหมด · รวม 1 วินาที (LEAVE_MS) */
-/* แถบแสงติดอยู่หลังรองเท้า (อยู่ใน .intro-rig จึงวิ่งไปด้วยกัน) แล้วยืดยาวไปทางซ้ายตามความเร็ว */
+/* ลำแสงอยู่เหนือรองเท้า (อยู่ใน .intro-rig จึงเลื่อนลงไปด้วยกัน) แล้วยืดยาวขึ้นด้านบนตามความเร็ว */
 .intro-trail {
   position: absolute;
-  right: 50%;
-  top: calc(var(--shoe-w) * 0.62);
-  width: 120vw;
-  height: calc(var(--shoe-w) * 0.34);
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(109, 40, 217, 0.3) 40%, rgba(168, 85, 247, 0.7) 78%, rgba(233, 213, 255, 0.55) 92%, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
-  transform-origin: right center;
-  transform: translateY(-50%) scaleX(0);
+  left: 50%;
+  top: calc(var(--shoe-w) * 0.55);
+  width: calc(var(--shoe-w) * 0.42);
+  height: 130vh;
+  margin-left: calc(var(--shoe-w) * -0.21);
+  /* ลำแสง: แกนกลางขาว-ม่วงอ่อน ขอบม่วง (แนวนอน) · จางขึ้นด้านบน (mask แนวตั้ง) */
+  background: linear-gradient(to right, transparent, rgba(124, 58, 237, 0.35) 22%, rgba(196, 181, 253, 0.8) 42%, rgba(255, 255, 255, 0.95) 50%, rgba(196, 181, 253, 0.8) 58%, rgba(124, 58, 237, 0.35) 78%, transparent);
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 4%, #000 28%, rgba(0, 0, 0, 0.35) 60%, transparent);
+  mask-image: linear-gradient(to top, transparent, #000 4%, #000 28%, rgba(0, 0, 0, 0.35) 60%, transparent);
+  transform-origin: center bottom;
+  transform: translateY(-100%) scaleY(0);
   opacity: 0;
   pointer-events: none;
 }
 .is-leaving .intro-trail { animation: intro-trail 700ms linear forwards; }
-.is-leaving .intro-rig { animation: intro-dash 700ms linear forwards; }
-.is-leaving .intro-reflection { opacity: 0; transition: opacity 200ms ease-out; }
-.is-leaving .intro-pedestal { animation: intro-pedestal-out 700ms ease-out forwards; }
-.is-leaving .intro-aura { transform: translateX(12%); opacity: 0; transition: transform 900ms cubic-bezier(0.55, 0, 0.75, 0.2), opacity 700ms ease-in 150ms; }
+.is-leaving .intro-rig { animation: intro-drop 700ms linear forwards; }
+.is-leaving .intro-reflection { opacity: 0; transition: opacity 160ms ease-out; }
+.is-leaving .intro-pedestal { animation: intro-pedestal-hold 700ms linear forwards; }
+.is-leaving .intro-aura { transform: translateY(10%); opacity: 0; transition: transform 900ms cubic-bezier(0.55, 0, 0.75, 0.2), opacity 700ms ease-in 150ms; }
 
 .intro-veil {
   --band: 38vh;
@@ -310,22 +312,31 @@ body:not(.is-loading) .intro-loader { opacity: 0; visibility: hidden; }
 @keyframes intro-sway { from { transform: rotateY(-20deg); } to { transform: rotateY(20deg); } }
 @keyframes intro-sheen { 0% { transform: translateX(-120%) skewX(-16deg); } 45%, 100% { transform: translateX(380%) skewX(-16deg); } }
 @keyframes intro-float { 0%, 100% { transform: translateY(0) rotateX(8deg); } 50% { transform: translateY(-12px) rotateX(8deg); } }
-/* รองเท้า: ย่อตัวไปทางซ้าย (เตรียมออกตัว) → พุ่งออกขวาพ้นจอ เอียงไปข้างหน้าเล็กน้อยตามแรงส่ง */
-@keyframes intro-dash {
+/* รองเท้า: ยกขึ้นเล็กน้อย ปลายเท้าเชิดขึ้น (เตรียมก้าว) → พุ่งลงพ้นจอด้านล่าง ปลายเท้าทิ่มลงตามแรง
+   ใช้หน่วย vh ทั้งหมด เพื่อให้แท่นแสงเลื่อนสวนได้พอดี (intro-pedestal-hold ใช้จังหวะและระยะเดียวกัน) */
+@keyframes intro-drop {
   0% { transform: translateY(0) rotateX(8deg); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
-  22% { transform: translate(-7%, 2%) rotateX(8deg) rotateZ(5deg); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.3); }
-  100% { transform: translate(125vw, -3%) rotateX(8deg) rotateZ(-6deg); }
+  22% { transform: translateY(-5vh) rotateX(8deg) rotateZ(-5deg); animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.3); }
+  100% { transform: translateY(120vh) rotateX(8deg) rotateZ(7deg); }
 }
-/* ยืดตามระยะที่รองเท้าวิ่งไป (ใช้จังหวะเดียวกับ intro-dash) */
+/* ลำแสงยืดขึ้นตามระยะที่รองเท้าตกลงไป */
 @keyframes intro-trail {
-  0%, 22% { transform: translateY(-50%) scaleX(0); opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.3); }
+  0%, 22% { transform: translateY(-100%) scaleY(0); opacity: 0; animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.3); }
   35% { opacity: 1; }
-  100% { transform: translateY(-50%) scaleX(1); opacity: 0.85; }
+  100% { transform: translateY(-100%) scaleY(1); opacity: 0.85; }
 }
-@keyframes intro-pedestal-out {
-  0% { opacity: 1; transform: translateX(-50%); }
-  25% { opacity: 1; transform: translateX(-50%) scaleX(1.12); }
-  100% { opacity: 0; transform: translateX(-50%) scaleX(0.6); }
+/* แท่นแสงเลื่อนสวนกับ .intro-rig → ดูเหมือนอยู่กับที่ · วาบกว้างขึ้นตอนรองเท้าทะลุผ่าน แล้วจางหาย */
+@keyframes intro-pedestal-hold {
+  0% { transform: translate(-50%, 0); opacity: 1; animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  22% { transform: translate(-50%, 5vh); opacity: 1; animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.3); }
+  55% { opacity: 1; }
+  100% { transform: translate(-50%, -120vh); opacity: 0; }
+}
+.is-leaving .intro-pedestal::before { animation: intro-ring-flash 700ms ease-out forwards; }
+@keyframes intro-ring-flash {
+  0%, 30% { transform: scale(1); opacity: 1; }
+  55% { transform: scale(1.35, 1.6); opacity: 1; }
+  100% { transform: scale(1.8, 2.2); opacity: 0; }
 }
 @keyframes intro-curtain {
   from { opacity: 1; transform: translateY(calc(100% + var(--band))); }

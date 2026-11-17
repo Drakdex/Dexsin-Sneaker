@@ -16,10 +16,10 @@ Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้�
 | 6 | Authentication + Member (สมัคร/เข้า/ออก/ลืมรหัส/บัญชี/ที่อยู่/คะแนน) | ✅ เสร็จ | ✅ integration ผ่าน (16 พ.ย. 2026) |
 | 7 | Cart + Checkout (ตะกร้า, รายการโปรด, สั่งซื้อ, ชำระเงินจำลอง/แนบสลิป, จอง, แลกคะแนน, สิทธิ์วันเกิด) | ✅ เสร็จ | ✅ integration ผ่าน รวมแย่งชิ้นสุดท้ายพร้อมกัน (16 พ.ย. 2026) |
 | 8 | Admin Dashboard | ✅ เสร็จ (โค้ด + unit + ทดสอบเบราว์เซอร์) — 8.1 ภาพรวม · 8.2 คำสั่งซื้อ/ชำระเงิน · 8.3 การจอง · 8.4 แคตตาล็อก · 8.5 สมาชิก/การตลาด/ข้อความ · 8.6 ตั้งค่าร้าน/About | ✅ 8.1–8.6 ยืนยันบน MySQL (47/47, 17 พ.ย.) |
-| 9 | Analytics + Reports | ✅ เสร็จ (โค้ด + unit + ทดสอบเบราว์เซอร์) — 9.1 ยอดขาย/รายได้ · 9.2 สินค้าขายดี/คำสั่งซื้อ/การจอง/สมาชิก (+ CSV ทุกรายงาน) | ✅ 9.1 ยืนยันบน MySQL (47/47, 17 พ.ย.) · ⏳ 9.2 รอเจ้าของรัน `npm run test:integration` (คาด 48 tests) |
+| 9 | Analytics + Reports | ✅ เสร็จ (โค้ด + unit + ทดสอบเบราว์เซอร์) — 9.1 ยอดขาย/รายได้ · 9.2 สินค้าขายดี/คำสั่งซื้อ/การจอง/สมาชิก (+ CSV ทุกรายงาน) | ✅ 9.1–9.2 ยืนยันบน MySQL (48/48, 17 พ.ย.) |
 | 10 | Integration & Testing | ⬜ ยังไม่เริ่ม | |
 
-ผลทดสอบบนเครื่องเจ้าของ (Windows + XAMPP): `npm run test:integration` **40/40 ผ่าน** (16 พ.ย. 2026 หลัง Phase 8.1) · **47/47 ผ่าน** (17 พ.ย. 2026 หลัง Phase 9.1 — ยืนยัน 8.2–8.6 + 9.1 บน MySQL) · `npm start` เปิดได้
+ผลทดสอบบนเครื่องเจ้าของ (Windows + XAMPP): `npm run test:integration` **40/40 ผ่าน** (16 พ.ย. 2026 หลัง Phase 8.1) · **47/47 ผ่าน** (17 พ.ย. 2026 หลัง Phase 9.1 — ยืนยัน 8.2–8.6 + 9.1 บน MySQL) · **48/48 ผ่าน** (17 พ.ย. 2026 หลัง Phase 9.2 — ยืนยัน 9.2 บน MySQL) · `npm start` เปิดได้
 ผลทดสอบในสภาพแวดล้อมพัฒนา (SQLite): unit 245 tests — ผ่าน 238, ล้ม 0, ข้าม 7 (ข้ามเพราะยังไม่ได้ `npm install`) · schema 132/132 · ทดสอบหน้าเว็บด้วย Playwright ทุก flow ของ Phase 5–7
 งาน "ก่อน Phase 8" (16 พ.ย. 2026, Windows + Claude Code): unit **261/261 ผ่าน** · ทดสอบหน้าเว็บจริงบน preview + Edge (playwright-core) ครบ 3 ข้อ · `npm run test:integration` บนเครื่องเจ้าของ (XAMPP) **37/37 ผ่าน** รวม `tests/integration/content.test.js`
 
@@ -81,7 +81,7 @@ Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้�
 
 ### Phase 9 — Reports & Analytics
 - [x] 9.1 ยอดขาย / รายได้ — กรองช่วงวันที่ (เวลาร้าน +07:00) · เทียบช่วงก่อนหน้า · ราย วัน/สัปดาห์/เดือน · ยอดบัตรจำลองแยกให้เห็น
-- [x] 9.2 สินค้าขายดี / คำสั่งซื้อ / การจอง / สมาชิก — API `/admin/reports/{products,orders,bookings,members}` (+ `.csv`) · แท็บในหน้า `/admin/reports` (ช่วงวันที่คงเดิมเมื่อสลับรายงาน) · unit `tests/unit/admin-reports-detail.test.js` (ตัวเลขเทียบกับ SQL ตรง) · integration 9.2 ใน `tests/integration/admin.test.js` — **รอยืนยันบน MySQL**
+- [x] 9.2 สินค้าขายดี / คำสั่งซื้อ / การจอง / สมาชิก — API `/admin/reports/{products,orders,bookings,members}` (+ `.csv`) · แท็บในหน้า `/admin/reports` (ช่วงวันที่คงเดิมเมื่อสลับรายงาน) · unit `tests/unit/admin-reports-detail.test.js` (ตัวเลขเทียบกับ SQL ตรง) · integration 9.2 ใน `tests/integration/admin.test.js` — ✅ ยืนยันบน MySQL (48/48, 17 พ.ย.)
 - [x] กราฟด้วย Chart.js 4.4.9 (`public/assets/vendor/chart.umd.min.js` + LICENSE, โหลดเฉพาะหน้าที่ใช้) · Export CSV (UTF-8 BOM, กัน formula injection)
 
 ### Phase 10 — Integration & Testing

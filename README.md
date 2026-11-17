@@ -3,7 +3,7 @@
 Premium multi-brand sneaker e-commerce — **Node.js + Express + MySQL + HTML/CSS/Vanilla JS**
 
 > สถานะ: **Phase 1–9 เสร็จ** — server, ฐานข้อมูล, Design System **v3 Aura (โทนม่วงดำ)**, Cinematic Intro, หน้าร้านและระบบสินค้า, สมาชิก, ตะกร้า/รายการโปรด/สั่งซื้อ/ชำระเงิน/จองลองที่ร้าน/แลกคะแนน, ติดต่อ/เกี่ยวกับเรา, **แผงผู้ดูแล (Admin Dashboard)**
-> Phase 9 (รายงาน): ยอดขาย · สินค้าขายดี · คำสั่งซื้อ · การจอง · สมาชิก — กราฟ + CSV ทุกรายงาน (9.2 รอยืนยันบน MySQL)
+> Phase 9 (รายงาน): ยอดขาย · สินค้าขายดี · คำสั่งซื้อ · การจอง · สมาชิก — กราฟ + CSV ทุกรายงาน (ยืนยันบน MySQL แล้ว 48/48)
 > เอกสาร: `docs/ROADMAP.md` (สถานะ + งานค้าง) · `CLAUDE.md` (context สำหรับ Claude Code) · `docs/context/` (ข้อกำหนดต้นฉบับ) · `docs/ARCHITECTURE.md` · `docs/DATABASE.md` · `docs/DESIGN_SYSTEM_V3.md` (+ v2) · `docs/INTRO.md` · `docs/API.md` · `tools/README.md`
 
 ## ความต้องการของระบบ

@@ -108,6 +108,10 @@ a.cx-line__name:hover { text-decoration: underline; text-underline-offset: 4px; 
 .cx-ppqr__info { display: flex; flex-direction: column; gap: var(--ed-s-4); min-width: 0; }
 .cx-ppqr__steps { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--ed-s-2); color: var(--ed-bone); font-size: var(--ed-t-sm); line-height: 1.6; }
 .cx-ppqr__info .ed-link { align-self: flex-start; }
+.cx-ppqr__must { margin: 0; padding: var(--ed-s-3) var(--ed-s-4); border-left: 2px solid var(--ed-neon); background: rgba(124, 58, 237, 0.12); color: var(--ed-ivory); font-size: var(--ed-t-sm); line-height: 1.6; }
+.cx-ppqr__must .ed-link { margin-left: var(--ed-s-2); }
+.adm-ppqr .cx-ppqr__img[src*="/uploads/"] { object-fit: contain; }
+.cx-ppqr__card .cx-ppqr__img[src^="/uploads/"] { object-fit: contain; image-rendering: auto; }
 .cx-file { display: flex; flex-direction: column; gap: var(--ed-s-2); }
 .cx-file input[type="file"] { color: var(--ed-bone); font-size: var(--ed-t-sm); }
 .cx-file input[type="file"]::file-selector-button { margin-right: var(--ed-s-4); padding: 10px 16px; border: 1px solid var(--ed-line-strong); border-radius: var(--ed-radius); background: transparent; color: var(--ed-ivory); font-family: var(--ed-display); cursor: pointer; }

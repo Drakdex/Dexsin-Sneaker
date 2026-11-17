@@ -4,6 +4,7 @@
  * server/controllers/admin/content.controller.js — ตั้งค่าร้าน + เนื้อหา About (Phase 8.6)
  *   GET   /admin/settings                       ค่าตั้งทั้งหมดตามกลุ่ม + สถานะ (demoMode, realPaymentReady, contactPlaceholders)
  *   PATCH /admin/settings                       { values: { key: value }, confirmDisableDemo? }
+ *   POST / DELETE /admin/settings/payment-qr     รูป QR รับเงินของร้าน (multipart image) / ลบ
  *   GET/POST/PUT/DELETE /admin/about/sections(/:id) · POST /admin/about/sections/:id/image (multipart image)
  *   GET/POST/PUT/DELETE /admin/team(/:id)       · POST /admin/team/:id/photo (multipart image)
  */
@@ -28,6 +29,9 @@ function createAdminContentController({ settings, about, removeFile = async () =
       const values = req.body && typeof req.body.values === 'object' ? req.body.values : null;
       return ok(res, await settings.update({ values, confirmDisableDemo: body(req).confirmDisableDemo }, actor(req)));
     },
+    /** รูป QR รับเงินของร้าน (multipart image) / ลบ */
+    async paymentQr(req, res) { return ok(res, await withFile(req, (f) => settings.setPaymentQr(f, actor(req)))); },
+    async removePaymentQr(req, res) { return ok(res, await settings.removePaymentQr(actor(req))); },
 
     async sections(req, res) { return ok(res, await about.sections()); },
     async createSection(req, res) { return created(res, await about.saveSection(null, body(req), actor(req))); },

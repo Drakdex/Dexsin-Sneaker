@@ -3,7 +3,8 @@
  *   GET   /api/v1/admin/settings   → items [{ key, group, label, type, value, placeholder, updatedAt, updatedBy }] + status
  *   PATCH /api/v1/admin/settings   { values: { key: value }, confirmDisableDemo? } — บันทึกทีละหมวด (ส่งเฉพาะ key ของหมวดนั้น)
  *   ค่าที่ยังเป็นข้อความตัวอย่าง "[ตั้งค่า…]" แสดงช่องว่าง + ป้ายเตือน (ส่งว่าง = ล้างค่า หน้าเว็บจะซ่อนช่องนั้น)
- *   ปิดโหมดชำระเงินจำลอง: ยืนยัน 2 ชั้น (กล่องยืนยัน + confirmDisableDemo) · server ตรวจว่ามีบัญชีจริง/PromptPay
+ *   ปิดโหมดชำระเงินจำลอง: ยืนยัน 2 ชั้น (กล่องยืนยัน + confirmDisableDemo) · server ตรวจว่ามีบัญชีจริง/PromptPay/รูป QR
+ *   POST / DELETE /api/v1/admin/settings/payment-qr   รูป QR รับเงินของร้าน (multipart image) · GET …/promptpay-qr QR อัตโนมัติจากเบอร์
  */
 
 import { api } from '../core/api.js';
@@ -61,6 +62,7 @@ const GROUPS = [
 ];
 
 let items = new Map();
+let paymentQr = null; // { url, updatedAt, updatedBy } รูป QR ที่ร้านอัปโหลด
 
 // ---------------------------------------------------------------- ช่องพิเศษ
 function hoursEditor(value) {
@@ -184,16 +186,81 @@ function groupForm(g) {
     g.id === 'payment' ? promptpayPreview() : null);
 }
 
-/** QR พร้อมเพย์ตัวอย่าง (ไม่ระบุยอด) จากค่าที่บันทึกแล้ว — ให้เจ้าของสแกนตรวจชื่อผู้รับ */
+const QR_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const QR_MAX = 5 * 1024 * 1024;
+
+/**
+ * QR รับเงิน 2 แบบในหมวด "การชำระเงิน"
+ *   1) อัปโหลดรูป QR ของร้านเอง (แอปธนาคาร/แม่มณี/K SHOP) — ถ้ามี ลูกค้าเห็นรูปนี้ และต้องพิมพ์ยอดเอง
+ *   2) QR อัตโนมัติจากเบอร์ PromptPay — ใส่ยอดให้ลูกค้า (ใช้เมื่อไม่ได้อัปโหลดรูป)
+ */
 function promptpayPreview() {
+  return h('div', { class: 'adm-ppqr-wrap' }, uploadedQrBlock(), generatedQrBlock());
+}
+
+function uploadedQrBlock() {
+  const input = h('input', { type: 'file', id: 'pay-qr-file', accept: QR_TYPES.join(','), 'aria-describedby': 'pay-qr-error' });
+  const error = h('p', { class: 'ed-error', id: 'pay-qr-error' });
+  const upload = h('button', { class: 'ed-btn ed-btn--sm', type: 'button' }, paymentQr ? 'เปลี่ยนรูป QR' : 'อัปโหลดรูป QR');
+  upload.addEventListener('click', async () => {
+    error.textContent = '';
+    const file = input.files[0];
+    if (!file) { error.textContent = 'เลือกไฟล์รูป QR ก่อน'; input.focus(); return; }
+    if (!QR_TYPES.includes(file.type)) { error.textContent = 'รองรับเฉพาะ JPG, PNG, WebP หรือ GIF'; return; }
+    if (file.size > QR_MAX) { error.textContent = 'ไฟล์ใหญ่เกิน 5 MB'; return; }
+    const body = new FormData();
+    body.append('image', file);
+    setBusy(upload, true);
+    try {
+      const { data } = await api.post('/api/v1/admin/settings/payment-qr', body, { timeoutMs: 60000 });
+      draw(data);
+      toast({ type: 'success', title: 'บันทึกรูป QR แล้ว', message: 'ลองสแกนด้วยแอปธนาคารเพื่อตรวจชื่อผู้รับ' });
+      qs('#g-payment').scrollIntoView({ block: 'start' });
+    } catch (err) {
+      setBusy(upload, false);
+      if (handleApiError(err)) return;
+      error.textContent = err.message;
+    }
+  });
+  const remove = paymentQr ? h('button', { class: 'ed-link adm-link--danger', type: 'button' }, 'ลบรูป QR') : null;
+  if (remove) {
+    remove.addEventListener('click', async () => {
+      const ok = await confirmModal({ title: 'ลบรูป QR ของร้าน?', message: items.get('payment.promptpay_id') && items.get('payment.promptpay_id').value ? 'ลูกค้าจะเห็น QR อัตโนมัติจากเบอร์ PromptPay แทน' : 'ลูกค้าจะไม่เห็น QR (ยังโอนผ่านบัญชีธนาคารได้ถ้าตั้งไว้)', confirmText: 'ลบรูป', danger: true });
+      if (!ok) return;
+      setBusy(remove, true);
+      try { draw((await api.del('/api/v1/admin/settings/payment-qr')).data); toast({ type: 'success', title: 'ลบรูป QR แล้ว' }); } catch (err) {
+        setBusy(remove, false);
+        if (handleApiError(err)) return;
+        error.textContent = err.message;
+      }
+    });
+  }
+  return h('div', { class: 'adm-ppqr' },
+    paymentQr
+      ? h('img', { class: 'cx-ppqr__img', src: paymentQr.url, width: 180, height: 180, alt: 'รูป QR รับเงินที่ร้านอัปโหลด' })
+      : h('div', { class: 'adm-ppqr__empty', 'aria-hidden': 'true' }, 'QR'),
+    h('div', {},
+      h('h3', { class: 'adm-action__title' }, 'QR รับเงินของร้าน (อัปโหลดรูป)'),
+      h('p', { class: 'ed-caption' }, paymentQr
+        ? `ลูกค้าเห็นรูปนี้ในหน้าคำสั่งซื้อ · อัปโหลดเมื่อ ${thaiDateTime(paymentQr.updatedAt)}${paymentQr.updatedBy ? ` โดย ${paymentQr.updatedBy}` : ''}`
+        : 'อัปโหลดรูป QR รับเงินจากแอปธนาคาร / แม่มณี / K SHOP ฯลฯ (JPG PNG WebP GIF ไม่เกิน 5 MB)'),
+      h('p', { class: 'ed-caption adm-muted' }, 'QR จากรูปไม่มียอดเงิน — ลูกค้าต้องพิมพ์ยอดเอง (หน้าคำสั่งซื้อแสดงยอดชัด ๆ พร้อมปุ่มคัดลอกยอด) · ถ้ามีรูปนี้ ระบบใช้รูปนี้แทน QR อัตโนมัติ'),
+      h('div', { class: 'adm-ppqr__actions' },
+        h('label', { class: 'ed-label', for: 'pay-qr-file' }, paymentQr ? 'เลือกรูปใหม่' : 'เลือกรูป QR'), input, upload, remove),
+      error));
+}
+
+function generatedQrBlock() {
   const it = items.get('payment.promptpay_id');
   if (!it || it.placeholder || !/^(0\d{9}|\d{13})$/.test(String(it.value || ''))) return null;
   return h('div', { class: 'adm-ppqr' },
-    h('img', { class: 'cx-ppqr__img', src: `/api/v1/admin/settings/promptpay-qr?v=${encodeURIComponent(it.updatedAt || '')}`, width: 180, height: 180, alt: `QR พร้อมเพย์ของร้าน (${it.value})` }),
+    h('img', { class: 'cx-ppqr__img', src: `/api/v1/admin/settings/promptpay-qr?v=${encodeURIComponent(it.updatedAt || '')}`, width: 180, height: 180, alt: `QR พร้อมเพย์อัตโนมัติของร้าน (${it.value})` }),
     h('div', {},
-      h('h3', { class: 'adm-action__title' }, 'ตรวจ QR พร้อมเพย์'),
+      h('h3', { class: 'adm-action__title' }, 'QR อัตโนมัติจากเบอร์ PromptPay'),
       h('p', { class: 'ed-caption' }, 'สแกนด้วยแอปธนาคารของคุณ แล้วตรวจว่า "ชื่อผู้รับ" เป็นชื่อร้าน/ชื่อของคุณ จากนั้นกดยกเลิก (ไม่ต้องโอน)'),
-      h('p', { class: 'ed-caption adm-muted' }, 'ลูกค้าจะเห็น QR แบบนี้ในหน้าคำสั่งซื้อ โดยระบบใส่ยอดเงินของคำสั่งซื้อให้อัตโนมัติ')));
+      h('p', { class: 'ed-caption adm-muted' }, paymentQr
+        ? 'ตอนนี้ลูกค้าเห็น "รูป QR ที่อัปโหลด" แทน — ลบรูปเมื่ออยากกลับมาใช้ QR อัตโนมัติ (ใส่ยอดให้ลูกค้า)'
+        : 'ลูกค้าเห็น QR แบบนี้ในหน้าคำสั่งซื้อ โดยระบบใส่ยอดเงินของคำสั่งซื้อให้อัตโนมัติ')));
 }
 
 function drawStatus(s) {
@@ -211,6 +278,7 @@ function drawStatus(s) {
 
 function draw(data) {
   items = new Map(data.items.map((i) => [i.key, i]));
+  paymentQr = data.paymentQr || null;
   drawStatus(data.status);
   render(qs('[data-st-groups]'), h('nav', { class: 'adm-tabs adm-settings__nav', 'aria-label': 'หมวดการตั้งค่า' }, GROUPS.map((g) => h('a', { href: `#g-${g.id}` }, g.title))), GROUPS.map(groupForm));
 }

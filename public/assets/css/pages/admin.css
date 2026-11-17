@@ -99,6 +99,10 @@ a.adm-stat__num:hover { text-decoration: underline; text-underline-offset: 6px; 
 .adm-ppqr { display: flex; flex-wrap: wrap; gap: var(--ed-s-5); align-items: center; margin-top: var(--ed-s-5); padding-top: var(--ed-s-5); border-top: 1px solid var(--ed-line); }
 .adm-ppqr .cx-ppqr__img { width: 180px; height: 180px; padding: 8px; background: #FFFFFF; border-radius: 6px; image-rendering: pixelated; }
 .adm-ppqr > div { flex: 1 1 240px; min-width: 0; }
+.adm-ppqr__empty { display: grid; place-items: center; width: 180px; height: 180px; border: 1px dashed var(--ed-line-strong); border-radius: 6px; color: var(--ed-stone); font-family: var(--ed-display); font-size: var(--ed-t-xl); letter-spacing: 0.1em; }
+.adm-ppqr__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ed-s-3); margin-top: var(--ed-s-3); }
+.adm-ppqr__actions input[type="file"] { max-width: 100%; color: var(--ed-bone); font-size: var(--ed-t-sm); }
+.adm-ppqr__actions .ed-label { flex-basis: 100%; }
 .adm-danger-zone summary { cursor: pointer; color: var(--ed-danger); font-size: var(--ed-t-sm); }
 .adm-danger-zone[open] summary { margin-bottom: var(--ed-s-4); }
 .adm-slip__body { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: var(--ed-s-5); align-items: start; }

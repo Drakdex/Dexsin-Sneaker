@@ -15,6 +15,7 @@ const { createSettings } = require('../../server/services/settings.service');
 const { createCartService } = require('../../server/services/cart.service');
 const { createCheckoutService } = require('../../server/services/checkout.service');
 
+const rejects = (p, status, code) => assert.rejects(p, (e) => { assert.equal(e.statusCode, status, e.message); if (code) assert.equal(e.code, code); return true; });
 const crcOk = (payload) => pp.crc16(payload.slice(0, -4)).toString(16).toUpperCase().padStart(4, '0') === payload.slice(-4);
 
 describe('payload', () => {
@@ -78,13 +79,12 @@ describe('checkout: QR ของคำสั่งซื้อ', () => {
     };
     return { engine, checkout, order };
   }
-  const rejects = (p, status, code) => assert.rejects(p, (e) => { assert.equal(e.statusCode, status, e.message); if (code) assert.equal(e.code, code); return true; });
 
   test('รอชำระด้วยพร้อมเพย์ → getOrder มี promptpayQr · payload ยอด = total จากฐานข้อมูล', async () => {
     const { checkout, order } = setup();
     const no = await order();
     const o = await checkout.getOrder(2, no);
-    assert.deepEqual(o.promptpayQr, { url: `/api/v1/orders/${no}/promptpay-qr`, amount: o.total, account: '081-xxx-5678' });
+    assert.deepEqual(o.promptpayQr, { kind: 'generated', url: `/api/v1/orders/${no}/promptpay-qr`, amount: o.total, fixedAmount: true, account: '081-xxx-5678' });
     const { payload, amount } = await checkout.promptpayQr(2, no);
     const t = pp.parseTlv(payload);
     assert.equal(amount, o.total);
@@ -110,11 +110,64 @@ describe('checkout: QR ของคำสั่งซื้อ', () => {
     await rejects(checkout.promptpayQr(2, cancelled), 409, 'PROMPTPAY_UNAVAILABLE');
   });
 
+  test('รูป QR ที่ร้านอัปโหลด: มาก่อน QR อัตโนมัติ · ลูกค้ากรอกยอดเอง · ใช้ได้แม้ไม่มีเบอร์', async () => {
+    const { engine, checkout, order } = setup();
+    engine.db.prepare(`INSERT INTO store_settings (setting_key, setting_value, value_type, group_name, is_public) VALUES ('payment.qr_image', 'page/2026/11/shop-qr.png', 'string', 'payment', 0)`).run();
+    const no = await order();
+    const o = await checkout.getOrder(2, no);
+    assert.deepEqual(o.promptpayQr, { kind: 'image', url: '/uploads/page/2026/11/shop-qr.png', amount: o.total, fixedAmount: false, account: '081-xxx-5678' });
+    // ไม่มีเบอร์ PromptPay แต่มีรูป → ยังเลือกพร้อมเพย์ได้ และเห็นรูป
+    engine.db.prepare("UPDATE store_settings SET setting_value = NULL WHERE setting_key = 'payment.promptpay_id'").run();
+    const opt = (await checkout.paymentOptions()).find((x) => x.method === 'promptpay');
+    assert.deepEqual([opt.promptpayId, opt.qrImageUrl], [null, '/uploads/page/2026/11/shop-qr.png']);
+    const no2 = await order();
+    assert.equal((await checkout.getOrder(2, no2)).promptpayQr.kind, 'image');
+    await rejects(checkout.promptpayQr(2, no2), 409, 'PROMPTPAY_UNAVAILABLE'); // ไม่มีเบอร์ = สร้าง QR อัตโนมัติไม่ได้
+  });
+
   test('ร้านลบ PromptPay ออกภายหลัง → ไม่มี QR (ไม่สร้างจากค่าว่าง)', async () => {
     const { engine, checkout, order } = setup();
     const no = await order();
     engine.db.prepare("UPDATE store_settings SET setting_value = NULL WHERE setting_key = 'payment.promptpay_id'").run();
     assert.equal((await checkout.getOrder(2, no)).promptpayQr, null);
     await rejects(checkout.promptpayQr(2, no), 409, 'PROMPTPAY_UNAVAILABLE');
+  });
+});
+
+describe('ผู้ดูแล: อัปโหลด/เปลี่ยน/ลบรูป QR ของร้าน', () => {
+  const { createAudit } = require('../../server/services/admin/audit');
+  const { createAdminStoreSettingsService } = require('../../server/services/admin/store-settings.service');
+  const ADMIN = { adminId: 1, ip: '127.0.0.1' };
+  const file = (name) => ({ filePath: `page/2026/11/${name}`, originalName: name, mimeType: 'image/png', sizeBytes: 1000, width: 400, height: 400, checksum: 'x' });
+
+  test('อัปโหลด → เปลี่ยน (ลบไฟล์เก่า) → ลบ · บันทึกการทำงาน · นับเป็นช่องทางรับเงินจริง', async () => {
+    const { engine, db } = createSqliteDb({ demo: false });
+    const removed = [];
+    const svc = createAdminStoreSettingsService({ db, audit: createAudit(), removeFile: async (p) => { removed.push(p); } });
+    assert.equal((await svc.list()).paymentQr, null);
+    let r = await svc.setPaymentQr(file('a.png'), ADMIN);
+    assert.equal(r.paymentQr.url, '/uploads/page/2026/11/a.png');
+    assert.equal(r.status.realPaymentReady, true);
+    r = await svc.setPaymentQr(file('b.png'), ADMIN);
+    assert.equal(r.paymentQr.url, '/uploads/page/2026/11/b.png');
+    assert.deepEqual(removed, ['page/2026/11/a.png']);
+    assert.equal(engine.one("SELECT COUNT(*) AS n FROM media_files WHERE context = 'page'").n, 1);
+    r = await svc.removePaymentQr(ADMIN);
+    assert.equal(r.paymentQr, null);
+    assert.deepEqual(removed, ['page/2026/11/a.png', 'page/2026/11/b.png']);
+    await rejects(svc.removePaymentQr(ADMIN), 404, 'PAYMENT_QR_NOT_SET');
+    await rejects(svc.setPaymentQr(null, ADMIN), 422);
+    const logs = engine.db.prepare("SELECT details FROM admin_activity_logs WHERE action = 'setting.payment_qr' ORDER BY id").all().map((x) => JSON.parse(x.details).action);
+    assert.deepEqual(logs, ['upload', 'replace', 'remove']);
+  });
+
+  test('ปิดโหมดจำลองได้เมื่อมีแค่รูป QR · แต่ลบรูปไม่ได้ถ้าเป็นช่องทางรับเงินเดียว', async () => {
+    const { engine, db } = createSqliteDb({ demo: false });
+    const svc = createAdminStoreSettingsService({ db, audit: createAudit() });
+    engine.db.prepare("UPDATE store_settings SET setting_value = '[]' WHERE setting_key = 'payment.bank_accounts'").run();
+    await svc.setPaymentQr(file('only.png'), ADMIN);
+    const r = await svc.update({ values: { 'payment.demo_mode': false }, confirmDisableDemo: true }, ADMIN);
+    assert.equal(r.status.demoMode, false);
+    await rejects(svc.removePaymentQr(ADMIN), 409, 'LAST_PAYMENT_METHOD');
   });
 });

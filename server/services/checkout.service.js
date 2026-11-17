@@ -56,7 +56,12 @@ function createCheckoutService({ db, settings, cart, now = () => new Date(), tim
     // demoMode = ร้านยังเปิดโหมดทดลอง → ข้อมูลบัญชีอาจเป็นตัวอย่าง หน้าเว็บต้องแจ้งว่าห้ามโอนเงินจริง
     const demoMode = cfg['payment.demo_mode'] === true;
     const options = [{ method: 'bank_transfer', label: 'โอนเงินผ่านบัญชีธนาคาร', needsSlip: true, demoMode, accounts: banks.filter((b) => b && b.account_no) }];
-    if (isConfigured(cfg['payment.promptpay_id'])) options.push({ method: 'promptpay', label: 'พร้อมเพย์', needsSlip: true, demoMode, promptpayId: cfg['payment.promptpay_id'] });
+    // พร้อมเพย์: ตั้งเบอร์/เลข 13 หลัก (ระบบสร้าง QR ใส่ยอดให้) และ/หรืออัปโหลดรูป QR ของร้านเอง (ลูกค้ากรอกยอดเอง)
+    const hasId = isConfigured(cfg['payment.promptpay_id']);
+    const qrImageUrl = isConfigured(cfg['payment.qr_image']) ? `/uploads/${cfg['payment.qr_image']}` : null;
+    if (hasId || qrImageUrl) {
+      options.push({ method: 'promptpay', label: 'พร้อมเพย์ / สแกน QR', needsSlip: true, demoMode, promptpayId: hasId ? cfg['payment.promptpay_id'] : null, qrImageUrl });
+    }
     if (demoMode) options.push({ method: 'card_demo', label: 'บัตรเครดิต (จำลอง — ไม่มีการตัดเงินจริง)', needsSlip: false, demoMode, demo: true });
     return options;
   }
@@ -473,15 +478,29 @@ function createCheckoutService({ db, settings, cart, now = () => new Date(), tim
       canCancel: o.status === 'pending_payment' && o.payment_status !== 'pending_review',
       canSubmitSlip: o.status === 'pending_payment' && ['unpaid', 'rejected'].includes(o.payment_status) && !!pay && ['bank_transfer', 'promptpay'].includes(pay.method),
       canPayDemo: o.status === 'pending_payment' && !!pay && pay.method === 'card_demo' && pay.status === 'pending',
-      // QR พร้อมเพย์ที่ใส่ยอดของคำสั่งซื้อนี้ (รูปมาจาก GET /orders/:no/promptpay-qr) — เฉพาะตอนรอชำระ/รอแนบใหม่
-      promptpayQr: qrAllowed(o, pay, options) ? {
-        url: `/api/v1/orders/${encodeURIComponent(o.order_number)}/promptpay-qr`,
-        amount: num(o.total_amount),
-        account: promptpay.maskId(options.find((x) => x.method === 'promptpay').promptpayId),
-      } : null,
+      promptpayQr: qrFor(o, pay, options),
     };
   }
 
+  /**
+   * QR ที่ลูกค้าเห็นตอนรอชำระด้วยพร้อมเพย์ (ยังไม่แนบหลักฐาน/ถูกปฏิเสธ)
+   *   kind 'image'     รูป QR ที่ร้านอัปโหลดเอง (มาก่อน — ร้านเลือกเอง) · ลูกค้าต้องกรอกยอดเอง (fixedAmount: false)
+   *   kind 'generated' QR ที่ระบบสร้างจากเบอร์/เลข 13 หลัก ใส่ยอดให้แล้ว (GET /orders/:no/promptpay-qr)
+   */
+  function qrFor(o, pay, options) {
+    const opt = options.find((x) => x.method === 'promptpay');
+    const waiting = pay && pay.method === 'promptpay' && o.status === 'pending_payment' && ['unpaid', 'rejected'].includes(o.payment_status);
+    if (!opt || !waiting) return null;
+    const amount = num(o.total_amount);
+    const account = opt.promptpayId ? promptpay.maskId(opt.promptpayId) : null;
+    if (opt.qrImageUrl) return { kind: 'image', url: opt.qrImageUrl, amount, fixedAmount: false, account };
+    if (promptpay.accountOf(opt.promptpayId)) {
+      return { kind: 'generated', url: `/api/v1/orders/${encodeURIComponent(o.order_number)}/promptpay-qr`, amount, fixedAmount: true, account };
+    }
+    return null;
+  }
+
+  /** QR แบบระบบสร้าง (มีเบอร์/เลข 13 หลัก) ใช้ได้ไหม — ใช้กับ endpoint รูป QR */
   function qrAllowed(o, pay, options) {
     const opt = options.find((x) => x.method === 'promptpay');
     return Boolean(opt && promptpay.accountOf(opt.promptpayId) && pay && pay.method === 'promptpay'

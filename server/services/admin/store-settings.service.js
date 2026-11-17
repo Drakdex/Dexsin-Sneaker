@@ -11,6 +11,7 @@
  *                               ไม่งั้นลูกค้าจะไม่มีช่องทางชำระเงินที่ใช้ได้จริง
  *     store.map_embed_url        เฉพาะ https://www.google.com/maps/embed?… (ตรงกับ CSP frame-src)
  *     store.business_hours       { mon..sun: ["HH:MM","HH:MM"] | null } เปิดต้องก่อนปิด
+ *   setPaymentQr / removePaymentQr  รูป QR รับเงินที่ร้านอัปโหลดเอง ('payment.qr_image') — นับเป็นช่องทางรับเงินจริง
  */
 
 const AppError = require('../../utils/AppError');
@@ -19,6 +20,8 @@ const { v, validateObject } = require('../../utils/validator');
 const { parseSetting, isConfigured } = require('../settings.service');
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+/** path ของรูป QR รับเงินที่ร้านอัปโหลด (ตั้งผ่าน setPaymentQr เท่านั้น ไม่อยู่ใน FIELDS) */
+const QR_KEY = 'payment.qr_image';
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const MAP_EMBED = /^https:\/\/www\.google\.com\/maps\/embed\?\S+$/;
 
@@ -94,7 +97,7 @@ function toStored(value, type) {
   return String(value);
 }
 
-function createAdminStoreSettingsService({ db, audit, now = () => new Date(), timezone = '+07:00' }) {
+function createAdminStoreSettingsService({ db, audit, removeFile = async () => {}, now = () => new Date(), timezone = '+07:00' }) {
   const stamp = (d = now()) => time.toDb(d, timezone);
 
   async function list() {
@@ -114,11 +117,14 @@ function createAdminStoreSettingsService({ db, audit, now = () => new Date(), ti
     });
     const values = Object.fromEntries(items.map((i) => [i.key, i.value]));
     const banks = Array.isArray(values['payment.bank_accounts']) ? values['payment.bank_accounts'] : [];
+    const qr = map.get(QR_KEY);
+    const qrPath = qr && qr.setting_value ? qr.setting_value : null;
     return {
       items,
+      paymentQr: qrPath ? { url: `/uploads/${qrPath}`, updatedAt: time.iso(qr.updated_at, timezone), updatedBy: qr.first_name ? `${qr.first_name} ${qr.last_name}`.trim() : null } : null,
       status: {
         demoMode: values['payment.demo_mode'] === true,
-        realPaymentReady: banks.some(realBank) || isConfigured(values['payment.promptpay_id']),
+        realPaymentReady: banks.some(realBank) || isConfigured(values['payment.promptpay_id']) || Boolean(qrPath),
         contactPlaceholders: ['store.address', 'store.phone', 'store.email'].filter((k) => !isConfigured(values[k])),
       },
     };
@@ -161,7 +167,7 @@ function createAdminStoreSettingsService({ db, audit, now = () => new Date(), ti
           throw AppError.validation([{ field: 'payment.demo_mode', message: 'ยืนยันการปิดโหมดชำระเงินจำลองก่อน (ลูกค้าจะต้องโอนเงินจริง)' }]);
         }
         const banks = Array.isArray(next['payment.bank_accounts']) ? next['payment.bank_accounts'] : [];
-        if (!banks.some(realBank) && !isConfigured(next['payment.promptpay_id'])) {
+        if (!banks.some(realBank) && !isConfigured(next['payment.promptpay_id']) && !isConfigured(next[QR_KEY])) {
           throw AppError.validation([{ field: 'payment.demo_mode', message: 'ตั้งบัญชีธนาคารจริงหรือ PromptPay ก่อนปิดโหมดจำลอง ไม่งั้นลูกค้าจะไม่มีช่องทางชำระเงินที่ใช้ได้จริง' }]);
         }
       }
@@ -188,7 +194,53 @@ function createAdminStoreSettingsService({ db, audit, now = () => new Date(), ti
     return list();
   }
 
-  return { list, update };
+  /**
+   * รูป QR รับเงินของร้าน (อัปโหลดเอง — จากแอปธนาคาร/แม่มณี/K SHOP ฯลฯ) · เก็บ path ใน store_settings 'payment.qr_image'
+   * ไฟล์อยู่ใน uploads/page/… (สาธารณะ เพราะลูกค้าต้องเห็น) + media_files · เปลี่ยน/ลบ → ลบไฟล์เก่าหลัง commit
+   */
+  async function setPaymentQr(file, { adminId, ip }) {
+    if (!file) throw AppError.validation([{ field: 'image', message: 'กรุณาเลือกรูป QR' }]);
+    let old = null;
+    await db.withTransaction(async (tx) => {
+      const at = stamp();
+      const cur = await tx.queryOne('SELECT setting_value FROM store_settings WHERE setting_key = ?', [QR_KEY]);
+      old = cur ? cur.setting_value : null;
+      await tx.query(
+        `INSERT INTO media_files (context, visibility, file_path, original_name, mime_type, size_bytes, width, height, checksum_sha256, uploaded_by, created_at)
+         VALUES ('page', 'public', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [file.filePath, String(file.originalName || 'qr').slice(0, 255), file.mimeType, file.sizeBytes, file.width || null, file.height || null, file.checksum || null, adminId, at]);
+      if (cur) await tx.query('UPDATE store_settings SET setting_value = ?, updated_by = ?, updated_at = ? WHERE setting_key = ?', [file.filePath, adminId, at, QR_KEY]);
+      else {
+        await tx.query(`INSERT INTO store_settings (setting_key, setting_value, value_type, group_name, is_public, description, updated_by, updated_at)
+                        VALUES (?, ?, 'string', 'payment', 0, 'รูป QR รับเงินของร้าน (อัปโหลด)', ?, ?)`, [QR_KEY, file.filePath, adminId, at]);
+      }
+      if (old) await tx.query("DELETE FROM media_files WHERE file_path = ? AND context = 'page'", [old]);
+      await audit.log(tx, { adminId, ip, action: 'setting.payment_qr', entityType: 'store_settings', details: { action: old ? 'replace' : 'upload' } });
+    });
+    if (old && old !== file.filePath) await removeFile(old, 'public').catch(() => {});
+    return list();
+  }
+
+  async function removePaymentQr({ adminId, ip }) {
+    let old = null;
+    await db.withTransaction(async (tx) => {
+      const cur = await tx.queryOne('SELECT setting_value FROM store_settings WHERE setting_key = ?', [QR_KEY]);
+      old = cur ? cur.setting_value : null;
+      if (!old) throw AppError.notFound('ยังไม่ได้อัปโหลดรูป QR', 'PAYMENT_QR_NOT_SET');
+      const values = Object.fromEntries((await tx.query('SELECT setting_key, setting_value, value_type FROM store_settings')).map((r) => [r.setting_key, parseSetting(r.setting_value, r.value_type)]));
+      const banks = Array.isArray(values['payment.bank_accounts']) ? values['payment.bank_accounts'] : [];
+      if (values['payment.demo_mode'] === false && !banks.some(realBank) && !isConfigured(values['payment.promptpay_id'])) {
+        throw AppError.conflict('ลบไม่ได้: ร้านปิดโหมดจำลองแล้ว และนี่คือช่องทางรับเงินเดียว — เพิ่มบัญชีธนาคารหรือ PromptPay ก่อน', 'LAST_PAYMENT_METHOD');
+      }
+      await tx.query('UPDATE store_settings SET setting_value = NULL, updated_by = ?, updated_at = ? WHERE setting_key = ?', [adminId, stamp(), QR_KEY]);
+      await tx.query("DELETE FROM media_files WHERE file_path = ? AND context = 'page'", [old]);
+      await audit.log(tx, { adminId, ip, action: 'setting.payment_qr', entityType: 'store_settings', details: { action: 'remove' } });
+    });
+    await removeFile(old, 'public').catch(() => {});
+    return list();
+  }
+
+  return { list, update, setPaymentQr, removePaymentQr };
 }
 
-module.exports = { createAdminStoreSettingsService, FIELDS };
+module.exports = { createAdminStoreSettingsService, FIELDS, QR_KEY };

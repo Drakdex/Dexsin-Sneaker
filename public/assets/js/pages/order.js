@@ -73,30 +73,46 @@ function demoNotice() {
   return h('p', { class: 'ed-note', role: 'note' }, 'ร้านเปิดโหมดทดลอง: ข้อมูลบัญชีด้านล่างเป็นตัวอย่าง ห้ามโอนเงินจริง');
 }
 
-/** QR พร้อมเพย์ที่ใส่ยอดของคำสั่งซื้อให้แล้ว (สร้างที่ server จากยอดในฐานข้อมูล) */
+/**
+ * QR พร้อมเพย์
+ *   generated — ระบบสร้างจากเบอร์ร้าน ใส่ยอดของคำสั่งซื้อให้แล้ว
+ *   image     — รูป QR ที่ร้านอัปโหลดเอง: QR แบบนี้ใส่ยอดไม่ได้ ลูกค้าต้องพิมพ์ยอดเอง → เน้นยอดให้เห็นชัด + ปุ่มคัดลอกยอด
+ */
 function promptpayBlock(option) {
   const qr = order.promptpayQr;
-  const idRow = h('ul', { class: 'cx-banks' }, h('li', {},
+  const idRow = option.promptpayId ? h('ul', { class: 'cx-banks' }, h('li', {},
     h('span', {}, h('span', { class: 'cx-line__brand' }, 'พร้อมเพย์'), h('br'), h('span', { class: 'cx-banks__no' }, option.promptpayId)),
-    h('span', { class: 'cx-line__total' }, money(order.total))));
-  if (!qr) return idRow;
+    h('span', { class: 'cx-line__total' }, money(order.total)))) : null;
+  if (!qr) return idRow || h('p', { class: 'ed-note' }, 'ร้านยังไม่ได้ตั้งค่าพร้อมเพย์ กรุณาติดต่อร้านก่อนโอนเงิน');
+  const fixed = qr.fixedAmount === true;
   const img = h('img', {
     class: 'cx-ppqr__img', src: qr.url, width: 220, height: 220,
-    alt: `QR พร้อมเพย์ สำหรับชำระ ${money(qr.amount)} คำสั่งซื้อ ${order.orderNumber}`,
+    alt: fixed ? `QR พร้อมเพย์ สำหรับชำระ ${money(qr.amount)} คำสั่งซื้อ ${order.orderNumber}` : 'QR รับเงินของร้าน (กรอกยอดเองในแอปธนาคาร)',
   });
-  const failed = h('p', { class: 'ed-note', hidden: true, role: 'alert' }, 'โหลด QR ไม่สำเร็จ — โอนผ่านพร้อมเพย์ด้วยหมายเลขด้านล่างได้ หรือรีเฟรชหน้านี้');
+  const failed = h('p', { class: 'ed-note', hidden: true, role: 'alert' },
+    option.promptpayId ? 'โหลด QR ไม่สำเร็จ — โอนผ่านพร้อมเพย์ด้วยหมายเลขด้านล่างได้ หรือรีเฟรชหน้านี้' : 'โหลด QR ไม่สำเร็จ — กรุณารีเฟรชหน้านี้ หรือติดต่อร้าน');
   img.addEventListener('error', () => { img.hidden = true; failed.hidden = false; });
+  const plain = String(qr.amount.toFixed(2)).replace(/\.00$/, '');
+  const copy = h('button', {
+    class: 'ed-link', type: 'button', 'aria-label': `คัดลอกยอด ${plain} บาท`,
+    on: { click: async () => { try { await navigator.clipboard.writeText(plain); toast({ type: 'success', title: `คัดลอกยอด ${plain} แล้ว` }); } catch { toast({ type: 'warning', title: 'คัดลอกไม่สำเร็จ', message: `กรุณาพิมพ์ยอด ${plain} เอง` }); } } },
+  }, 'คัดลอกยอด');
   return h('div', { class: 'cx-ppqr' },
     h('figure', { class: 'cx-ppqr__card' },
-      h('p', { class: 'cx-ppqr__brand' }, 'Thai QR Payment · พร้อมเพย์'),
+      h('p', { class: 'cx-ppqr__brand' }, fixed ? 'Thai QR Payment · พร้อมเพย์' : 'QR รับเงินของร้าน'),
       img, failed,
-      h('figcaption', { class: 'cx-ppqr__amount' }, money(qr.amount))),
+      h('figcaption', { class: 'cx-ppqr__amount' }, fixed ? money(qr.amount) : `กรอกยอด ${money(qr.amount)}`)),
     h('div', { class: 'cx-ppqr__info' },
+      fixed ? null : h('p', { class: 'cx-ppqr__must', role: 'note' }, `QR นี้ไม่มียอดเงิน — พิมพ์ยอด ${money(qr.amount)} ให้ตรงทุกบาทในแอปธนาคาร `, copy),
       h('ol', { class: 'cx-ppqr__steps' },
         h('li', {}, 'เปิดแอปธนาคาร → สแกน QR (หรือบันทึกรูปแล้วเลือกจากอัลบั้ม)'),
-        h('li', {}, `ตรวจชื่อผู้รับและยอด ${money(qr.amount)} — ระบบใส่ยอดให้แล้ว ไม่ต้องพิมพ์เอง`),
+        fixed
+          ? h('li', {}, `ตรวจชื่อผู้รับและยอด ${money(qr.amount)} — ระบบใส่ยอดให้แล้ว ไม่ต้องพิมพ์เอง`)
+          : h('li', {}, `พิมพ์ยอด ${money(qr.amount)} แล้วตรวจชื่อผู้รับก่อนยืนยัน`),
         h('li', {}, 'โอนแล้ว แนบสลิปด้านล่าง ร้านจะตรวจและยืนยัน')),
-      h('a', { class: 'ed-link', href: `${qr.url}?format=png`, download: `promptpay-${order.orderNumber}.png` }, 'บันทึกรูป QR'),
+      fixed
+        ? h('a', { class: 'ed-link', href: `${qr.url}?format=png`, download: `promptpay-${order.orderNumber}.png` }, 'บันทึกรูป QR')
+        : h('a', { class: 'ed-link', href: qr.url, download: `qr-shop.${(qr.url.split('.').pop() || 'png').toLowerCase()}` }, 'บันทึกรูป QR'),
       idRow));
 }
 

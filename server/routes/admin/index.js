@@ -166,7 +166,7 @@ function createAdminRouter({
 
   // 8.6 ตั้งค่าร้าน · เนื้อหา About (ข้อความ ทีมงาน ภาพบรรยากาศ)
   const ct = createAdminContentController({
-    settings: createAdminStoreSettingsService({ db, audit, timezone }),
+    settings: createAdminStoreSettingsService({ db, audit, removeFile, timezone }),
     about: createAdminAboutService({ db, audit, removeFile, timezone }),
     removeFile,
   });
@@ -178,6 +178,8 @@ function createAdminRouter({
     sendQrSvg(res, await promptpay.qrSvg(promptpay.buildPayload(id)));
   }));
   router.patch('/settings', validate({ body: V.settingsBody }), h(ct.updateSettings));
+  router.post('/settings/payment-qr', ...uploadImages({ context: 'page', field: 'image' }), h(ct.paymentQr));
+  router.delete('/settings/payment-qr', h(ct.removePaymentQr));
   router.get('/about/sections', h(ct.sections));
   router.post('/about/sections', validate({ body: V.sectionBody }), h(ct.createSection));
   router.put('/about/sections/:id', withBody(V.sectionBody), h(ct.updateSection));

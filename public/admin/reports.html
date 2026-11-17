@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#060607">
   <meta name="robots" content="noindex, nofollow">
-  <title>รายงานยอดขาย — Dexsin Admin</title>
+  <title>รายงาน — Dexsin Admin</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,11 +38,19 @@
       <header class="adm-head">
         <div>
           <p class="ed-meta">แผงผู้ดูแล</p>
-          <h1 class="adm-title">รายงานยอดขาย</h1>
-          <p class="ed-caption">รายได้และคำสั่งซื้อที่ชำระเงินแล้ว ตามช่วงเวลา (เวลาร้าน)</p>
+          <h1 class="adm-title" data-rp-title>รายงานยอดขาย</h1>
+          <p class="ed-caption" data-rp-caption>รายได้และคำสั่งซื้อที่ชำระเงินแล้ว ตามช่วงเวลา (เวลาร้าน)</p>
         </div>
         <a class="ed-btn ed-btn--line ed-btn--sm" download data-rp-export>ดาวน์โหลด CSV</a>
       </header>
+
+      <nav class="adm-tabs adm-tabs--major" aria-label="ประเภทรายงาน" data-rp-types>
+        <a href="/admin/reports?report=sales" data-report="sales">ยอดขาย</a>
+        <a href="/admin/reports?report=products" data-report="products">สินค้าขายดี</a>
+        <a href="/admin/reports?report=orders" data-report="orders">คำสั่งซื้อ</a>
+        <a href="/admin/reports?report=bookings" data-report="bookings">การจอง</a>
+        <a href="/admin/reports?report=members" data-report="members">สมาชิก</a>
+      </nav>
 
       <nav class="adm-tabs" aria-label="ช่วงเวลาสำเร็จรูป" data-rp-presets>
         <a href="/admin/reports?preset=7d" data-preset="7d">7 วัน</a>
@@ -84,6 +92,9 @@
         <p class="adm-count" data-rp-range aria-live="polite">กำลังโหลด…</p>
         <div class="adm-alerts" data-rp-notes></div>
 
+        <div class="adm-report__view" data-rp-view="detail" hidden></div>
+
+        <div class="adm-report__view" data-rp-view="sales">
         <section class="adm-section adm-stats" aria-labelledby="rp-sum-title">
           <h2 class="ed-sr" id="rp-sum-title">สรุปตัวเลข</h2>
           <div data-rp-stats></div>
@@ -134,6 +145,7 @@
           <h2 class="ed-label" id="rp-def-title">นิยามตัวเลข</h2>
           <p>นับเฉพาะคำสั่งซื้อที่ชำระเงินแล้ว ตามวันที่ชำระ (เวลาร้าน) · ไม่นับคำสั่งซื้อที่ยังไม่ชำระหรือยกเลิก · รายได้สุทธิ = ยอดสินค้า − ส่วนลด (โปรโมชั่น + วันเกิด) + ค่าส่ง · ค่าเฉลี่ยต่อคำสั่งซื้อ = รายได้สุทธิ ÷ จำนวนคำสั่งซื้อ · เปอร์เซ็นต์เทียบกับช่วงก่อนหน้าที่ยาวเท่ากัน · รายสัปดาห์เริ่มวันจันทร์</p>
         </aside>
+        </div>
       </div>
     </main>
   </div>

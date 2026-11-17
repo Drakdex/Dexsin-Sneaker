@@ -17,7 +17,7 @@ import { ORDER_STATUS } from '../core/commerce.js';
 /** หน้าที่เปิดใช้แล้ว (เพิ่มเมื่อแต่ละขั้นย่อยเสร็จ) · nav: false = ไม่อยู่ในเมนู (หน้ารายละเอียด) · parent = เมนูที่ไฮไลต์ */
 export const PAGES = Object.freeze([
   { key: 'overview', path: '/admin/', label: 'ภาพรวม' },
-  { key: 'reports', path: '/admin/reports', label: 'รายงานยอดขาย' },
+  { key: 'reports', path: '/admin/reports', label: 'รายงาน' },
   { key: 'orders', path: '/admin/orders', label: 'คำสั่งซื้อ' },
   { key: 'order', path: '/admin/order', label: 'รายละเอียดคำสั่งซื้อ', nav: false, parent: 'orders' },
   { key: 'bookings', path: '/admin/bookings', label: 'การจองลองที่ร้าน' },

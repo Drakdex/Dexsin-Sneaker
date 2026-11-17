@@ -9,6 +9,7 @@
  * ขั้น 8.2: สลิป private → ปฏิเสธ → ลูกค้าแนบใหม่ → อนุมัติ (markPaid) → จัดส่ง → สำเร็จ · ยกเลิกคืนสต็อก
  * ขั้น 8.3: จอง → ยืนยัน → พร้อมให้ลอง → รับสินค้า (คำสั่งซื้อรับที่ร้าน + markPaid) · ยกเลิกการจองคืนสต็อก
  *           คืนสต็อก/sold_count ของ SKU ที่ใช้ และลบคำสั่งซื้อ/ไฟล์สลิป/คะแนนของสมาชิกทดสอบเมื่อจบ
+ * ขั้น 9.1–9.2: รายงานยอดขาย / สินค้าขายดี / คำสั่งซื้อ / การจอง / สมาชิก — ตัวเลขเทียบกับ SQL ตรง · CSV · สิทธิ์
  */
 
 require('../helpers');
@@ -511,4 +512,60 @@ test('9.1 รายงานยอดขาย: ตัวเลข/รายว�
   assert.equal((await admin('GET', '/api/v1/admin/reports/sales?from=2026-02-01&to=2026-01-01')).status, 422);
   const member = await login(accounts.member);
   assert.equal((await member('GET', '/api/v1/admin/reports/sales')).status, 403);
+});
+
+// ---------------------------------------------------------------- 9.2
+test('9.2 รายงานสินค้าขายดี/คำสั่งซื้อ/การจอง/สมาชิก: ตัวเลขตรงกับ SQL บน MySQL · CSV ทุกตัว · สิทธิ์', async () => {
+  const admin = await login(accounts.admin);
+  const n = (v) => Number(v) || 0;
+  const get = async (name, q = 'preset=90d&group=day') => {
+    const r = await admin('GET', `/api/v1/admin/reports/${name}?${q}`);
+    assert.equal(r.status, 200, `${name}: ${JSON.stringify(r.body)}`);
+    return r.body.data;
+  };
+
+  // สินค้าขายดี — order_items ของคำสั่งซื้อที่ชำระแล้ว (ตาม paid_at)
+  const p = await get('products');
+  const range = [`${p.range.from} 00:00:00`, `${p.range.to} 23:59:59`];
+  const [pt] = await db.query(`SELECT COALESCE(SUM(oi.quantity), 0) AS q, COALESCE(SUM(oi.line_total), 0) AS r, COUNT(DISTINCT oi.product_id) AS c
+                                 FROM order_items oi JOIN orders o ON o.id = oi.order_id
+                                WHERE o.payment_status = 'paid' AND o.paid_at BETWEEN ? AND ?`, range);
+  assert.deepEqual([p.summary.items, p.summary.revenue.toFixed(2), p.summary.products], [n(pt.q), Number(pt.r).toFixed(2), n(pt.c)]);
+  assert.equal(p.byBrand.reduce((s, x) => s + x.qty, 0), p.summary.items);
+  assert.equal(p.bySize.reduce((s, x) => s + x.qty, 0), p.summary.items);
+
+  // คำสั่งซื้อ — ตาม placed_at · รายวันตรงกับ DATE_FORMAT ของ MySQL
+  const o = await get('orders');
+  const [ot] = await db.query(`SELECT COUNT(*) AS n, SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS c,
+                                      SUM(CASE WHEN payment_status = 'paid' THEN 1 ELSE 0 END) AS paid
+                                 FROM orders WHERE placed_at BETWEEN ? AND ?`, range);
+  assert.deepEqual([o.summary.placed, o.summary.cancelled, o.summary.paid], [n(ot.n), n(ot.c), n(ot.paid)]);
+  const od = await db.query("SELECT DATE_FORMAT(placed_at, '%Y-%m-%d') AS d, COUNT(*) AS n FROM orders WHERE placed_at BETWEEN ? AND ? GROUP BY DATE_FORMAT(placed_at, '%Y-%m-%d')", range);
+  assert.deepEqual(Object.fromEntries(o.series.filter((b) => b.placed).map((b) => [b.key, b.placed])), Object.fromEntries(od.map((x) => [x.d, n(x.n)])));
+
+  // การจอง — ตามวันนัดรับ (DATE) · เวลา (TIME) แสดง HH:MM
+  const b = await get('bookings');
+  const bs = await db.query('SELECT status, COUNT(*) AS n FROM bookings WHERE pickup_date BETWEEN ? AND ? GROUP BY status', [b.range.from, b.range.to]);
+  const want = Object.fromEntries(bs.map((x) => [x.status, n(x.n)]));
+  for (const x of b.byStatus) assert.equal(x.bookings, want[x.status] || 0, `bookings ${x.status}`);
+  assert.ok(b.byTime.every((x) => /^\d\d:\d\d$/.test(x.time)));
+  const bd = await db.query("SELECT DATE_FORMAT(pickup_date, '%Y-%m-%d') AS d, COUNT(*) AS n FROM bookings WHERE pickup_date BETWEEN ? AND ? GROUP BY DATE_FORMAT(pickup_date, '%Y-%m-%d')", [b.range.from, b.range.to]);
+  assert.deepEqual(Object.fromEntries(b.series.filter((x) => x.total).map((x) => [x.key, x.total])), Object.fromEntries(bd.map((x) => [x.d, n(x.n)])));
+
+  // สมาชิก — สมัครใหม่ตาม created_at · ผู้ซื้อ = สมาชิกที่มีคำสั่งซื้อชำระแล้วในช่วง
+  const m = await get('members');
+  const [ms] = await db.query("SELECT COUNT(*) AS n FROM users WHERE role = 'member' AND created_at BETWEEN ? AND ?", range);
+  const [mb] = await db.query("SELECT COUNT(DISTINCT user_id) AS n FROM orders WHERE payment_status = 'paid' AND paid_at BETWEEN ? AND ?", range);
+  assert.deepEqual([m.summary.newMembers, m.summary.buyers], [n(ms.n), n(mb.n)]);
+  assert.equal(m.summary.firstTimeBuyers + m.summary.returningBuyers, m.summary.buyers);
+
+  for (const name of ['products', 'orders', 'bookings', 'members']) {
+    const csv = await admin('GET', `/api/v1/admin/reports/${name}.csv?from=${p.range.from}&to=${p.range.to}`);
+    assert.equal(csv.status, 200, `${name}.csv`);
+    assert.match(csv.headers.get('content-type'), /^text\/csv/);
+    assert.deepEqual([...csv.body.subarray(0, 3)], [0xef, 0xbb, 0xbf], `${name}.csv BOM`);
+    assert.equal((await admin('GET', `/api/v1/admin/reports/${name}?preset=1y`)).status, 422);
+  }
+  const member = await login(accounts.member);
+  for (const name of ['products', 'orders', 'bookings', 'members']) assert.equal((await member('GET', `/api/v1/admin/reports/${name}`)).status, 403);
 });

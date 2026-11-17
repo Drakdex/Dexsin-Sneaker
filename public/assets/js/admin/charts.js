@@ -114,6 +114,12 @@ async function draw(canvas, type, opts, dataset) {
   return chart;
 }
 
+/** ทิ้งกราฟของ canvas ที่กำลังจะถูกแทนที่ (รายงาน 9.2 สร้างมุมมองใหม่ทุกครั้งที่โหลด) */
+export function destroyChart(canvas) {
+  const chart = canvas && charts.get(canvas);
+  if (chart) { chart.destroy(); charts.delete(canvas); }
+}
+
 export function lineChart(canvas, opts) {
   return draw(canvas, 'line', opts, (c) => ({
     borderColor: c.ivory, borderWidth: 2, tension: 0, fill: false,

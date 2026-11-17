@@ -1,7 +1,9 @@
 /**
- * public/assets/js/admin/reports.js — /admin/reports รายงานยอดขาย (Phase 9.1)
- *   GET /api/v1/admin/reports/sales?preset=… | from=&to= [&group=day|week|month]
- *   สถานะตัวกรองอยู่ใน URL (แชร์ลิงก์/ปุ่มย้อนกลับได้) · server คืนช่วงที่ใช้จริง → เติมลงช่องวันที่ + ลิงก์ CSV ใช้ช่วงเดียวกัน
+ * public/assets/js/admin/reports.js — /admin/reports รายงาน (Phase 9)
+ *   ?report = sales (9.1 ยอดขาย) | products | orders | bookings | members (9.2 — วาดโดย reports-detail.js)
+ *   GET /api/v1/admin/reports/<report>?preset=… | from=&to= [&group=day|week|month]
+ *   สถานะตัวกรอง + ประเภทรายงานอยู่ใน URL (แชร์ลิงก์/ปุ่มย้อนกลับได้) · เปลี่ยนประเภทรายงานคงช่วงวันที่เดิม
+ *   server คืนช่วงที่ใช้จริง → เติมลงช่องวันที่ + ลิงก์ CSV ของรายงานนั้นใช้ช่วงเดียวกัน
  *   โหลดซ้ำ: คงผลเดิมไว้แบบจางลง (ไม่กะพริบ) · ยอดที่ชำระด้วยบัตรจำลองแจ้งแยกให้เห็นชัด (ไม่ใช่เงินจริง)
  */
 
@@ -12,6 +14,7 @@ import { PAYMENT_METHOD } from '../core/commerce.js';
 import { initAdmin, handleApiError } from './shell.js';
 import { apiErrorToForm } from './form-ui.js';
 import { lineChart, barChart } from './charts.js';
+import { REPORT_META, renderDetail } from './reports-detail.js';
 
 const CHANNEL = { online: 'สั่งออนไลน์ (จัดส่ง)', store_pickup: 'รับที่ร้าน (จากการจองลอง)' };
 const PERIOD = { day: 'วัน', week: 'สัปดาห์ (เริ่มจันทร์)', month: 'เดือน' };
@@ -35,22 +38,31 @@ let state = {};
 let seq = 0;
 
 // ---------------------------------------------------------------- URL ↔ state
+const reportOf = (s) => (s.report && REPORT_META[s.report] ? s.report : 'sales');
 function readUrl() {
   const p = new URLSearchParams(window.location.search);
   const s = {};
-  for (const k of ['preset', 'from', 'to', 'group']) if (p.get(k)) s[k] = p.get(k);
+  for (const k of ['report', 'preset', 'from', 'to', 'group']) if (p.get(k)) s[k] = p.get(k);
   if (s.from || s.to) delete s.preset;
+  if (!REPORT_META[s.report]) delete s.report;
   return s;
 }
+/** query ที่ส่งให้ API (ไม่รวมประเภทรายงาน) */
 function query(s) {
   const q = {};
   if (s.from && s.to) { q.from = s.from; q.to = s.to; } else if (s.preset) q.preset = s.preset;
   if (s.group) q.group = s.group;
   return new URLSearchParams(q).toString();
 }
+/** query ของหน้า (รวมประเภทรายงาน ถ้าไม่ใช่ยอดขาย) */
+function pageQuery(s) {
+  const q = query(s);
+  const r = reportOf(s);
+  return r === 'sales' ? q : `report=${r}${q ? `&${q}` : ''}`;
+}
 function go(s) {
   state = s;
-  const q = query(s);
+  const q = pageQuery(s);
   history.pushState(null, '', q ? `?${q}` : window.location.pathname);
   load();
 }
@@ -108,18 +120,41 @@ async function drawCharts(data) {
   }
 }
 
-function draw(data) {
-  const s = data.summary;
+/** ส่วนหัวที่ทุกรายงานใช้ร่วมกัน: ช่องวันที่ ปุ่มช่วงเวลา แท็บประเภทรายงาน หัวข้อ ลิงก์ CSV ข้อความช่วง */
+function drawCommon(data, name) {
   const r = data.range;
+  const meta = REPORT_META[name];
   form.elements.from.value = r.from;
   form.elements.to.value = r.to;
   form.elements.group.value = state.group || '';
   for (const a of qsa('[data-rp-presets] a')) {
     if (r.preset && a.dataset.preset === r.preset) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    a.href = `/admin/reports?${query({ preset: a.dataset.preset, group: state.group })}`;
+    a.href = `/admin/reports?${pageQuery({ report: name, preset: a.dataset.preset, group: state.group })}`;
   }
-  qs('[data-rp-export]').href = `/api/v1/admin/reports/sales.csv?${query({ from: r.from, to: r.to, group: r.group })}`;
-  qs('[data-rp-range]').textContent = `${span(r.from, r.to)} (${formatNumber(r.days)} วัน · แสดงราย${PERIOD[r.group]}) — เทียบกับ ${span(data.previousRange.from, data.previousRange.to)}`;
+  for (const a of qsa('[data-rp-types] a')) {
+    if (a.dataset.report === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    const q = pageQuery({ ...state, report: a.dataset.report });
+    a.href = `/admin/reports${q ? `?${q}` : ''}`;
+  }
+  qs('[data-rp-title]').textContent = meta.title;
+  qs('[data-rp-caption]').textContent = meta.caption;
+  document.title = `${meta.title} — Dexsin Admin`;
+  qs('[data-rp-export]').href = `/api/v1/admin/reports/${name}.csv?${query({ from: r.from, to: r.to, group: r.group })}`;
+  const base = `${span(r.from, r.to)} (${formatNumber(r.days)} วัน · แสดงราย${PERIOD[r.group]})`;
+  qs('[data-rp-range]').textContent = data.previousRange ? `${base} — เทียบกับ ${span(data.previousRange.from, data.previousRange.to)}` : base;
+  qs('[data-rp-view="sales"]').hidden = name !== 'sales';
+  qs('[data-rp-view="detail"]').hidden = name === 'sales';
+}
+
+function draw(data, name) {
+  drawCommon(data, name);
+  if (name !== 'sales') {
+    render(qs('[data-rp-notes]'));
+    const group = data.range.group;
+    return renderDetail(qs('[data-rp-view="detail"]'), name, data, { unit: PERIOD[group], label: (b) => periodLabel(b, group) });
+  }
+  const s = data.summary;
+  const r = data.range;
 
   render(qs('[data-rp-notes]'), s.demoOrders > 0
     ? h('p', { class: 'ed-note' }, `ยอดนี้รวมการชำระด้วย "บัตรเครดิต (จำลอง)" ${formatTHB(s.demoRevenue)} จาก ${formatNumber(s.demoOrders)} รายการ — ไม่ใช่เงินจริง (คำสั่งซื้อทดสอบ/ข้อมูลตัวอย่าง)`)
@@ -159,11 +194,12 @@ async function load() {
   body.classList.add('is-loading');
   try {
     const q = query(state);
-    const { data } = await api.get(`/api/v1/admin/reports/sales${q ? `?${q}` : ''}`);
+    const name = reportOf(state);
+    const { data } = await api.get(`/api/v1/admin/reports/${name}${q ? `?${q}` : ''}`);
     if (my !== seq) return;
     err.hidden = true;
     body.hidden = false;
-    await draw(data);
+    await draw(data, name);
   } catch (error) {
     if (my !== seq || handleApiError(error)) return;
     if (error.status === 422 && apiErrorToForm(form, error)) { err.hidden = true; }
@@ -184,14 +220,21 @@ if (await initAdmin('reports')) {
     const from = form.elements.from.value;
     const to = form.elements.to.value;
     if (from > to) { setFieldError(form.elements.to, 'วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม'); form.elements.to.focus(); return; }
-    go({ from, to, group: form.elements.group.value || undefined });
+    go({ report: state.report, from, to, group: form.elements.group.value || undefined });
   });
   form.elements.group.addEventListener('change', () => go({ ...state, group: form.elements.group.value || undefined }));
   for (const a of qsa('[data-rp-presets] a')) {
     a.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
-      go({ preset: a.dataset.preset, group: state.group });
+      go({ report: state.report, preset: a.dataset.preset, group: state.group });
+    });
+  }
+  for (const a of qsa('[data-rp-types] a')) {
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      go({ ...state, report: a.dataset.report === 'sales' ? undefined : a.dataset.report });
     });
   }
   window.addEventListener('popstate', () => { state = readUrl(); load(); });

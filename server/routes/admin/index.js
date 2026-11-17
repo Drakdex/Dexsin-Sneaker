@@ -36,7 +36,7 @@ const { createAdminStoreSettingsService } = require('../../services/admin/store-
 const { createAdminAboutService } = require('../../services/admin/about-content.service');
 const { createAdminContentController } = require('../../controllers/admin/content.controller');
 const { createReportsService } = require('../../services/admin/reports.service');
-const { createReportsController } = require('../../controllers/admin/reports.controller');
+const { createReportsController, REPORTS } = require('../../controllers/admin/reports.controller');
 
 /** ค่าเริ่มต้น: path ใน storage/private ผ่าน resolveStoredPath (กัน path traversal) */
 const defaultPrivatePath = (rel) => require('../../middleware/upload').resolveStoredPath(rel, 'private');
@@ -175,10 +175,13 @@ function createAdminRouter({
   router.post('/team/:id/photo', byId, ...uploadImages({ context: 'team', field: 'image' }), h(ct.memberPhoto));
 
   // 9 รายงานและสถิติ (อ่านอย่างเดียว)
+  // 9.1 sales · 9.2 products / orders / bookings / members — แต่ละรายงานมี JSON และ .csv
   const rp = createReportsController({ reports: createReportsService({ db, timezone }) });
   const reportQ = validate({ query: V.reportQuery });
-  router.get('/reports/sales', reportQ, h(rp.sales));
-  router.get('/reports/sales.csv', reportQ, h(rp.salesCsv));
+  for (const name of REPORTS) {
+    router.get(`/reports/${name}`, reportQ, h(rp[name]));
+    router.get(`/reports/${name}.csv`, reportQ, h(rp[`${name}Csv`]));
+  }
 
   return router;
 }

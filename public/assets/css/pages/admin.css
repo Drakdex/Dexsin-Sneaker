@@ -206,6 +206,12 @@ dialog.dx-modal.adm-dialog--wide { width: min(760px, calc(100vw - 32px)); }
 /* ---- 9 รายงาน ---- */
 .adm-report__body { display: flex; flex-direction: column; gap: var(--ed-s-8); transition: opacity var(--ed-base) var(--ed-ease); }
 .adm-report__body.is-loading { opacity: 0.45; } /* โหลดซ้ำ: คงผลเดิมไว้แบบจาง ไม่กะพริบ */
+/* 9.2: มุมมองรายงานแต่ละประเภท · แท็บประเภทรายงาน (ตัวใหญ่กว่าแท็บช่วงเวลา) */
+.adm-report__view { display: flex; flex-direction: column; gap: var(--ed-s-8); }
+.adm-report__view[hidden] { display: none; }
+.adm-tabs--major { margin-bottom: var(--ed-s-2); }
+.adm-tabs--major a { font-family: var(--ed-display); font-size: var(--ed-t-md); padding-block: var(--ed-s-3); }
+.adm-stat small { display: block; margin-top: 2px; font-size: var(--ed-t-xs); }
 .adm-report__body > .adm-count { margin-bottom: calc(var(--ed-s-8) * -1 + var(--ed-s-3)); }
 .adm-report .adm-stat__num { font-variant-numeric: proportional-nums; }
 .adm-change { display: block; margin-top: var(--ed-s-1); font-size: var(--ed-t-xs); color: var(--ed-stone); }

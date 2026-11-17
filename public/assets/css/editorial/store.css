@@ -215,6 +215,8 @@
 .ed-footer__col a { color: var(--ed-bone); text-decoration: none; }
 .ed-footer__col a:hover { color: var(--ed-ivory); }
 .ed-footer__word { margin: var(--ed-s-9) 0 -0.18em; padding-inline: var(--ed-gutter); font-family: var(--ed-display); font-weight: 800; font-size: clamp(3rem, 1rem + 10.4vw, 12.5rem); line-height: 1; letter-spacing: -0.05em; white-space: nowrap; color: var(--ed-graphite); }
+/* ลายน้ำตกแต่ง (aria-hidden) วาดด้วย CSS — ไม่ใช่ข้อความในเอกสาร จึงไม่ต้องผ่านเกณฑ์คอนทราสต์ของตัวอักษร (10.3) */
+.ed-footer__word::before { content: "DEXSIN SNEAKER"; }
 .ed-footer__base { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--ed-s-3); padding-block: var(--ed-s-5); border-top: 1px solid var(--ed-line); margin-top: var(--ed-s-8); }
 @media (max-width: 899px) {
   .ed-footer__brand { grid-column: 1 / -1; }

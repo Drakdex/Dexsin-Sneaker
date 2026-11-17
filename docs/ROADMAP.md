@@ -1,7 +1,7 @@
 # DEXSIN SNEAKER — Development Roadmap
 
 อัปเดต: 17 พ.ย. 2026 · เวอร์ชัน **0.8.0** · ย้ายจาก Claude (เว็บ) มาพัฒนาต่อด้วย Claude Code
-Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้าน + Intro (`docs/DESIGN_SYSTEM_V3.md`) — เจ้าของอนุมัติรอบที่ 1 แล้ว · unit **379/379 ผ่าน** (17 พ.ย. หลัง 9.2)
+Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้าน + Intro (`docs/DESIGN_SYSTEM_V3.md`) — เจ้าของอนุมัติรอบที่ 1 แล้ว · unit **390/390 ผ่าน** (17 พ.ย. หลัง 10.1)
 ข้อกำหนดต้นฉบับ: `docs/context/` · แนวทางโค้ด: `CLAUDE.md`
 
 ## สถานะ Phase
@@ -17,7 +17,7 @@ Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้�
 | 7 | Cart + Checkout (ตะกร้า, รายการโปรด, สั่งซื้อ, ชำระเงินจำลอง/แนบสลิป, จอง, แลกคะแนน, สิทธิ์วันเกิด) | ✅ เสร็จ | ✅ integration ผ่าน รวมแย่งชิ้นสุดท้ายพร้อมกัน (16 พ.ย. 2026) |
 | 8 | Admin Dashboard | ✅ เสร็จ (โค้ด + unit + ทดสอบเบราว์เซอร์) — 8.1 ภาพรวม · 8.2 คำสั่งซื้อ/ชำระเงิน · 8.3 การจอง · 8.4 แคตตาล็อก · 8.5 สมาชิก/การตลาด/ข้อความ · 8.6 ตั้งค่าร้าน/About | ✅ 8.1–8.6 ยืนยันบน MySQL (47/47, 17 พ.ย.) |
 | 9 | Analytics + Reports | ✅ เสร็จ (โค้ด + unit + ทดสอบเบราว์เซอร์) — 9.1 ยอดขาย/รายได้ · 9.2 สินค้าขายดี/คำสั่งซื้อ/การจอง/สมาชิก (+ CSV ทุกรายงาน) | ✅ 9.1–9.2 ยืนยันบน MySQL (48/48, 17 พ.ย.) |
-| 10 | Integration & Testing | ⬜ ยังไม่เริ่ม | |
+| 10 | Integration & Testing | 🟡 กำลังทำ — 10.1 ตรวจความปลอดภัย ✅ · 10.2 race · 10.3 accessibility · 10.4 คู่มือ | 10.1 เป็น unit (ไม่ต้องใช้ MySQL) |
 
 ผลทดสอบบนเครื่องเจ้าของ (Windows + XAMPP): `npm run test:integration` **40/40 ผ่าน** (16 พ.ย. 2026 หลัง Phase 8.1) · **47/47 ผ่าน** (17 พ.ย. 2026 หลัง Phase 9.1 — ยืนยัน 8.2–8.6 + 9.1 บน MySQL) · **48/48 ผ่าน** (17 พ.ย. 2026 หลัง Phase 9.2 — ยืนยัน 9.2 บน MySQL) · `npm start` เปิดได้
 ผลทดสอบในสภาพแวดล้อมพัฒนา (SQLite): unit 245 tests — ผ่าน 238, ล้ม 0, ข้าม 7 (ข้ามเพราะยังไม่ได้ `npm install`) · schema 132/132 · ทดสอบหน้าเว็บด้วย Playwright ทุก flow ของ Phase 5–7
@@ -84,10 +84,17 @@ Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้�
 - [x] 9.2 สินค้าขายดี / คำสั่งซื้อ / การจอง / สมาชิก — API `/admin/reports/{products,orders,bookings,members}` (+ `.csv`) · แท็บในหน้า `/admin/reports` (ช่วงวันที่คงเดิมเมื่อสลับรายงาน) · unit `tests/unit/admin-reports-detail.test.js` (ตัวเลขเทียบกับ SQL ตรง) · integration 9.2 ใน `tests/integration/admin.test.js` — ✅ ยืนยันบน MySQL (48/48, 17 พ.ย.)
 - [x] กราฟด้วย Chart.js 4.4.9 (`public/assets/vendor/chart.umd.min.js` + LICENSE, โหลดเฉพาะหน้าที่ใช้) · Export CSV (UTF-8 BOM, กัน formula injection)
 
-### Phase 10 — Integration & Testing
-- [ ] Integration test ครบทุก flow บน MySQL, ทดสอบ race เพิ่ม (แลกคะแนนพร้อมกัน, รหัสส่วนลดจำกัดจำนวน)
-- [ ] ตรวจความปลอดภัย (สิทธิ์ทุก route, XSS, SQLi, CSRF/origin, upload), Lighthouse / accessibility, responsive
-- [ ] คู่มือติดตั้งและใช้งานฉบับสมบูรณ์
+### Phase 10 — Integration & Testing (แบ่งขั้นย่อย หยุดรายงานทุกขั้น)
+- [x] 10.1 ตรวจความปลอดภัยอัตโนมัติ — `tests/unit/security-audit.test.js` (17 พ.ย. 2026) **ไม่พบช่องโหว่ที่ต้องแก้**
+  - สิทธิ์: ไล่ route จริงทุกตัวใต้ `/api/v1` (≈ 90 route) → ทุก route ที่ไม่อยู่ในรายการสาธารณะ (17 route) ตอบ 401 เมื่อไม่ login · token ลายเซ็นผิด / `alg: none` / ค่าขยะ → 401 (เพิ่ม route ใหม่โดยลืมใส่ requireAuth → test ล้ม)
+  - CSRF: ทุก route ที่เปลี่ยนข้อมูลปฏิเสธ Origin / Referer จากเว็บอื่น และ `Origin: null` (403 ORIGIN_REJECTED)
+  - IDOR: สมาชิกอีกคนดู/ยกเลิก/จ่าย/แนบสลิปคำสั่งซื้อ · ดู/ยกเลิกการจอง · แก้/ลบที่อยู่ · แก้/ลบรายการในตะกร้า ไม่ได้ (404) และข้อมูลไม่เปลี่ยน
+  - Header: CSP `script-src 'self'` (ไม่มี unsafe-inline/eval) · `frame-ancestors 'none'` · nosniff · API no-store · ไม่มี X-Powered-By · cookie httpOnly + SameSite=Lax (+ secure ใน production) · JWT ตรวจเฉพาะ HS256
+  - สแกนโค้ด: ไม่มี innerHTML/eval ในหน้าเว็บ · HTML ทุกหน้าไม่มี inline script/handler/style · SQL ไม่แทรกค่าจาก input ผ่าน template string · ไม่มี secret ในไฟล์หน้าเว็บ
+  - อัปโหลด: path traversal ถูกปฏิเสธ · โฟลเดอร์สลิป (private) แยกจากที่เสิร์ฟสาธารณะ · รับเฉพาะ JPG/PNG/WebP/GIF (ไม่รับ SVG)
+- [ ] 10.2 race บน MySQL: แลกคะแนนพร้อมกัน (คะแนนต้องไม่ติดลบ) · รหัสส่วนลดจำกัดจำนวนใช้พร้อมกัน — integration (เจ้าของรันบน XAMPP)
+- [ ] 10.3 Accessibility + responsive ทุกหน้า (alt, label, ลำดับหัวข้อ, focus คีย์บอร์ด, มือถือ) — ทดสอบเบราว์เซอร์
+- [ ] 10.4 คู่มือติดตั้งและใช้งานฉบับสมบูรณ์ (เจ้าของร้าน + ผู้ดูแล)
 
 ## สิ่งที่รอจากเจ้าของร้าน
 - รูปสินค้าจริง (ตอนนี้เป็นภาพวาดแทน ติดป้าย "ภาพตัวอย่าง")

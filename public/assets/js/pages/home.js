@@ -132,7 +132,8 @@ function renderPromotions(promotions) {
         p.code
           ? h('div', { class: 'ed-promo__code' }, h('code', {}, p.code),
             h('button', { type: 'button', class: 'ed-link', 'aria-label': `คัดลอกโค้ด ${p.code}`, on: { click: (e) => copyCode(p.code, e.currentTarget) } }, 'คัดลอกโค้ด'))
-          : h('p', { class: 'ed-caption' }, 'ลดให้อัตโนมัติ ไม่ต้องใช้โค้ด')));
+          // โปรโมชั่นไม่มีรหัส = ประกาศอย่างเดียว (checkout ลดราคาเฉพาะเมื่อกรอกรหัส) — ห้ามอ้างว่าระบบหักส่วนลดเอง
+          : h('p', { class: 'ed-caption' }, 'ประกาศจากร้าน — ไม่มีรหัสส่วนลด และไม่ได้ลดราคาอัตโนมัติเมื่อสั่งซื้อออนไลน์')));
   }));
   qs('[data-promotions]').hidden = false;
 }

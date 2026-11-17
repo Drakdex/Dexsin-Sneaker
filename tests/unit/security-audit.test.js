@@ -265,6 +265,13 @@ describe('สแกนโค้ด', () => {
     first('booking.service.js', 'create', ['lockBookingSlots(tx)', 'lockMember(tx, userId)']);
   });
 
+  test('ข้อความถึงลูกค้าไม่อ้างสิ่งที่ระบบไม่ได้ทำ: โปรโมชั่นไม่มีรหัสไม่ถูกบอกว่า "ลดให้อัตโนมัติ" (checkout ลดเฉพาะเมื่อกรอกรหัส)', () => {
+    const home = fs.readFileSync(path.join(ROOT, 'public/assets/js/pages/home.js'), 'utf8');
+    assert.doesNotMatch(home, /ลดให้อัตโนมัติ/);
+    const checkout = fs.readFileSync(path.join(ROOT, 'server/services/checkout.service.js'), 'utf8');
+    assert.match(checkout, /const promotion = promoCode \? await promotionFor\(/, 'ถ้าเพิ่มการลดอัตโนมัติจริงใน checkout ให้แก้ test และข้อความหน้าแรกพร้อมกัน');
+  });
+
   test('ไฟล์ .env ไม่ถูกเสิร์ฟ: อยู่นอก public และอยู่ใน .gitignore', () => {
     assert.ok(!fs.existsSync(path.join(ROOT, 'public/.env')));
     assert.match(fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8'), /^\.env$/m);

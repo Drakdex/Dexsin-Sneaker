@@ -34,6 +34,7 @@ export const PAGES = Object.freeze([
   { key: 'contacts', path: '/admin/contacts', label: 'ข้อความติดต่อ' },
   { key: 'content', path: '/admin/content', label: 'เนื้อหาหน้าเกี่ยวกับเรา' },
   { key: 'settings', path: '/admin/settings', label: 'ตั้งค่าร้าน' },
+  { key: 'admins', path: '/admin/admins', label: 'ผู้ดูแลระบบ' },
   { key: 'activity', path: '/admin/activity', label: 'บันทึกการทำงาน' },
 ]);
 

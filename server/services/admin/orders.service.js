@@ -10,7 +10,8 @@
  *   reject()        สลิปไม่ผ่าน (เหตุผลบังคับ) → ลูกค้าแนบใหม่ได้ · ขยายเวลาชำระให้อย่างน้อย order.payment_window_hours
  *   cancel()        ยกเลิกคำสั่งซื้อที่ยังไม่ชำระ → checkout.cancelOrder (คืนสต็อก/สิทธิ์โค้ด/สิทธิ์วันเกิด)
  *   setStatus()     เดินหน้าตาม ORDER_TRANSITIONS: paid→processing→shipped(ขนส่ง+เลขพัสดุ)→delivered→completed
- *                   (processing→completed สำหรับรับที่ร้าน) · ยกเลิก/คืนเงินหลังชำระ = งานภายหลัง (ไม่ทำใน Phase 8)
+ *                   (processing→completed สำหรับรับที่ร้าน)
+ *   refund()        (11.2) ยกเลิก + คืนเงินคำสั่งซื้อที่ชำระแล้ว: คืนสต็อก (return) · หักคะแนน (reversal) · คืนสิทธิ์โค้ด/วันเกิด
  *   setNote()       หมายเหตุของร้าน (ลูกค้าไม่เห็น)
  * ทุกการเปลี่ยนแปลง: UPDATE แบบมีเงื่อนไขสถานะเดิม + order_status_history + admin_activity_logs ใน transaction เดียว
  */
@@ -19,8 +20,12 @@ const AppError = require('../../utils/AppError');
 const time = require('../../utils/storeTime');
 const { ORDER_TRANSITIONS } = require('../../config/constants');
 const { likeContains, num, int, truthy, dayStart, dayEnd } = require('./common');
+const inventory = require('../inventory');
 
-/** สถานะที่ผู้ดูแลเลื่อนไปได้ใน Phase 8 (ไม่รวม cancelled/refunded หลังชำระ) */
+/** สถานะที่คืนเงินได้ (11.2) — ชำระแล้วทุกขั้น จนถึงสำเร็จ */
+const REFUNDABLE = Object.freeze(['paid', 'processing', 'shipped', 'delivered', 'completed']);
+
+/** สถานะที่ผู้ดูแลเลื่อนไปได้ใน Phase 8 (การคืนเงินหลังชำระแยกเป็น refund() — 11.2) */
 const FORWARD = Object.freeze({
   paid: ['processing'],
   processing: ['shipped', 'completed'],
@@ -94,6 +99,9 @@ function createAdminOrdersService({ db, checkout, audit, settings = async () => 
       approve: pending && o.payment_status === 'pending_review',
       reject: pending && o.payment_status === 'pending_review',
       cancel: pending,
+      // 11.2 คืนเงิน · restockChoice = ส่งของออกไปแล้ว ผู้ดูแลเลือกได้ว่าได้ของคืนหรือไม่ (ยังไม่ส่ง = คืนสต็อกเสมอ)
+      refund: o.payment_status === 'paid' && REFUNDABLE.includes(o.status),
+      restockChoice: ['shipped', 'delivered', 'completed'].includes(o.status),
       next: FORWARD[o.status] || [],
       latestPaymentId: latestPayment ? Number(latestPayment.id) : null,
     };
@@ -249,6 +257,74 @@ function createAdminOrdersService({ db, checkout, audit, settings = async () => 
     return detail(orderNumber);
   }
 
+  /**
+   * 11.2 ยกเลิก + คืนเงินคำสั่งซื้อที่ชำระแล้ว (ทั้งจำนวน) — การโอนเงินคืนทำนอกระบบ ระบบบันทึกผลและย้อนสิ่งที่เกิดตอนชำระ:
+   *   สถานะ refunded · payment refunded · sold_count ลด · คืนสิทธิ์รหัสส่วนลด/สิทธิ์วันเกิด
+   *   สต็อก: ยังไม่ส่ง (paid/processing) ของอยู่ที่ร้าน → คืนเข้าคลังเสมอ · ส่งแล้ว → คืนเมื่อได้ของกลับ (restock = true)
+   *   คะแนน: หักคะแนนที่ได้จากคำสั่งซื้อนี้ + โบนัสวันเกิด (ไม่เกินคงเหลือ — ส่วนที่ใช้ไปแล้วบันทึกเป็น shortfall)
+   */
+  async function refund(orderNumber, { reason, restock = false } = {}, { adminId, ip }) {
+    if (!reason || String(reason).trim().length < 3) throw AppError.validation([{ field: 'reason', message: 'กรุณาระบุเหตุผลอย่างน้อย 3 ตัวอักษร' }]);
+    let outcome = null;
+    await db.withTransaction(async (tx) => {
+      const o = await findOrder(tx, orderNumber);
+      if (!REFUNDABLE.includes(o.status) || o.payment_status !== 'paid') {
+        throw AppError.conflict('คืนเงินได้เฉพาะคำสั่งซื้อที่ชำระเงินแล้วและยังไม่ถูกยกเลิก', 'ORDER_STATE');
+      }
+      const atHome = ['paid', 'processing'].includes(o.status);
+      const back = atHome || restock === true;
+      const at = stamp();
+      const r = await tx.query(
+        "UPDATE orders SET status = 'refunded', payment_status = 'refunded', cancelled_at = ?, cancel_reason = ?, updated_at = ? WHERE id = ? AND status = ? AND payment_status = 'paid'",
+        [at, `ร้านคืนเงิน: ${reason}`.slice(0, 255), at, o.id, o.status]);
+      if (Number(r.affectedRows) !== 1) throw AppError.conflict('สถานะคำสั่งซื้อเพิ่งเปลี่ยน กรุณาโหลดใหม่', 'ORDER_STATE');
+
+      const lines = (await tx.query('SELECT variant_id, product_id, quantity FROM order_items WHERE order_id = ?', [o.id]))
+        .map((l) => ({ variantId: Number(l.variant_id), productId: Number(l.product_id), quantity: Number(l.quantity) }));
+      if (back) await inventory.returnStock(tx, lines, { refType: 'order', refId: o.id, by: adminId, note: `คืนเงิน ${orderNumber}` });
+      for (const l of lines) {
+        await tx.query('UPDATE products SET sold_count = CASE WHEN sold_count >= ? THEN sold_count - ? ELSE 0 END WHERE id = ?', [l.quantity, l.quantity, l.productId]);
+      }
+      await tx.query("UPDATE payments SET status = 'refunded', updated_at = ? WHERE order_id = ? AND status = 'approved'", [at, o.id]);
+
+      // คืนสิทธิ์รหัสส่วนลด / สิทธิ์ส่วนลดวันเกิด (เหมือนยกเลิกก่อนชำระ)
+      const usage = await tx.queryOne('SELECT id, promotion_id FROM promotion_usages WHERE order_id = ? AND is_reverted = 0', [o.id]);
+      if (usage) {
+        await tx.query('UPDATE promotion_usages SET is_reverted = 1 WHERE id = ?', [usage.id]);
+        await tx.query('UPDATE promotions SET used_count = used_count - 1 WHERE id = ? AND used_count > 0', [usage.promotion_id]);
+      }
+      await tx.query("DELETE FROM birthday_claims WHERE order_id = ? AND benefit_type = 'discount'", [o.id]);
+
+      // หักคะแนนคืน: คะแนนจากคำสั่งซื้อ + โบนัสวันเกิดที่ได้จากคำสั่งซื้อนี้
+      const bonus = await tx.queryOne("SELECT id, amount FROM birthday_claims WHERE order_id = ? AND benefit_type = 'bonus_points'", [o.id]);
+      const toReverse = int(o.points_earned) + (bonus ? int(bonus.amount) : 0);
+      if (bonus) await tx.query('DELETE FROM birthday_claims WHERE id = ?', [bonus.id]); // ได้รับสิทธิ์โบนัสใหม่จากคำสั่งซื้ออื่นในปีนี้
+      let taken = 0;
+      if (toReverse > 0) {
+        const acc = await tx.queryOne('SELECT points_balance FROM loyalty_accounts WHERE user_id = ?', [o.user_id]);
+        taken = Math.min(toReverse, acc ? int(acc.points_balance) : 0);
+        if (taken > 0) {
+          const d = await tx.query(
+            `UPDATE loyalty_accounts SET points_balance = points_balance - ?,
+                    lifetime_earned = CASE WHEN lifetime_earned >= ? THEN lifetime_earned - ? ELSE 0 END
+              WHERE user_id = ? AND points_balance >= ?`, [taken, taken, taken, o.user_id, taken]);
+          if (Number(d.affectedRows) !== 1) throw AppError.conflict('คะแนนของสมาชิกเพิ่งเปลี่ยน กรุณาลองใหม่', 'POINTS_CHANGED');
+          const { points_balance: left } = await tx.queryOne('SELECT points_balance FROM loyalty_accounts WHERE user_id = ?', [o.user_id]);
+          await tx.query(
+            `INSERT INTO point_transactions (user_id, type, points, balance_after, reference_type, reference_id, description, created_by, created_at)
+             VALUES (?, 'reversal', ?, ?, 'order', ?, ?, ?, ?)`,
+            [o.user_id, -taken, left, o.id, `หักคะแนนคืน: คืนเงินคำสั่งซื้อ ${orderNumber}`.slice(0, 255), adminId, at]);
+        }
+      }
+      const note = [`ร้านคืนเงิน ${num(o.total_amount).toLocaleString('th-TH')} บาท: ${reason}`, back ? 'รับสินค้าคืนเข้าสต็อก' : 'ไม่รับสินค้าคืนเข้าสต็อก',
+        toReverse ? `หักคะแนน ${taken}/${toReverse}` : null].filter(Boolean).join(' · ');
+      await history(tx, o.id, o.status, 'refunded', note.slice(0, 255), adminId);
+      outcome = { amount: num(o.total_amount), restocked: back, pointsReversed: taken, pointsShortfall: toReverse - taken };
+      await audit.log(tx, { adminId, ip, action: 'order.refund', entityType: 'order', entityId: Number(o.id), details: { orderNumber, reason, from: o.status, ...outcome } });
+    });
+    return { ...(await detail(orderNumber)), refund: outcome };
+  }
+
   async function setNote(orderNumber, { adminNote }, { adminId, ip }) {
     await db.withTransaction(async (tx) => {
       const o = await findOrder(tx, orderNumber);
@@ -258,7 +334,7 @@ function createAdminOrdersService({ db, checkout, audit, settings = async () => 
     return detail(orderNumber);
   }
 
-  return { list, detail, slipFile, approve, reject, cancel, setStatus, setNote, FORWARD };
+  return { list, detail, slipFile, approve, reject, cancel, refund, setStatus, setNote, FORWARD };
 }
 
-module.exports = { createAdminOrdersService, FORWARD };
+module.exports = { createAdminOrdersService, FORWARD, REFUNDABLE };

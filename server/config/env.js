@@ -92,6 +92,12 @@ if (!/^\d+[smhd]$/.test(JWT_EXPIRES_IN)) {
   problems.push(`JWT_EXPIRES_IN ต้องอยู่ในรูปแบบ เช่น 30m, 12h, 7d (ได้รับ "${JWT_EXPIRES_IN}")`);
 }
 
+// --- Email (SMTP) — ไม่บังคับ: ว่าง = ยังไม่เชื่อมต่อ (พัฒนา: ลิงก์รีเซ็ตแสดงใน console · production: ไม่ส่ง) ---
+const SMTP_HOST = str('SMTP_HOST', '');
+const MAIL_FROM = str('MAIL_FROM', '');
+if (SMTP_HOST && !MAIL_FROM) problems.push('ตั้ง SMTP_HOST แล้วต้องตั้ง MAIL_FROM ด้วย เช่น "Dexsin Sneaker <no-reply@ร้านของคุณ.com>"');
+if (MAIL_FROM && !/<?[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+>?\s*$/.test(MAIL_FROM)) problems.push(`MAIL_FROM ต้องมีอีเมลผู้ส่ง (ได้รับ "${MAIL_FROM}")`);
+
 const extraOrigins = str('CORS_EXTRA_ORIGINS', '')
   ? str('CORS_EXTRA_ORIGINS', '').split(',').map((s) => s.trim()).filter(Boolean)
   : [];
@@ -155,6 +161,15 @@ const config = Object.freeze({
     cookieName: 'dx_token',
     cookieSecure: bool('COOKIE_SECURE', isProduction),
     passwordResetTtlMinutes: int('PASSWORD_RESET_TTL_MINUTES', 30, { min: 5, max: 1440 }),
+  }),
+  mail: Object.freeze({
+    host: SMTP_HOST,
+    port: int('SMTP_PORT', 587, { min: 1, max: 65535 }),
+    secure: bool('SMTP_SECURE', false), // true = SMTPS พอร์ต 465 · false = STARTTLS (587)
+    user: str('SMTP_USER', ''),
+    pass: env.SMTP_PASS ?? '',
+    from: MAIL_FROM,
+    replyTo: str('MAIL_REPLY_TO', ''),
   }),
   upload: Object.freeze({
     maxFileSizeBytes: int('UPLOAD_MAX_MB', 5, { min: 1, max: 20 }) * 1024 * 1024,

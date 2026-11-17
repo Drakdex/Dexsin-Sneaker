@@ -13,6 +13,7 @@
 
 const AppError = require('../utils/AppError');
 const { toDbDateTime } = require('./auth.service');
+const { createPointsExpiryService } = require('./points-expiry.service');
 
 const MAX_ADDRESSES = 10;
 const pad = (n) => String(n).padStart(2, '0');
@@ -46,6 +47,7 @@ function toAddress(r) {
 }
 
 function createAccountService({ db, now = () => new Date(), timezone = '+07:00' }) {
+  const expiry = createPointsExpiryService({ db, now, timezone });
   const today = () => toDbDateTime(now(), timezone).slice(0, 10);
 
   async function getProfile(userId) {
@@ -165,6 +167,8 @@ function createAccountService({ db, now = () => new Date(), timezone = '+07:00' 
 
   // ---------------------------------------------------------------- loyalty
   async function loyalty(userId, { limit = 10 } = {}) {
+    await expiry.expireUser(userId); // 11.3 ตัดคะแนนหมดอายุก่อนแสดง
+    const expiringSoon = await expiry.upcoming(userId);
     const acc = await db.queryOne('SELECT points_balance, lifetime_earned, lifetime_redeemed FROM loyalty_accounts WHERE user_id = ?', [userId]);
     const rows = await db.query(
       `SELECT id, type, points, balance_after, description, created_at, expires_at
@@ -175,6 +179,7 @@ function createAccountService({ db, now = () => new Date(), timezone = '+07:00' 
       balance: acc ? Number(acc.points_balance) : 0,
       lifetimeEarned: acc ? Number(acc.lifetime_earned) : 0,
       lifetimeRedeemed: acc ? Number(acc.lifetime_redeemed) : 0,
+      expiringSoon, // { points, earliestAt, withinDays } | null
       history: rows.map((r) => ({
         id: Number(r.id),
         type: r.type,

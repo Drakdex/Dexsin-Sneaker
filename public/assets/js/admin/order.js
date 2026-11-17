@@ -4,6 +4,7 @@
  *   POST /api/v1/admin/orders/:no/approve    ตรวจสลิปผ่าน → ชำระแล้ว (ตัดสต็อก ให้คะแนน)
  *   POST /api/v1/admin/orders/:no/reject     { reason } สลิปไม่ผ่าน → ลูกค้าแนบใหม่
  *   POST /api/v1/admin/orders/:no/cancel     { reason } เฉพาะยังไม่ชำระ
+ *   POST /api/v1/admin/orders/:no/refund     { reason, restock } คืนเงินคำสั่งซื้อที่ชำระแล้ว (11.2)
  *   POST /api/v1/admin/orders/:no/status     { to, carrier?, trackingNumber?, note? }
  *   PATCH /api/v1/admin/orders/:no/note      { adminNote }
  *   สลิปแสดงจาก GET /api/v1/admin/payments/:id/slip (ไฟล์ private ตรวจสิทธิ์ทุกครั้ง)
@@ -147,6 +148,38 @@ function cancelAction() {
   return h('details', { class: 'adm-danger-zone' }, h('summary', {}, 'ยกเลิกคำสั่งซื้อ…'), block);
 }
 
+/** 11.2 ยกเลิก + คืนเงินคำสั่งซื้อที่ชำระแล้ว (ร้านโอนเงินคืนเองนอกระบบ ระบบบันทึกผล) */
+function refundAction(d) {
+  const fields = [field({ id: 'od-refund', name: 'reason', label: 'เหตุผลที่คืนเงิน (ลูกค้าเห็น)', textarea: true, minlength: 3, maxlength: 200 })];
+  if (d.allowed.restockChoice) {
+    fields.push(h('div', { class: 'ed-field' },
+      h('label', { class: 'ed-check', for: 'od-restock' },
+        h('input', { type: 'checkbox', id: 'od-restock', name: 'restock' }),
+        h('span', {}, 'ได้รับสินค้าคืนแล้ว — คืนเข้าสต็อกเพื่อขายต่อ'))));
+  }
+  const block = formBlock({
+    title: null,
+    intro: [
+      `บันทึกว่าร้านคืนเงิน ${money(d.totals.total)} ให้ลูกค้า (โอนคืนเองตามช่องทางที่ตกลง — ระบบไม่ได้โอนเงิน)`,
+      d.allowed.restockChoice ? 'สินค้าส่งออกไปแล้ว: เลือกได้ว่ารับคืนเข้าสต็อกหรือไม่' : 'สินค้ายังอยู่ที่ร้าน: คืนเข้าสต็อกอัตโนมัติ',
+      'หักคะแนนที่ลูกค้าได้จากคำสั่งซื้อนี้ (ไม่เกินคงเหลือ) · คืนสิทธิ์รหัสส่วนลด/สิทธิ์วันเกิด · ย้อนกลับไม่ได้',
+    ].join(' · '),
+    fields,
+    submitText: 'คืนเงินและยกเลิกคำสั่งซื้อ',
+    danger: true,
+    onSubmit: async (v, btn, form) => {
+      const ok = await confirmModal({
+        title: `คืนเงินคำสั่งซื้อ ${state.orderNumber}?`,
+        message: `${v.reason}${d.allowed.restockChoice ? (v.restock ? ' · รับสินค้าคืนเข้าสต็อก' : ' · ไม่คืนเข้าสต็อก') : ''}`,
+        confirmText: 'บันทึกการคืนเงิน', cancelText: 'ไม่ทำ', danger: true,
+      });
+      if (!ok) return;
+      act(btn, () => api.post(endpoint('/refund'), { reason: v.reason, restock: v.restock === true }), 'บันทึกการคืนเงินแล้ว', form);
+    },
+  });
+  return h('details', { class: 'adm-danger-zone' }, h('summary', {}, 'คืนเงิน / ยกเลิกหลังชำระ…'), block);
+}
+
 function drawActions(d) {
   const blocks = [];
   if (d.allowed.approve) blocks.push(slipReview(d));
@@ -162,9 +195,7 @@ function drawActions(d) {
       ? `ไม่มีงานค้าง — คำสั่งซื้อนี้${ORDER_STATUS[d.status]}`
       : 'ไม่มีงานค้าง'));
   }
-  if (['paid', 'processing', 'shipped', 'delivered', 'completed'].includes(d.status)) {
-    blocks.push(h('p', { class: 'ed-caption adm-muted' }, 'การยกเลิก/คืนเงินหลังชำระแล้วยังไม่รองรับในระบบ — หากจำเป็นให้ติดต่อลูกค้าโดยตรง'));
-  }
+  if (d.allowed.refund) blocks.push(refundAction(d));
   render(qs('[data-od-actions]'), blocks);
 }
 

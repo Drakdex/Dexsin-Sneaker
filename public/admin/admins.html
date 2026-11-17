@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="th" class="ed adm-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ผู้ดูแลระบบ — Dexsin Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/commerce.css">
+  <link rel="stylesheet" href="/assets/css/pages/admin.css">
+  <script type="module" src="/assets/js/admin/admins.js"></script>
+</head>
+<body class="adm">
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <header class="adm-header">
+    <a class="adm-header__logo" href="/admin/">
+      <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker — แผงผู้ดูแล">
+      <span class="adm-header__tag">Admin</span>
+    </a>
+    <div class="adm-header__tools">
+      <a class="ed-link" href="/home">ไปหน้าร้าน</a>
+      <span class="adm-header__user" data-admin-user></span>
+      <button class="ed-link" type="button" data-admin-logout>ออกจากระบบ</button>
+      <button class="ed-iconbtn adm-menu-btn" type="button" data-admin-menu aria-controls="adm-nav" aria-expanded="false" aria-label="เปิดเมนูผู้ดูแล"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </header>
+  <div class="adm-layout">
+    <nav class="adm-nav" id="adm-nav" aria-label="เมนูผู้ดูแล" data-admin-nav></nav>
+    <p class="adm-gate" data-admin-gate role="status">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</p>
+    <main id="main" class="adm-main" data-admin-main hidden>
+      <header class="adm-head">
+        <div>
+          <p class="ed-meta">แผงผู้ดูแล</p>
+          <h1 class="adm-title">ผู้ดูแลระบบ</h1>
+          <p class="ed-caption">ผู้ดูแลทุกคนมีสิทธิ์เท่ากัน (จัดการคำสั่งซื้อ สินค้า สมาชิก ตั้งค่าร้าน และผู้ดูแลคนอื่น) — ให้สิทธิ์เฉพาะคนที่ไว้ใจ ทุกการเปลี่ยนแปลงอยู่ในบันทึกการทำงาน</p>
+        </div>
+      </header>
+
+      <section class="adm-section" aria-labelledby="ad-list-title">
+        <h2 class="adm-subtitle" id="ad-list-title">รายชื่อผู้ดูแล</h2>
+        <div class="dx-table-wrap">
+          <table class="dx-table adm-table">
+            <caption class="ed-sr">ผู้ดูแลระบบทั้งหมด</caption>
+            <thead><tr><th scope="col">ชื่อ</th><th scope="col">อีเมล</th><th scope="col">สถานะ</th><th scope="col">เข้าใช้ล่าสุด</th><th scope="col"><span class="ed-sr">จัดการ</span></th></tr></thead>
+            <tbody data-ad-rows><tr><td colspan="5" class="adm-empty">กำลังโหลด…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="adm-section" aria-labelledby="ad-grant-title">
+        <h2 class="adm-subtitle" id="ad-grant-title">เพิ่มผู้ดูแล</h2>
+        <p class="ed-caption">ให้ผู้นั้นสมัครสมาชิกที่หน้าร้านด้วยอีเมลของตัวเองก่อน แล้วกรอกอีเมลนั้นที่นี่ — ระบบไม่สร้างรหัสผ่านแทนผู้อื่น</p>
+        <form class="adm-form" data-ad-grant novalidate>
+          <div class="ed-field">
+            <label class="ed-label" for="ad-email">อีเมลบัญชีสมาชิก</label>
+            <input class="ed-input" id="ad-email" name="email" type="email" required maxlength="191" autocomplete="off" aria-describedby="ad-email-error" data-label="อีเมลบัญชีสมาชิก">
+            <span class="ed-field__line" aria-hidden="true"></span>
+            <p class="ed-error" id="ad-email-error"></p>
+          </div>
+          <div class="ed-field">
+            <label class="ed-label" for="ad-reason">เหตุผล (บันทึกไว้ในบันทึกการทำงาน)</label>
+            <input class="ed-input" id="ad-reason" name="reason" type="text" required minlength="3" maxlength="200" autocomplete="off" aria-describedby="ad-reason-error" data-label="เหตุผล">
+            <span class="ed-field__line" aria-hidden="true"></span>
+            <p class="ed-error" id="ad-reason-error"></p>
+          </div>
+          <button class="ed-btn ed-btn--sm" type="submit">ให้สิทธิ์ผู้ดูแล</button>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

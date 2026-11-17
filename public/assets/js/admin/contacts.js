@@ -2,7 +2,8 @@
  * public/assets/js/admin/contacts.js — /admin/contacts ข้อความติดต่อจากลูกค้า (Phase 8.5)
  *   GET   /api/v1/admin/contacts?status=&topic=&q=&page=  (meta.counts = จำนวนตามสถานะ)
  *   PATCH /api/v1/admin/contacts/:id { status, adminReply }  — "ตอบกลับแล้ว" ต้องมีบันทึกคำตอบ
- *   ยังไม่ส่งอีเมลจริง: ผู้ดูแลตอบทางอีเมล/โทร แล้วบันทึกไว้ (มีปุ่มเปิดอีเมลพร้อมหัวเรื่อง)
+ *   11.1 ตั้งค่า SMTP แล้ว (meta.mailConfigured): ติ๊ก "ส่งคำตอบนี้ทางอีเมล" → sendEmail: true ระบบส่งคำตอบถึงลูกค้า
+ *   ยังไม่ตั้งค่า: ผู้ดูแลตอบทางอีเมล/โทรเอง แล้วบันทึกไว้ (มีปุ่มเปิดอีเมลพร้อมหัวเรื่อง)
  */
 
 import { api } from '../core/api.js';
@@ -16,6 +17,7 @@ const STATUS = { new: ['ใหม่', 'pending_payment'], in_progress: ['กำ
 const TOPIC = { general: 'สอบถามทั่วไป', product: 'สินค้า / ไซซ์ / สต็อก', order: 'คำสั่งซื้อ / การจัดส่ง', booking: 'การจองลองที่ร้าน', payment: 'การชำระเงิน', partnership: 'ติดต่อธุรกิจ', other: 'อื่น ๆ' };
 const form = qs('[data-ct-filter]');
 let list;
+let mailConfigured = false;
 
 function drawTabs(counts) {
   const current = new URLSearchParams(window.location.search).get('status') || '';
@@ -37,15 +39,26 @@ async function open(c) {
         c.repliedBy ? h('p', { class: 'ed-caption' }, `บันทึกคำตอบล่าสุดโดย ${c.repliedBy} · ${thaiDateTime(c.repliedAt)}`) : null),
       { name: 'status', label: 'สถานะ', type: 'select', options: Object.entries(STATUS).map(([k, [l]]) => [k, l]), value: c.status === 'new' ? 'in_progress' : c.status },
       h('p', { class: 'ed-caption adm-check' }, h('a', { class: 'ed-link', href: mail }, 'เปิดโปรแกรมอีเมลเพื่อตอบลูกค้า')),
-      { name: 'adminReply', label: 'บันทึกสิ่งที่ตอบลูกค้า (เห็นเฉพาะผู้ดูแล)', type: 'textarea', rows: 4, maxlength: 3000, value: c.adminReply, full: true },
+      { name: 'adminReply', label: mailConfigured ? 'คำตอบถึงลูกค้า' : 'บันทึกสิ่งที่ตอบลูกค้า (เห็นเฉพาะผู้ดูแล)', type: 'textarea', rows: 4, maxlength: 3000, value: c.adminReply, full: true },
+      mailConfigured
+        ? { name: 'sendEmail', label: `ส่งคำตอบนี้ทางอีเมลถึง ${c.email}`, type: 'checkbox', value: false }
+        : h('p', { class: 'ed-caption is-full' }, 'ยังไม่ได้ตั้งค่าบริการอีเมล (SMTP) — ระบบจึงส่งคำตอบให้เองไม่ได้ ตอบผ่านโปรแกรมอีเมลของคุณแล้วบันทึกไว้ที่นี่'),
     ],
     submitText: 'บันทึก',
     onSubmit: async (v) => {
       if (v.status === 'replied' && !v.adminReply) throw new Error('บันทึกสิ่งที่ตอบลูกค้าก่อนเปลี่ยนเป็น "ตอบกลับแล้ว"');
-      return (await api.patch(`/api/v1/admin/contacts/${c.id}`, v)).data.contact;
+      if (v.sendEmail && !v.adminReply) throw new Error('กรอกคำตอบก่อนส่งอีเมล');
+      return (await api.patch(`/api/v1/admin/contacts/${c.id}`, v)).data;
     },
   });
-  if (out) { toast({ type: 'success', title: 'บันทึกแล้ว', message: `${out.ticketNumber} · ${STATUS[out.status][0]}` }); load(); }
+  if (!out) return;
+  const { contact, email } = out;
+  if (email && !email.delivered) {
+    toast({ type: 'error', title: 'บันทึกแล้ว แต่ส่งอีเมลไม่สำเร็จ', message: `${contact.ticketNumber} — ลองอีกครั้ง หรือตอบผ่านโปรแกรมอีเมล`, timeout: 9000 });
+  } else {
+    toast({ type: 'success', title: email ? 'บันทึกและส่งอีเมลแล้ว' : 'บันทึกแล้ว', message: `${contact.ticketNumber} · ${STATUS[contact.status][0]}` });
+  }
+  load();
 }
 
 async function load() {
@@ -54,6 +67,7 @@ async function load() {
   try {
     const { data, meta } = await api.get('/api/v1/admin/contacts', { query: { ...list.query(), limit: 30 } });
     drawTabs(meta.counts || {});
+    mailConfigured = meta.mailConfigured === true;
     if (!data.length) tableMessage(tbody, 'ไม่มีข้อความในสถานะนี้');
     else {
       render(tbody, data.map((c) => {

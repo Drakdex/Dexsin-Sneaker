@@ -10,6 +10,7 @@
  * ขั้น 8.3: จอง → ยืนยัน → พร้อมให้ลอง → รับสินค้า (คำสั่งซื้อรับที่ร้าน + markPaid) · ยกเลิกการจองคืนสต็อก
  *           คืนสต็อก/sold_count ของ SKU ที่ใช้ และลบคำสั่งซื้อ/ไฟล์สลิป/คะแนนของสมาชิกทดสอบเมื่อจบ
  * ขั้น 9.1–9.2: รายงานยอดขาย / สินค้าขายดี / คำสั่งซื้อ / การจอง / สมาชิก — ตัวเลขเทียบกับ SQL ตรง · CSV · สิทธิ์
+ * ขั้น 11.2–11.4: คืนเงินคำสั่งซื้อที่ชำระแล้ว · คะแนนหมดอายุ · ให้/ถอนสิทธิ์ผู้ดูแล
  */
 
 require('../helpers');
@@ -568,4 +569,68 @@ test('9.2 รายงานสินค้าขายดี/คำสั่ง
   }
   const member = await login(accounts.member);
   for (const name of ['products', 'orders', 'bookings', 'members']) assert.equal((await member('GET', `/api/v1/admin/reports/${name}`)).status, 403);
+});
+
+// ---------------------------------------------------------------- Phase 11
+test('11.2 คืนเงินคำสั่งซื้อที่ชำระแล้ว: คืนสต็อก + sold_count · หักคะแนน · payment refunded · สมาชิก 403 · ซ้ำ 409', async () => {
+  const member = await login(accounts.member);
+  const admin = await login(accounts.admin);
+  const no = await placeOrder(member);
+  const paid = await admin('POST', `/api/v1/admin/orders/${no}/approve`, {});
+  assert.equal(paid.status, 200, JSON.stringify(paid.body));
+  assert.deepEqual([paid.body.data.allowed.refund, paid.body.data.allowed.restockChoice], [true, false]);
+  const before = await stockOf();
+  const bal = Number((await db.queryOne('SELECT points_balance AS n FROM loyalty_accounts WHERE user_id = ?', [ids.member])).n);
+
+  assert.equal((await member('POST', `/api/v1/admin/orders/${no}/refund`, { reason: 'ทดสอบสิทธิ์' })).status, 403);
+  assert.equal((await admin('POST', `/api/v1/admin/orders/${no}/refund`, { reason: 'x' })).status, 422);
+  const r = await admin('POST', `/api/v1/admin/orders/${no}/refund`, { reason: 'ลูกค้าขอคืนเงิน (ทดสอบ)', restock: false });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const d = r.body.data;
+  assert.deepEqual([d.status, d.paymentStatus, d.payments[0].status, d.refund.restocked], ['refunded', 'refunded', 'refunded', true]);
+  const after = await stockOf();
+  assert.deepEqual([Number(after.onHand), Number(after.sold)], [Number(before.onHand) + 1, Number(before.sold) - 1]);
+  const left = Number((await db.queryOne('SELECT points_balance AS n FROM loyalty_accounts WHERE user_id = ?', [ids.member])).n);
+  assert.equal(left, bal - d.refund.pointsReversed);
+  assert.equal(d.refund.pointsReversed, d.totals.pointsEarned);
+  assert.equal((await admin('POST', `/api/v1/admin/orders/${no}/refund`, { reason: 'ซ้ำอีกครั้ง' })).status, 409);
+  const mine = (await member('GET', `/api/v1/orders/${no}`)).body.data.order;
+  assert.equal(mine.status, 'refunded');
+  const log = await db.queryOne("SELECT details FROM admin_activity_logs WHERE admin_id = ? AND action = 'order.refund' ORDER BY id DESC LIMIT 1", [ids.admin]);
+  assert.ok(log, 'บันทึกการทำงาน order.refund');
+});
+
+test('11.3 คะแนนหมดอายุบน MySQL: หน้าบัญชีตัดคะแนนที่หมดอายุ (FIFO) · เรียกซ้ำไม่ตัดซ้ำ', async () => {
+  const member = await login(accounts.member);
+  const start = Number((await db.queryOne('SELECT points_balance AS n FROM loyalty_accounts WHERE user_id = ?', [ids.member])).n);
+  // ก้อนทดสอบที่หมดอายุไปแล้ว 120 คะแนน (คะแนนจากการซื้อในเทสก่อนหน้าหมดอายุอีก 1 ปี จึงไม่ถูกตัด)
+  await db.query("UPDATE loyalty_accounts SET points_balance = points_balance + 120 WHERE user_id = ?", [ids.member]);
+  await db.query(`INSERT INTO point_transactions (user_id, type, points, balance_after, reference_type, description, expires_at, created_at)
+                  VALUES (?, 'adjust', 120, ?, 'admin', 'it11 expired lot', '2020-01-01 00:00:00', '2019-01-01 00:00:00')`, [ids.member, start + 120]);
+  const spent = Number((await db.queryOne('SELECT COALESCE(SUM(-points), 0) AS n FROM point_transactions WHERE user_id = ? AND points < 0', [ids.member])).n);
+  const l = (await member('GET', '/api/v1/account/loyalty')).body.data;
+  const expectCut = Math.min(Math.max(0, 120 - spent), start + 120);
+  assert.equal(l.balance, start + 120 - expectCut);
+  if (expectCut > 0) assert.equal(l.history[0].type, 'expire');
+  const again = (await member('GET', '/api/v1/account/loyalty')).body.data;
+  assert.equal(again.balance, l.balance);
+  assert.equal(Number((await db.queryOne("SELECT COUNT(*) AS n FROM point_transactions WHERE user_id = ? AND type = 'expire'", [ids.member])).n), expectCut > 0 ? 1 : 0);
+});
+
+test('11.4 ผู้ดูแลระบบ: ให้สิทธิ์ → เข้าแผงได้ · ถอนสิทธิ์ → ออกจากระบบทันที · ถอนตัวเอง 403 · สมาชิก 403', async () => {
+  const admin = await login(accounts.admin);
+  const member = await login(accounts.member);
+  assert.equal((await member('GET', '/api/v1/admin/admins')).status, 403);
+  assert.equal((await admin('POST', '/api/v1/admin/admins', { email: 'nobody-it11@example.test', reason: 'ทดสอบ' })).status, 404);
+  const g = await admin('POST', '/api/v1/admin/admins', { email: accounts.member, reason: 'ทดสอบให้สิทธิ์' });
+  assert.equal(g.status, 200, JSON.stringify(g.body));
+  assert.ok(g.body.data.admins.some((a) => a.email === accounts.member));
+  assert.equal((await member('GET', '/api/v1/admin/overview')).status, 200, 'สิทธิ์ใหม่มีผลทันที (role อ่านจาก DB ทุก request)');
+  assert.equal((await admin('POST', `/api/v1/admin/admins/${ids.admin}/revoke`, { reason: 'ทดสอบ' })).status, 403);
+  const rv = await admin('POST', `/api/v1/admin/admins/${ids.member}/revoke`, { reason: 'ทดสอบถอนสิทธิ์' });
+  assert.equal(rv.status, 200, JSON.stringify(rv.body));
+  assert.equal((await member('GET', '/api/v1/admin/overview')).status, 401, 'token เดิมถูกเพิกถอน');
+  assert.equal((await db.queryOne('SELECT role FROM users WHERE id = ?', [ids.member])).role, 'member');
+  const actions = (await db.query("SELECT action FROM admin_activity_logs WHERE admin_id = ? AND action LIKE 'admin.%' ORDER BY id", [ids.admin])).map((x) => x.action);
+  assert.deepEqual(actions, ['admin.grant', 'admin.revoke']);
 });

@@ -9,6 +9,7 @@
  *   sell()     ตัดสต็อกจริงเมื่อชำระเงินแล้ว (on_hand และ reserved ลดพร้อมกัน)
  *   restock()  Admin เติมสต็อก (Phase 8)
  *   adjust()   Admin ปรับยอดคงคลัง — ห้ามต่ำกว่า reserved (Phase 8)
+ *   returnStock() รับของคืนเข้าคลังหลังคืนเงิน (Phase 11.2)
  * affectedRows = 0 → สต็อกไม่พอ/ข้อมูลไม่ตรง → throw ให้ทั้ง transaction ROLLBACK (ไม่มีการขายบางส่วน)
  * ทุกครั้งบันทึก inventory_movements ใน transaction เดียวกัน
  */
@@ -66,6 +67,18 @@ async function sell(tx, lines, ref) {
 }
 
 /**
+ * รับสินค้าคืนเข้าคลังหลังคืนเงินคำสั่งซื้อที่ชำระแล้ว (Phase 11.2) — on_hand + qty · movement 'return'
+ * (ของที่ขายแล้วไม่ได้ถูกกันไว้ จึงไม่แตะ reserved)
+ */
+async function returnStock(tx, lines, ref) {
+  for (const l of sortLines(lines)) {
+    const r = await tx.query('UPDATE inventory SET quantity_on_hand = quantity_on_hand + ? WHERE variant_id = ?', [l.quantity, l.variantId]);
+    if (Number(r.affectedRows) !== 1) throw new Error(`inventory.returnStock: ไม่พบสต็อกของ variant ${l.variantId}`);
+    await movement(tx, { variantId: l.variantId, type: 'return', change: l.quantity, ...ref });
+  }
+}
+
+/**
  * เติมสต็อก (Admin รับของเข้า) — on_hand + qty · movement 'restock'
  * @param {{ refId?: number|null, note?: string|null, by: number }} ref  by = id ของ Admin
  */
@@ -98,4 +111,4 @@ async function adjust(tx, variantId, newOnHand, { refId = null, note, by }) {
   return { before: Number(inv.quantity_on_hand), after: newOnHand, change };
 }
 
-module.exports = { reserve, release, sell, restock, adjust };
+module.exports = { reserve, release, sell, returnStock, restock, adjust };

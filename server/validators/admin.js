@@ -39,6 +39,11 @@ const orderParams = Object.freeze({
 const paymentParams = Object.freeze({ id: v.id().label('รายการชำระเงิน').required() });
 const rejectBody = Object.freeze({ reason: reason('เหตุผลที่ปฏิเสธ') });
 const cancelBody = Object.freeze({ reason: reason('เหตุผลที่ยกเลิก') });
+/** 11.4 จัดการผู้ดูแลระบบ */
+const adminGrantBody = Object.freeze({ email: v.string().email().max(191).label('อีเมลสมาชิก').required(), reason: reason('เหตุผลที่ให้สิทธิ์') });
+const adminRevokeBody = Object.freeze({ reason: reason('เหตุผลที่ถอนสิทธิ์') });
+/** 11.2 คืนเงินคำสั่งซื้อที่ชำระแล้ว · restock มีผลเฉพาะคำสั่งซื้อที่ส่งออกไปแล้ว */
+const refundBody = Object.freeze({ reason: reason('เหตุผลที่คืนเงิน'), restock: v.boolean().label('รับสินค้าคืนเข้าสต็อก').default(false) });
 const orderStatusBody = Object.freeze({
   to: v.enum(['processing', 'shipped', 'delivered', 'completed']).label('สถานะใหม่').required(),
   carrier: v.string().max(50).label('บริษัทขนส่ง'),
@@ -293,6 +298,7 @@ const contactListQuery = Object.freeze({
 const contactUpdateBody = Object.freeze({
   status: v.enum(CONTACT_STATUS).label('สถานะ').required(),
   adminReply: v.string().max(3000).multiline().label('บันทึกการตอบกลับ').nullable(),
+  sendEmail: v.boolean().label('ส่งคำตอบทางอีเมล').default(false), // 11.1
 });
 
 // ---------------------------------------------------------------- 8.6 ตั้งค่าร้าน · เนื้อหา About
@@ -331,7 +337,7 @@ module.exports = {
   redemptionListQuery, redemptionActionBody, contactListQuery, contactUpdateBody,
   page, limit, search, reason,
   activityQuery,
-  orderListQuery, crossCheckDateRange, orderParams, paymentParams, rejectBody, cancelBody, orderStatusBody, orderNoteBody,
+  orderListQuery, crossCheckDateRange, orderParams, paymentParams, rejectBody, cancelBody, refundBody, adminGrantBody, adminRevokeBody, orderStatusBody, orderNoteBody,
   bookingListQuery, bookingParams,
   idParams, productListQuery, productBody, crossCheckProduct, colorBody, colorUpdateBody, variantsBody, variantUpdateBody,
   restockBody, adjustBody, stockListQuery, movementsQuery, imageUploadBody, imageUpdateBody, imageOrderBody,

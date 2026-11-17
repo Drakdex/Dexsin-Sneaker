@@ -27,6 +27,8 @@
 .acct__stats div + div { padding-left: var(--ed-s-5); border-left: 1px solid var(--ed-line); }
 .acct__stats dt { font-size: var(--ed-t-xs); color: var(--ed-stone); }
 .acct__stats dd { margin: var(--ed-s-1) 0 0; font-family: var(--ed-display); font-size: var(--ed-t-xl); font-weight: 500; }
+.acct__expiry { margin: 0 0 var(--ed-s-5); padding: var(--ed-s-3) var(--ed-s-4); border-left: 2px solid var(--ed-neon); background: rgba(124, 58, 237, 0.1); font-size: var(--ed-t-sm); color: var(--ed-bone); }
+.acct__expiry[hidden] { display: none; }
 .acct__plus { color: var(--ed-ok); }
 .acct__minus { color: var(--ed-stone); }
 .acct__empty { color: var(--ed-stone); font-size: var(--ed-t-sm); padding-block: var(--ed-s-4); }

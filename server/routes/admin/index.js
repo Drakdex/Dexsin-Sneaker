@@ -11,6 +11,7 @@
  * createDefaultAdminRouter() — ต่อสาย production (MySQL + requireAdmin) ใช้ใน server/routes/index.js
  *
  * ขั้นย่อย: 8.1 overview/activity · 8.2 orders/payments · 8.3 bookings · 8.4 catalog · 8.5 members/marketing · 8.6 settings
+ *          9 reports · 11.1 notifier (อีเมลแจ้งลูกค้า — null = ไม่ส่ง) · 11.2 refund · 11.4 admins
  */
 
 const express = require('express');
@@ -37,6 +38,8 @@ const { createAdminAboutService } = require('../../services/admin/about-content.
 const { createAdminContentController } = require('../../controllers/admin/content.controller');
 const { createReportsService } = require('../../services/admin/reports.service');
 const { createReportsController, REPORTS } = require('../../controllers/admin/reports.controller');
+const { createAdminAdminsService } = require('../../services/admin/admins.service');
+const { createAdminAdminsController } = require('../../controllers/admin/admins.controller');
 
 /** ค่าเริ่มต้น: path ใน storage/private ผ่าน resolveStoredPath (กัน path traversal) */
 const defaultPrivatePath = (rel) => require('../../middleware/upload').resolveStoredPath(rel, 'private');
@@ -45,7 +48,7 @@ const defaultRemove = (rel, visibility) => require('../../middleware/upload').re
 
 function createAdminRouter({
   db, auth, checkout = null, bookings = null, settings = async () => ({}), privateFilePath = defaultPrivatePath,
-  uploadImages = defaultUpload, removeFile = defaultRemove, timezone = '+07:00',
+  uploadImages = defaultUpload, removeFile = defaultRemove, timezone = '+07:00', notifier = null,
 }) {
   if (!auth) throw new Error('createAdminRouter: ต้องระบุ auth (requireAdmin)');
   const router = express.Router();
@@ -62,6 +65,7 @@ function createAdminRouter({
   const orders = createAdminOrdersController({
     orders: createAdminOrdersService({ db, checkout, audit, settings, timezone }),
     privateFilePath,
+    notifier,
   });
   const order = validate({ params: V.orderParams });
   router.get('/orders', validate({ query: V.orderListQuery }), h(orders.list));
@@ -69,12 +73,13 @@ function createAdminRouter({
   router.post('/orders/:orderNumber/approve', order, h(orders.approve));
   router.post('/orders/:orderNumber/reject', validate({ params: V.orderParams, body: V.rejectBody }), h(orders.reject));
   router.post('/orders/:orderNumber/cancel', validate({ params: V.orderParams, body: V.cancelBody }), h(orders.cancel));
+  router.post('/orders/:orderNumber/refund', validate({ params: V.orderParams, body: V.refundBody }), h(orders.refund));
   router.post('/orders/:orderNumber/status', validate({ params: V.orderParams, body: V.orderStatusBody }), h(orders.status));
   router.patch('/orders/:orderNumber/note', validate({ params: V.orderParams, body: V.orderNoteBody }), h(orders.note));
   router.get('/payments/:id/slip', validate({ params: V.paymentParams }), h(orders.slip));
 
   // 8.3 การจอง
-  const bk = createAdminBookingsController({ bookings: createAdminBookingsService({ db, bookings, checkout, audit, timezone }) });
+  const bk = createAdminBookingsController({ bookings: createAdminBookingsService({ db, bookings, checkout, audit, timezone }), notifier });
   const booking = validate({ params: V.bookingParams });
   router.get('/bookings', validate({ query: V.bookingListQuery }), h(bk.list));
   router.post('/bookings/:bookingNumber/confirm', booking, h(bk.confirm));
@@ -127,6 +132,7 @@ function createAdminRouter({
     marketing: createAdminMarketingService({ db, audit, removeFile, timezone }),
     inbox: createAdminInboxService({ db, audit, timezone }),
     removeFile,
+    notifier,
   });
   router.get('/members', validate({ query: V.memberListQuery }), h(mk.members));
   router.get('/members/:id', byId, h(mk.member));
@@ -183,6 +189,12 @@ function createAdminRouter({
     router.get(`/reports/${name}.csv`, reportQ, h(rp[`${name}Csv`]));
   }
 
+  // 11.4 ผู้ดูแลระบบ
+  const ad = createAdminAdminsController({ admins: createAdminAdminsService({ db, audit, timezone }) });
+  router.get('/admins', h(ad.list));
+  router.post('/admins', validate({ body: V.adminGrantBody }), h(ad.grant));
+  router.post('/admins/:id/revoke', withBody(V.adminRevokeBody), h(ad.revoke));
+
   return router;
 }
 
@@ -194,6 +206,8 @@ function createDefaultAdminRouter() {
   const { createCartService } = require('../../services/cart.service');
   const { createCheckoutService } = require('../../services/checkout.service');
   const { createBookingService } = require('../../services/booking.service');
+  const { createNotifier } = require('../../services/notifier');
+  const { getDefaultMailer } = require('../../services/mailer');
   const timezone = config.db.timezone;
   const settings = createSettings(db);
   const cart = createCartService({ db, settings });
@@ -201,6 +215,7 @@ function createDefaultAdminRouter() {
     db,
     auth: requireAdmin,
     settings,
+    notifier: createNotifier({ db, mailer: getDefaultMailer(), settings, appUrl: config.app.url, timezone }),
     checkout: createCheckoutService({ db, settings, cart, timezone }),
     bookings: createBookingService({ db, settings, timezone }),
     timezone,

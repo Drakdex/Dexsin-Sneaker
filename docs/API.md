@@ -63,7 +63,7 @@ JWT (HS256) อยู่ใน cookie `dx_token` แบบ httpOnly + SameSite=L
 | GET / POST | `/api/v1/account/addresses` | สมาชิก | รายการ / เพิ่ม (สูงสุด 10, อันแรกเป็นที่อยู่หลัก) |
 | PUT / DELETE | `/api/v1/account/addresses/:id` | สมาชิก (เจ้าของเท่านั้น) | แก้ไข / ลบ (ลบที่อยู่หลัก → ที่อยู่ถัดไปเป็นหลัก) |
 | PATCH | `/api/v1/account/addresses/:id/default` | สมาชิก | ตั้งเป็นที่อยู่หลัก |
-| GET | `/api/v1/account/loyalty` | สมาชิก | คะแนนคงเหลือ, สะสม, ใช้ไป, ประวัติ 10 รายการล่าสุด |
+| GET | `/api/v1/account/loyalty` | สมาชิก | ตัดคะแนนหมดอายุก่อน (11.3) → คะแนนคงเหลือ, สะสม, ใช้ไป, `expiringSoon {points, earliestAt, withinDays: 30} \| null`, ประวัติ 10 รายการล่าสุด |
 
 **อีเมล:** ยังไม่ได้เชื่อมต่อบริการส่งอีเมล (`server/services/mailer.js`) — โหมดพัฒนาพิมพ์ลิงก์ใน console ของ server และ API แนบ `meta.devNotice` ให้หน้าเว็บแจ้งผู้ใช้ · production ไม่พิมพ์ลิงก์
 
@@ -120,10 +120,11 @@ JWT (HS256) อยู่ใน cookie `dx_token` แบบ httpOnly + SameSite=L
 | GET | `/api/v1/admin/overview` | งานที่ต้องทำ: `orders {slipsPending, awaitingPayment, toProcess, toShip, inTransit}`, `bookings {pending, today, ready}`, `stock {lowStock, outOfStock}` (เฉพาะสินค้า/สี/SKU ที่เปิดขาย), `contacts.new`, `redemptions.pending`, `lowStockItems[≤8]`, `attentionOrders[≤8]` · ยกเลิกรายการหมดเวลาก่อนนับ |
 | GET | `/api/v1/admin/activity?page=&limit≤100` | บันทึกการทำงาน ใหม่สุดก่อน + `meta` แบ่งหน้า |
 | GET | `/api/v1/admin/orders?status=&payment_status=&q=&from=&to=&page=&limit≤100` | รายการคำสั่งซื้อ (ค้นหาเลขที่/ชื่อ/อีเมล/เบอร์ผู้รับ, วันที่ตามเวลาร้าน, from ≤ to) |
-| GET | `/api/v1/admin/orders/:no` | รายละเอียด + `payments[]` (ทุกครั้ง, `slipUrl`) + `timeline` + `allowed {approve, reject, cancel, next[]}` |
+| GET | `/api/v1/admin/orders/:no` | รายละเอียด + `payments[]` (ทุกครั้ง, `slipUrl`) + `timeline` + `allowed {approve, reject, cancel, refund, restockChoice, next[]}` |
 | POST | `/api/v1/admin/orders/:no/approve` | เฉพาะ `pending_payment` + `pending_review` → `checkout.markPaid` (ตัดสต็อก, sold_count, คะแนน, โบนัสวันเกิด) |
 | POST | `/api/v1/admin/orders/:no/reject` | `{reason 3–200}` → payment `rejected`, order `payment_status = rejected` (ลูกค้าแนบใหม่ได้) · `payment_due_at` = อย่างน้อยตอนนี้ + `order.payment_window_hours` |
 | POST | `/api/v1/admin/orders/:no/cancel` | `{reason}` เฉพาะ `pending_payment` → `checkout.cancelOrder` (เหตุผลขึ้นต้น "ร้านยกเลิก:") |
+| POST | `/api/v1/admin/orders/:no/refund` | 11.2 `{reason 3–200, restock?: boolean}` เฉพาะ `payment_status = paid` และสถานะ paid…completed → order/payment `refunded` · สต็อก: paid/processing คืนเสมอ, shipped ขึ้นไปคืนเมื่อ `restock: true` (`inventory.returnStock` movement `return`) · sold_count ลด · คืนสิทธิ์โค้ด/ส่วนลดวันเกิด · หักคะแนน (earn + โบนัสวันเกิด) ไม่เกินคงเหลือ → `point_transactions` `reversal` · ตอบ detail + `refund {amount, restocked, pointsReversed, pointsShortfall}` · ซ้ำ 409 `ORDER_STATE` · ไม่ได้โอนเงินคืน (ร้านโอนเอง) |
 | POST | `/api/v1/admin/orders/:no/status` | `{to, carrier?, trackingNumber?, note?}` เดินหน้าเท่านั้น: paid→processing→shipped (ต้องมีขนส่ง+เลขพัสดุ A-Z0-9-)→delivered→completed, processing→completed (รับที่ร้าน) |
 | PATCH | `/api/v1/admin/orders/:no/note` | `{adminNote ≤500 \| null}` หมายเหตุของร้าน (ไม่อยู่ใน API ของสมาชิก) |
 | GET | `/api/v1/admin/payments/:id/slip` | ไฟล์สลิป private (`Cache-Control: no-store`, `nosniff`, CSP `default-src 'none'`) · ไฟล์หาย → 404 `SLIP_FILE_MISSING` |
@@ -154,13 +155,16 @@ JWT (HS256) อยู่ใน cookie `dx_token` แบบ httpOnly + SameSite=L
 | GET / POST / PUT | `/api/v1/admin/birthday-privileges(/:id)` | `{name, description?, validScope, discountType?, discountValue?, maxDiscount?, minOrderAmount, bonusPoints, stackableWithPromo, isActive}` (ต้องมีส่วนลดหรือโบนัส) |
 | GET / POST / PUT / DELETE | `/api/v1/admin/rewards(/:id)` | `{name, rewardType item\|coupon, pointsRequired, coupon* (คูปอง), stockQuantity?, perUserLimit?, …}` · ลบได้เฉพาะที่ไม่เคยถูกแลก |
 | GET / POST | `/api/v1/admin/redemptions?status=&q=` · `/redemptions/:id` | `{action: approve\|fulfill\|cancel, note}` เฉพาะของรางวัลแบบ item · cancel (เหตุผลบังคับ) → คืนคะแนน `reversal` + คืนจำนวนของรางวัล |
-| GET / PATCH | `/api/v1/admin/contacts?status=&topic=&q=` · `/contacts/:id` | `meta.counts` ตามสถานะ · `{status, adminReply}` ("replied" ต้องมีคำตอบ) · ยังไม่ส่งอีเมลจริง |
+| GET / PATCH | `/api/v1/admin/contacts?status=&topic=&q=` · `/contacts/:id` | `meta.counts` ตามสถานะ + `meta.mailConfigured` · `{status, adminReply, sendEmail?}` ("replied" ต้องมีคำตอบ) → `{contact, email}` · `sendEmail: true` (11.1) ส่งคำตอบถึงอีเมลผู้ส่ง → `email {delivered, channel, error?}` (ยังไม่ตั้ง SMTP → `MAIL_NOT_CONFIGURED`) |
+| GET | `/api/v1/admin/admins` | 11.4 ผู้ดูแลทั้งหมด `[{id, name, email, status, lastLoginAt, since, isSelf}]` |
+| POST | `/api/v1/admin/admins` | 11.4 `{email, reason}` ให้สิทธิ์สมาชิกที่สมัครแล้ว (ไม่พบ 404 `USER_NOT_FOUND` · เป็นผู้ดูแลแล้ว 409 `ALREADY_ADMIN` · ถูกระงับ 409 `MEMBER_STATE`) → `{granted, admins}` |
+| POST | `/api/v1/admin/admins/:id/revoke` | 11.4 `{reason}` → role member + `token_version + 1` · ตัวเอง 403 `ADMIN_SELF` · ต้องเหลือผู้ดูแล active ≥ 1 (409 `LAST_ADMIN`) · ล็อกแถวผู้ดูแลก่อนนับ → `{admins}` |
 
 | GET / PATCH | `/api/v1/admin/settings` | ค่าตั้งตามกลุ่ม + `status {demoMode, realPaymentReady, contactPlaceholders}` · PATCH `{values: {key: value}, confirmDisableDemo?}` เฉพาะ key ใน whitelist (ตรวจชนิดราย key: เบอร์ไทย, อีเมล, https, Google Maps embed, เวลาทำการ HH:MM, บัญชีธนาคาร ≤5) · ปิด `payment.demo_mode` ต้องยืนยัน + มีบัญชีจริงหรือ PromptPay |
 | GET / POST / PUT / DELETE | `/api/v1/admin/about/sections(/:id)` · POST `/about/sections/:id/image` | ส่วนเนื้อหา About (`history/origin/concept/highlight/gallery`) + สถานะ ready/draft/missing ตามกติกาเดียวกับหน้าร้าน |
 | GET / POST / PUT / DELETE | `/api/v1/admin/team(/:id)` · POST `/team/:id/photo` | ทีมงาน + รูป |
 
-ยังไม่รองรับ (ตัดสินใจเลื่อน): ยกเลิก/คืนเงินคำสั่งซื้อที่ชำระแล้ว
+อีเมลแจ้งลูกค้า (11.1 — `server/services/notifier.js`, ส่งหลัง commit ไม่รอผล ไม่ทำให้งานล้ม · ยังไม่ตั้ง SMTP = ไม่ส่ง): สร้างคำสั่งซื้อ (`placed`/`paid`), approve (`paid`), reject (`slip_rejected`), cancel (`cancelled`), refund (`refunded`), status → shipped (`shipped`), booking confirm/cancel
 
 ### รายงาน (Phase 9) — อ่านอย่างเดียว · requireAdmin
 | Method | Path | หมายเหตุ |

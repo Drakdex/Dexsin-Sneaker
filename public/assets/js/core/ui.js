@@ -118,7 +118,7 @@ export function confirmModal({ title, message, confirmText = 'ยืนยัน
     const titleId = `dx-confirm-${Date.now()}`;
     const dialog = h('dialog', { class: 'dx-modal', 'aria-labelledby': titleId },
       h('div', { class: 'dx-modal__head' }, h('h3', { id: titleId }, title)),
-      h('div', { class: 'dx-modal__body' }, h('p', {}, message)),
+      h('div', { class: 'dx-modal__body' }, message instanceof Node ? message : h('p', {}, message)),
       h('div', { class: 'dx-modal__foot' },
         h('button', { type: 'button', class: 'dx-btn dx-btn--ghost', value: 'cancel', dataset: { act: 'cancel' } }, cancelText),
         h('button', { type: 'button', class: ['dx-btn', danger ? 'dx-btn--danger' : 'dx-btn--primary'], value: 'ok', dataset: { act: 'ok' } }, confirmText)));

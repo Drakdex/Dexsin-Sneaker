@@ -15,7 +15,8 @@ const { validateObject } = require('../utils/validator');
 const AppError = require('../utils/AppError');
 const V = require('../validators/commerce');
 
-function createCommerceController({ cart, checkout, bookings, rewards, removeFile = async () => {} }) {
+function createCommerceController({ cart, checkout, bookings, rewards, removeFile = async () => {}, notifier = null }) {
+  const notify = (orderNumber, event) => { if (notifier && orderNumber) notifier.order(orderNumber, event).catch(() => {}); };
   const uid = (req) => req.user.id;
   const body = (req) => req.valid.body;
   const params = (req) => req.valid.params;
@@ -50,7 +51,11 @@ function createCommerceController({ cart, checkout, bookings, rewards, removeFil
 
     // ---------------------------------------------------------------- สั่งซื้อ
     async quote(req, res) { return ok(res, await checkout.quote(uid(req), body(req))); },
-    async placeOrder(req, res) { return created(res, { order: await checkout.placeOrder(uid(req), body(req)) }); },
+    async placeOrder(req, res) {
+      const order = await checkout.placeOrder(uid(req), body(req));
+      notify(order.orderNumber, order.paymentStatus === 'paid' ? 'paid' : 'placed'); // 11.1 อีเมลยืนยันคำสั่งซื้อ
+      return created(res, { order });
+    },
     async listOrders(req, res) { return ok(res, { orders: await checkout.listOrders(uid(req)) }); },
     async getOrder(req, res) { return ok(res, { order: await checkout.getOrder(uid(req), params(req).orderNumber) }); },
     async cancelOrder(req, res) { return ok(res, { order: await checkout.cancel(uid(req), params(req).orderNumber) }); },

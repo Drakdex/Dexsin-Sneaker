@@ -16,11 +16,13 @@ const AppError = require('../utils/AppError');
 const time = require('../utils/storeTime');
 const { randomCode, birthdayInScope } = require('./checkout.service');
 const { lockMember } = require('./locks');
+const { createPointsExpiryService } = require('./points-expiry.service');
 
 const truthy = (v) => v === 1 || v === true;
 
 function createRewardsService({ db, now = () => new Date(), timezone = '+07:00' }) {
   const stamp = (d = now()) => time.toDb(d, timezone);
+  const expiry = createPointsExpiryService({ db, now, timezone });
 
   async function balance(run, userId) {
     const r = await run.queryOne('SELECT points_balance, lifetime_earned, lifetime_redeemed FROM loyalty_accounts WHERE user_id = ?', [userId]);
@@ -32,6 +34,7 @@ function createRewardsService({ db, now = () => new Date(), timezone = '+07:00' 
     && (!r.ends_at || time.fromDb(r.ends_at, timezone) > at);
 
   async function catalog(userId) {
+    await expiry.expireUser(userId);
     const at = stamp();
     const [rows, used, points] = await Promise.all([
       db.query('SELECT * FROM rewards ORDER BY sort_order, id'),
@@ -74,6 +77,7 @@ function createRewardsService({ db, now = () => new Date(), timezone = '+07:00' 
       // 10.2: กดแลกซ้ำพร้อมกัน → คำขอที่ 2 รอ แล้วนับสิทธิ์ต่อคน (per_user_limit) รวมรายการที่เพิ่งแลกด้วย
       await lockMember(tx, userId);
       const at = now();
+      await expiry.expireUserTx(tx, userId, stamp(at)); // 11.3 คะแนนที่หมดอายุแล้วใช้แลกไม่ได้
       const r = await tx.queryOne('SELECT * FROM rewards WHERE id = ?', [rewardId]);
       if (!r || !live(r, stamp(at))) throw AppError.notFound('ไม่พบของรางวัลนี้', 'REWARD_NOT_FOUND');
       if (r.per_user_limit !== null) {

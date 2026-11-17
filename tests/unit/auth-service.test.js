@@ -150,7 +150,7 @@ describe('บัญชีสมาชิก', () => {
     assert.equal(l.history.length, engine.one('SELECT COUNT(*) n FROM point_transactions WHERE user_id = 2').n);
     assert.ok(l.history.every((h) => /\+07:00$/.test(h.createdAt)));
     const fresh = await account.loyalty(999);
-    assert.deepEqual(fresh, { balance: 0, lifetimeEarned: 0, lifetimeRedeemed: 0, history: [] });
+    assert.deepEqual(fresh, { balance: 0, lifetimeEarned: 0, lifetimeRedeemed: 0, expiringSoon: null, history: [] });
   });
 });
 

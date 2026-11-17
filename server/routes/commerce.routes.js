@@ -18,6 +18,9 @@ const { createCartService } = require('../services/cart.service');
 const { createCheckoutService } = require('../services/checkout.service');
 const { createBookingService } = require('../services/booking.service');
 const { createRewardsService } = require('../services/rewards.service');
+const { createPointsExpiryService } = require('../services/points-expiry.service');
+const { createNotifier } = require('../services/notifier');
+const { getDefaultMailer } = require('../services/mailer');
 const { createCommerceController } = require('../controllers/commerce.controller');
 const V = require('../validators/commerce');
 
@@ -27,7 +30,9 @@ const cart = createCartService({ db, settings });
 const checkout = createCheckoutService({ db, settings, cart, timezone });
 const bookings = createBookingService({ db, settings, timezone });
 const rewards = createRewardsService({ db, timezone });
-const c = createCommerceController({ cart, checkout, bookings, rewards, removeFile: removeStoredFile });
+const pointsExpiry = createPointsExpiryService({ db, timezone });
+const notifier = createNotifier({ db, mailer: getDefaultMailer(), settings, appUrl: config.app.url, timezone });
+const c = createCommerceController({ cart, checkout, bookings, rewards, removeFile: removeStoredFile, notifier });
 
 const router = express.Router();
 const h = asyncHandler;
@@ -64,7 +69,7 @@ router.get('/account/coupons', auth, h(c.coupons));
 router.get('/account/redemptions', auth, h(c.redemptions));
 router.get('/account/birthday', auth, h(c.birthday));
 
-/** ยกเลิกคำสั่งซื้อ/การจองที่หมดเวลาเป็นระยะ (ไม่กันไม่ให้ process ปิด) */
+/** ยกเลิกคำสั่งซื้อ/การจองที่หมดเวลา + ตัดคะแนนหมดอายุ (11.3) เป็นระยะ และครั้งแรกตอนเปิด server (ไม่กันไม่ให้ process ปิด) */
 function startCommerceJobs({ intervalMs = 5 * 60 * 1000 } = {}) {
   const run = async () => {
     try {
@@ -74,7 +79,14 @@ function startCommerceJobs({ intervalMs = 5 * 60 * 1000 } = {}) {
     } catch (error) {
       console.error('[jobs] expire failed:', error.message);
     }
+    try {
+      const { members, points } = await pointsExpiry.expireAll();
+      if (members) console.log(`[jobs] คะแนนหมดอายุ ${points} คะแนน จากสมาชิก ${members} คน`);
+    } catch (error) {
+      console.error('[jobs] points expiry failed:', error.message);
+    }
   };
+  setTimeout(run, 5000).unref();
   const timer = setInterval(run, intervalMs);
   timer.unref();
   return timer;

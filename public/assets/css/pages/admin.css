@@ -94,6 +94,7 @@ a.adm-stat__num:hover { text-decoration: underline; text-underline-offset: 6px; 
 .adm-textarea { min-height: 88px; resize: vertical; line-height: 1.6; font-size: var(--ed-t-sm); }
 .ed-btn.adm-btn--danger { background: #B42318; border-color: #B42318; color: #FFF; }
 .ed-btn.adm-btn--danger::before { background: #8F1C13; }
+.ed-link.adm-link--danger { color: #FDA29B; }
 .adm-danger-zone summary { cursor: pointer; color: var(--ed-danger); font-size: var(--ed-t-sm); }
 .adm-danger-zone[open] summary { margin-bottom: var(--ed-s-4); }
 .adm-slip__body { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: var(--ed-s-5); align-items: start; }

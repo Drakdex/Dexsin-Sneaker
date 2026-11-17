@@ -10,7 +10,7 @@ const { ok, created, paginationMeta } = require('../../utils/response');
 const { actor } = require('../../services/admin/audit');
 const V = require('../../validators/admin');
 
-function createAdminMarketingController({ members, marketing, inbox, removeFile = async () => {} }) {
+function createAdminMarketingController({ members, marketing, inbox, removeFile = async () => {}, notifier = null }) {
   const id = (req) => req.valid.params.id;
   const body = (req) => req.valid.body;
   const cross = (fn, b) => { const e = fn(b); if (e.length) throw AppError.validation(e); };
@@ -58,9 +58,21 @@ function createAdminMarketingController({ members, marketing, inbox, removeFile 
     // ข้อความติดต่อ
     async contacts(req, res) {
       const { items, meta, counts } = await inbox.list(req.valid.query);
-      return ok(res, items, { ...paginationMeta(meta), counts });
+      return ok(res, items, { ...paginationMeta(meta), counts, mailConfigured: Boolean(notifier && notifier.configured) });
     },
-    async updateContact(req, res) { return ok(res, { contact: await inbox.update(id(req), body(req), actor(req)) }); },
+    /** 11.1 sendEmail = true → ส่งคำตอบถึงอีเมลผู้ส่ง (รอผล เพื่อบอกผู้ดูแลว่าส่งถึงหรือไม่) */
+    async updateContact(req, res) {
+      const { sendEmail, ...rest } = body(req);
+      const contact = await inbox.update(id(req), rest, actor(req));
+      let email = null;
+      if (sendEmail) {
+        if (!contact.adminReply) throw AppError.validation([{ field: 'adminReply', message: 'กรอกคำตอบก่อนส่งอีเมล' }]);
+        email = notifier && notifier.configured
+          ? await notifier.contactReply(id(req))
+          : { delivered: false, channel: 'none', error: 'MAIL_NOT_CONFIGURED' };
+      }
+      return ok(res, { contact, email });
+    },
   };
 }
 

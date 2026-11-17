@@ -59,6 +59,12 @@ function renderLoyalty(l) {
   qs('[data-stat-earned]').textContent = num.format(l.lifetimeEarned);
   qs('[data-stat-redeemed]').textContent = num.format(l.lifetimeRedeemed);
   qs('[data-points]').textContent = num.format(l.balance);
+  // 11.3 คะแนนที่จะหมดอายุภายใน 30 วัน (คิดแบบใช้ก้อนที่หมดอายุก่อน)
+  const soon = qs('[data-expiring]');
+  soon.hidden = !l.expiringSoon;
+  soon.textContent = l.expiringSoon
+    ? `${num.format(l.expiringSoon.points)} คะแนนจะหมดอายุภายใน ${l.expiringSoon.withinDays} วัน (ก้อนแรก ${thDate.format(new Date(l.expiringSoon.earliestAt))}) — แลกของรางวัลก่อนหมดอายุ`
+    : '';
   render(qs('[data-history]'), l.history.length
     ? l.history.map((t) => h('tr', {},
       h('td', {}, thDate.format(new Date(t.createdAt))),

@@ -16,7 +16,7 @@ const password = require('../utils/password');
 const tokens = require('../utils/token');
 const { createAuthService } = require('../services/auth.service');
 const { createAccountService } = require('../services/account.service');
-const { createMailer } = require('../services/mailer');
+const { getDefaultMailer } = require('../services/mailer');
 const { createAuthController } = require('../controllers/auth.controller');
 const V = require('../validators/auth');
 
@@ -26,7 +26,7 @@ const account = createAccountService({ db, timezone });
 const c = createAuthController({
   auth,
   account,
-  mailer: createMailer({ isProduction: config.isProduction }),
+  mailer: getDefaultMailer(), // 11.1 SMTP จาก .env (ยังไม่ตั้ง = แสดงลิงก์ใน console ตอนพัฒนา)
   tokens,
   appUrl: config.app.url,
   resetTtlMinutes: config.auth.passwordResetTtlMinutes,

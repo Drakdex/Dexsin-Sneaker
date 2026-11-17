@@ -53,7 +53,7 @@ Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้�
 
 ### ก่อน Phase 8 (เล็ก ทำได้ทันที)
 - [x] เจ้าของรัน `npm run test:integration` บน XAMPP — 34/34 ผ่าน
-- [ ] commit `package-lock.json` (ไม่มีใน ZIP นี้ — สร้างอัตโนมัติเมื่อรัน `npm install` ครั้งแรก)
+- [x] commit `package-lock.json` (อยู่ใน git แล้ว — 18 พ.ย. 2026)
 - [x] ประวัติการแลกรางวัลในหน้าบัญชี (UI เรียก `GET /api/v1/account/redemptions`)
 - [x] Wishlist → Cart (เลือกสี/ไซซ์ในหน้าบัญชี แล้ว `POST /api/v1/cart/items`)
 - [x] Contact & Inquiry: `POST /api/v1/contacts` (validate + rate limit) + หน้า `/contact` · About Us `/about` (โครงพร้อม เนื้อหารอเจ้าของ)

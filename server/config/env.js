@@ -72,7 +72,8 @@ function bool(name, fallback) {
   return fallback;
 }
 
-const NODE_ENV = str('NODE_ENV', 'development');
+// Vercel ไม่ได้ตั้ง NODE_ENV ให้ function เสมอไป → บน Vercel ค่าเริ่มต้น = production (cookie Secure, ไม่แสดงรายละเอียด error)
+const NODE_ENV = str('NODE_ENV', env.VERCEL ? 'production' : 'development');
 if (!['development', 'production', 'test'].includes(NODE_ENV)) {
   problems.push(`NODE_ENV ต้องเป็น development, production หรือ test (ได้รับ "${NODE_ENV}")`);
 }
@@ -189,6 +190,7 @@ const config = Object.freeze({
     ].filter((v, i, arr) => v && arr.indexOf(v) === i)),
     // Vercel อยู่หลัง proxy เสมอ (x-forwarded-for เขียนโดย Vercel) — ไม่เปิดจะได้ IP ของ proxy → rate limit รวมทุกคนเป็นก้อนเดียว
     trustProxy: bool('TRUST_PROXY', Boolean(env.VERCEL)),
+    onVercel: Boolean(env.VERCEL),
     logRequests: bool('LOG_REQUESTS', !isProduction),
   }),
   db: Object.freeze({

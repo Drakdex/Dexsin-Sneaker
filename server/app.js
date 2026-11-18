@@ -63,7 +63,7 @@ app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
 });
-app.use('/api', createOriginGuard(config.app.allowedOrigins));
+app.use('/api', createOriginGuard(config.app.allowedOrigins, { sameHost: config.app.onVercel }));
 app.use('/api', apiLimiter);
 app.use('/api/v1', apiRoutes);
 app.use('/api', apiNotFound);

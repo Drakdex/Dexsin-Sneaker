@@ -78,6 +78,18 @@ describe('cron: /api/v1/internal/cron/daily', { skip: !hasModule('express') }, (
   });
 });
 
+describe('originGuard sameHost (โดเมน *.vercel.app หลายชื่อ)', () => {
+  const createOriginGuard = require('../../server/middleware/originGuard');
+  const call = (guard, origin, host) => new Promise((resolve) => guard({ method: 'POST', get: (h) => ({ origin, host })[h] }, {}, (e) => resolve(e ? e.code : 'ok')));
+  test('ตรงกับ Host ของคำขอ → ผ่าน · เว็บอื่น → ORIGIN_REJECTED · ปิด sameHost = แบบเดิม', async () => {
+    const g = createOriginGuard(['https://a.vercel.app'], { sameHost: true });
+    assert.equal(await call(g, 'https://dexsin-sneaker.vercel.app', 'dexsin-sneaker.vercel.app'), 'ok');
+    assert.equal(await call(g, 'https://evil.example', 'dexsin-sneaker.vercel.app'), 'ORIGIN_REJECTED');
+    assert.equal(await call(g, 'http://dexsin-sneaker.vercel.app', 'dexsin-sneaker.vercel.app'), 'ORIGIN_REJECTED', 'ต้องเป็น https');
+    assert.equal(await call(createOriginGuard(['https://a.vercel.app']), 'https://b.vercel.app', 'b.vercel.app'), 'ORIGIN_REJECTED');
+  });
+});
+
 describe('ค่าตั้งเมื่อรันบน Vercel', () => {
   const run = (extra) => {
     const env = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, DX_ENV_FILE: 'none', JWT_SECRET: 'x'.repeat(48), ...extra };

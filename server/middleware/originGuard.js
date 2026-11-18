@@ -16,14 +16,20 @@ const AppError = require('../utils/AppError');
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-function createOriginGuard(allowedOrigins) {
+/**
+ * @param {string[]} allowedOrigins
+ * @param {{ sameHost?: boolean }} [options]  sameHost = ยอมรับ origin ที่ตรงกับ https://<Host ของคำขอนี้> ด้วย
+ *   (Vercel: เว็บมีหลายโดเมน *.vercel.app — browser ส่ง Host จริงเสมอ เว็บอื่นจึงปลอมให้ตรงไม่ได้ = ยังกัน CSRF)
+ */
+function createOriginGuard(allowedOrigins, { sameHost = false } = {}) {
   const allowed = new Set(allowedOrigins);
+  const ok = (origin, req) => allowed.has(origin) || (sameHost && Boolean(req.get('host')) && origin === `https://${req.get('host')}`);
   return function originGuard(req, res, next) {
     if (SAFE_METHODS.has(req.method)) return next();
 
     const origin = req.get('origin');
     if (origin) {
-      if (origin === 'null' || !allowed.has(origin)) {
+      if (origin === 'null' || !ok(origin, req)) {
         return next(AppError.forbidden('คำขอนี้ไม่ได้มาจากเว็บไซต์ Dexsin Sneaker', 'ORIGIN_REJECTED'));
       }
       return next();
@@ -37,7 +43,7 @@ function createOriginGuard(allowedOrigins) {
       } catch {
         refOrigin = null;
       }
-      if (!refOrigin || !allowed.has(refOrigin)) {
+      if (!refOrigin || !ok(refOrigin, req)) {
         return next(AppError.forbidden('คำขอนี้ไม่ได้มาจากเว็บไซต์ Dexsin Sneaker', 'ORIGIN_REJECTED'));
       }
     }

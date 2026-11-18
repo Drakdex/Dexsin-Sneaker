@@ -59,7 +59,22 @@ function parseUrl(s) {
   } catch { return null; }
 }
 
+/** อ่านค่าใน .env.tidb เดิม (ใช้เป็นค่าเริ่มต้น — รันซ้ำแค่เปลี่ยนรหัสผ่านก็กด Enter ผ่านช่องอื่นได้) */
+function readEnvFile(file) {
+  if (!fs.existsSync(file)) return {};
+  const out = {};
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const m = /^([A-Z0-9_]+)=(.*)$/.exec(line);
+    if (!m) continue;
+    let v = m[2].trim();
+    if (/^(['"`]).*\1$/.test(v)) v = v.slice(1, -1);
+    out[m[1]] = v;
+  }
+  return out;
+}
+
 function baseContent() {
+  if (fs.existsSync(TARGET)) return { content: fs.readFileSync(TARGET, 'utf8'), from: '.env.tidb เดิม' };
   const env = path.join(ROOT, '.env');
   if (fs.existsSync(env)) return { content: fs.readFileSync(env, 'utf8'), from: '.env' };
   const example = fs.readFileSync(path.join(ROOT, '.env.example'), 'utf8')
@@ -78,12 +93,13 @@ async function main() {
     const a = (await rl.question(`${q}${def ? c.dim(` [${def}]`) : ''}: `)).trim();
     return a || def || '';
   };
+  const prev = readEnvFile(TARGET);
   try {
     if (fs.existsSync(TARGET)) {
-      const a = await ask(c.warn('มี .env.tidb อยู่แล้ว — เขียนทับ? (y/n)'), 'n');
+      const a = await ask(c.warn('มี .env.tidb อยู่แล้ว — แก้ค่า? (y/n) · ช่องที่มีค่าเดิมกด Enter เพื่อใช้ค่าเดิม'), 'n');
       if (!/^y/i.test(a)) { console.log('ยกเลิก — ไม่ได้แก้ไฟล์'); return; }
     }
-    let host = await ask('HOST (เช่น gateway01.ap-southeast-1.prod.aws.tidbcloud.com)');
+    let host = await ask('HOST (เช่น gateway01.ap-southeast-1.prod.aws.tidbcloud.com)', prev.DB_ENGINE === 'tidb' ? prev.DB_HOST : '');
     const fromUrl = parseUrl(host);
     let port; let user; let password; let database;
     if (fromUrl) {
@@ -92,11 +108,16 @@ async function main() {
       if (!password) password = await ask('PASSWORD');
       database = database && database !== 'test' ? database : await ask('ชื่อฐานข้อมูล', 'dexsin_sneaker');
     } else {
-      port = await ask('PORT', '4000');
-      user = await ask('USERNAME (เช่น 2abcdEFGh.root)');
-      password = await ask('PASSWORD');
-      database = await ask('ชื่อฐานข้อมูล', 'dexsin_sneaker');
+      const same = prev.DB_ENGINE === 'tidb';
+      port = await ask('PORT', (same && prev.DB_PORT) || '4000');
+      user = await ask('USERNAME (เช่น 2abcdEFGh.root)', same ? prev.DB_USER : '');
+      password = await ask('PASSWORD (รหัสใหม่ที่ Generate — ไม่แสดงค่าเดิม)');
+      database = await ask('ชื่อฐานข้อมูล', (same && prev.DB_NAME && prev.DB_NAME !== 'sys') ? prev.DB_NAME : 'dexsin_sneaker');
     }
+    // Vercel Blob (ขั้น V2) — ไม่บังคับ: ใส่แล้วเครื่องนี้จะเก็บไฟล์อัปโหลดใน Blob เหมือนบน Vercel
+    const blobPrev = prev.BLOB_READ_WRITE_TOKEN || '';
+    let blobToken = await ask(`BLOB_READ_WRITE_TOKEN (ไม่บังคับ — กด Enter ${blobPrev ? 'เพื่อใช้ค่าเดิม' : 'เพื่อข้าม'})`, blobPrev ? `${blobPrev.slice(0, 18)}…` : '');
+    if (blobPrev && blobToken === `${blobPrev.slice(0, 18)}…`) blobToken = blobPrev;
 
     const problems = [];
     if (!host || /^(localhost|127\.|::1$|0\.0\.0\.0)/i.test(host)) problems.push('HOST ต้องเป็นของ TiDB Cloud (ไม่ใช่เครื่องตัวเอง — นั่นคือ XAMPP)');
@@ -127,8 +148,10 @@ async function main() {
     }
 
     const { content, from } = baseContent();
+    if (blobToken && !/^vercel_blob_rw_/.test(blobToken)) console.log(c.warn('  ⚠ token ของ Blob ควรขึ้นต้นด้วย vercel_blob_rw_ — ตรวจว่าคัดลอกครบ'));
     const out = setKeys(content, {
       DB_ENGINE: 'tidb', DB_HOST: host, DB_PORT: port, DB_USER: user, DB_PASSWORD: password, DB_NAME: database, DB_SSL: 'true',
+      ...(blobToken ? { STORAGE_DRIVER: 'blob', BLOB_READ_WRITE_TOKEN: blobToken } : {}),
     });
     fs.writeFileSync(TARGET, out, { mode: 0o600 });
     console.log(c.ok(`\n✔ เขียน .env.tidb แล้ว`) + c.dim(` (ค่าอื่นคัดลอกจาก ${from})`));
@@ -139,6 +162,7 @@ async function main() {
     console.log('  npm run db:check');
     console.log('  npm run test:integration');
     console.log('  npm run test:stock-race');
+    if (blobToken) console.log('  npm run check:blob');
     console.log('  set DX_ENV_FILE=');
   } finally {
     rl.close();
@@ -152,4 +176,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { envValue, setKeys, parseUrl };
+module.exports = { envValue, setKeys, parseUrl, readEnvFile };

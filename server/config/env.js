@@ -126,6 +126,17 @@ const MAIL_FROM = str('MAIL_FROM', '');
 if (SMTP_HOST && !MAIL_FROM) problems.push('ตั้ง SMTP_HOST แล้วต้องตั้ง MAIL_FROM ด้วย เช่น "Dexsin Sneaker <no-reply@ร้านของคุณ.com>"');
 if (MAIL_FROM && !/<?[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+>?\s*$/.test(MAIL_FROM)) problems.push(`MAIL_FROM ต้องมีอีเมลผู้ส่ง (ได้รับ "${MAIL_FROM}")`);
 
+// --- ที่เก็บไฟล์อัปโหลด — local (ดิสก์) · blob (Vercel Blob: ค่าเริ่มต้นเมื่อรันบน Vercel) — server/services/file-store.js
+const STORAGE_DRIVER = str('STORAGE_DRIVER', env.VERCEL ? 'blob' : 'local').toLowerCase();
+if (!['local', 'blob'].includes(STORAGE_DRIVER)) problems.push(`STORAGE_DRIVER ต้องเป็น local หรือ blob (ได้รับ "${STORAGE_DRIVER}")`);
+const BLOB_READ_WRITE_TOKEN = str('BLOB_READ_WRITE_TOKEN', '');
+if (STORAGE_DRIVER === 'blob' && !BLOB_READ_WRITE_TOKEN) {
+  problems.push('STORAGE_DRIVER=blob ต้องตั้ง BLOB_READ_WRITE_TOKEN (Vercel → Storage → Blob store แบบ Private → ผูกกับโปรเจกต์)');
+}
+if (env.VERCEL && STORAGE_DRIVER === 'local') {
+  problems.push('รันบน Vercel แต่ STORAGE_DRIVER=local — ไฟล์ที่อัปโหลดจะหายเมื่อ function จบ ให้ใช้ blob');
+}
+
 const extraOrigins = str('CORS_EXTRA_ORIGINS', '')
   ? str('CORS_EXTRA_ORIGINS', '').split(',').map((s) => s.trim()).filter(Boolean)
   : [];
@@ -204,11 +215,14 @@ const config = Object.freeze({
     replyTo: str('MAIL_REPLY_TO', ''),
   }),
   upload: Object.freeze({
-    maxFileSizeBytes: int('UPLOAD_MAX_MB', 5, { min: 1, max: 20 }) * 1024 * 1024,
+    // Vercel รับ body ของคำขอได้ไม่เกิน 4.5 MB → ค่าเริ่มต้นบน Vercel = 4 MB (ไฟล์ใหญ่กว่านี้ Vercel ตัดทิ้งก่อนถึง server)
+    maxFileSizeBytes: int('UPLOAD_MAX_MB', env.VERCEL ? 4 : 5, { min: 1, max: 20 }) * 1024 * 1024,
     /** ไฟล์เพลง Intro (MP3/M4A/OGG/WAV) — ใหญ่กว่ารูป */
-    maxAudioBytes: int('AUDIO_MAX_MB', 15, { min: 1, max: 50 }) * 1024 * 1024,
+    maxAudioBytes: int('AUDIO_MAX_MB', env.VERCEL ? 4 : 15, { min: 1, max: 50 }) * 1024 * 1024,
     publicDir: path.join(ROOT_DIR, 'uploads'),
     privateDir: path.join(ROOT_DIR, 'storage', 'private'),
+    storage: STORAGE_DRIVER,
+    blobToken: BLOB_READ_WRITE_TOKEN,
   }),
   paths: Object.freeze({
     publicDir: path.join(ROOT_DIR, 'public'),

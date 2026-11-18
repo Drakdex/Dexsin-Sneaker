@@ -44,14 +44,14 @@ const AppError = require('../../utils/AppError');
 const promptpay = require('../../utils/promptpay');
 const { sendQrSvg } = require('../../controllers/commerce.controller');
 
-/** ค่าเริ่มต้น: path ใน storage/private ผ่าน resolveStoredPath (กัน path traversal) */
-const defaultPrivatePath = (rel) => require('../../middleware/upload').resolveStoredPath(rel, 'private');
+/** ค่าเริ่มต้น: เปิดสลิปจากที่เก็บไฟล์ (storage/private บนดิสก์ หรือ private/ ใน Vercel Blob) — กัน path traversal ใน file-store */
+const defaultOpenPrivate = (rel) => require('../../middleware/upload').openStoredFile(rel, 'private');
 const defaultUpload = (opts) => require('../../middleware/upload').uploadImages(opts);
 const defaultUploadAudio = (opts) => require('../../middleware/upload').uploadAudio(opts);
 const defaultRemove = (rel, visibility) => require('../../middleware/upload').removeStoredFile(rel, visibility);
 
 function createAdminRouter({
-  db, auth, checkout = null, bookings = null, settings = async () => ({}), privateFilePath = defaultPrivatePath,
+  db, auth, checkout = null, bookings = null, settings = async () => ({}), privateFilePath = null, openPrivateFile = defaultOpenPrivate,
   uploadImages = defaultUpload, uploadAudio = defaultUploadAudio, removeFile = defaultRemove, timezone = '+07:00', notifier = null,
 }) {
   if (!auth) throw new Error('createAdminRouter: ต้องระบุ auth (requireAdmin)');
@@ -69,6 +69,7 @@ function createAdminRouter({
   const orders = createAdminOrdersController({
     orders: createAdminOrdersService({ db, checkout, audit, settings, timezone }),
     privateFilePath,
+    openPrivateFile,
     notifier,
   });
   const order = validate({ params: V.orderParams });

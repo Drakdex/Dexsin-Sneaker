@@ -69,16 +69,21 @@ app.use('/api/v1', apiRoutes);
 app.use('/api', apiNotFound);
 
 // ---- Static files ---------------------------------------------------------------
-// รูปที่อัปโหลด (เฉพาะ public) — สลิปโอนเงินอยู่ storage/private ไม่ถูกเปิดผ่านเส้นทางนี้
-app.use('/uploads', express.static(config.upload.publicDir, {
-  dotfiles: 'deny',
-  index: false,
-  maxAge: config.isProduction ? '7d' : 0,
-  setHeaders(res) {
-    res.set('X-Content-Type-Options', 'nosniff');
-    res.set('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'");
-  },
-}));
+// รูป/เพลงที่อัปโหลด (เฉพาะ public) — สลิปโอนเงินอยู่ชั้น private ไม่ถูกเปิดผ่านเส้นทางนี้
+const UPLOAD_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
+};
+if (config.upload.storage === 'local') {
+  app.use('/uploads', express.static(config.upload.publicDir, {
+    dotfiles: 'deny',
+    index: false,
+    maxAge: config.isProduction ? '7d' : 0,
+    setHeaders(res) { res.set(UPLOAD_HEADERS); },
+  }));
+} else {
+  app.use('/uploads', require('./middleware/serve-uploads')({ headers: UPLOAD_HEADERS, maxAgeSeconds: config.isProduction ? 7 * 86400 : 0 }));
+}
 
 // Frontend (HTML/CSS/JS) — /about → public/about.html
 app.use(express.static(config.paths.publicDir, {

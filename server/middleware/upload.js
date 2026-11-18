@@ -20,7 +20,6 @@
  *   service ต้องบันทึกลงตาราง media_files และเรียก removeStoredFile() ถ้าบันทึก DB ไม่สำเร็จ
  */
 
-const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const multer = require('multer');
@@ -29,6 +28,12 @@ const config = require('../config/env');
 const AppError = require('../utils/AppError');
 const { detectImageType, readImageSize, detectAudioType } = require('../utils/fileType');
 const { UPLOAD_IMAGE_TYPES, MEDIA_CONTEXTS } = require('../config/constants');
+const { getFileStore } = require('../services/file-store'); // ดิสก์ (XAMPP) หรือ Vercel Blob — ตาม STORAGE_DRIVER
+
+/** โฟลเดอร์ย่อยตามชนิด/ปี/เดือน เช่น product/2026/11 (ใช้ / เสมอ — เป็น path ใน DB และ key ของ Blob) */
+function subDirFor(context, now = new Date()) {
+  return [context, String(now.getFullYear()), String(now.getMonth() + 1).padStart(2, '0')].join('/');
+}
 
 const PRIVATE_CONTEXTS = new Set(['payment_slip']);
 
@@ -49,12 +54,13 @@ function resolveStoredPath(filePath, visibility = 'public') {
   return absolute;
 }
 
+/** ลบไฟล์ที่อัปโหลด (ดิสก์หรือ Blob) — ไม่มีไฟล์ = false · path ผิดรูป = INVALID_FILE_PATH */
 async function removeStoredFile(filePath, visibility = 'public') {
+  if (getFileStore().driver === 'local') resolveStoredPath(filePath, visibility); // ตรวจ traversal แบบเดิม (AppError 400)
   try {
-    await fs.unlink(resolveStoredPath(filePath, visibility));
-    return true;
+    return await getFileStore().remove(filePath, visibility);
   } catch (error) {
-    if (error.code === 'ENOENT') return false;
+    if (error.code === 'INVALID_FILE_PATH') throw AppError.badRequest('ตำแหน่งไฟล์ไม่ถูกต้อง', undefined, 'INVALID_FILE_PATH');
     throw error;
   }
 }
@@ -97,13 +103,11 @@ function uploadImages({ context, field = 'image', maxFiles = 1, required = true 
       return next();
     }
 
-    const now = new Date();
-    const subDir = path.join(context, String(now.getFullYear()), String(now.getMonth() + 1).padStart(2, '0'));
-    const absoluteDir = path.join(baseDirFor(visibility), subDir);
+    const subDir = subDirFor(context);
+    const store = getFileStore();
     const saved = [];
 
     try {
-      await fs.mkdir(absoluteDir, { recursive: true });
       for (const file of incoming) {
         const detected = detectImageType(file.buffer);
         if (!detected || detected.mime !== file.mimetype) {
@@ -113,9 +117,8 @@ function uploadImages({ context, field = 'image', maxFiles = 1, required = true 
         if (size && (size.width > 8000 || size.height > 8000)) {
           throw new AppError(400, 'IMAGE_TOO_LARGE', 'ขนาดภาพต้องไม่เกิน 8000 x 8000 พิกเซล');
         }
-        const fileName = `${crypto.randomUUID()}.${detected.ext}`;
-        const relativePath = path.join(subDir, fileName).split(path.sep).join('/');
-        await fs.writeFile(path.join(absoluteDir, fileName), file.buffer, { flag: 'wx' });
+        const relativePath = `${subDir}/${crypto.randomUUID()}.${detected.ext}`;
+        await store.write(relativePath, file.buffer, { visibility, contentType: detected.mime });
         saved.push({
           context,
           visibility,
@@ -173,14 +176,9 @@ function uploadAudio({ context = 'page', field = 'audio' } = {}) {
     if (!file) return next(AppError.badRequest('กรุณาเลือกไฟล์เพลง', undefined, 'FILE_REQUIRED'));
     const detected = detectAudioType(file.buffer);
     if (!detected) return next(new AppError(415, 'FILE_CONTENT_MISMATCH', `ไฟล์ "${path.basename(file.originalname)}" ไม่ใช่ไฟล์เพลง MP3, M4A, OGG หรือ WAV ที่ถูกต้อง`));
-    const now = new Date();
-    const subDir = path.join(context, String(now.getFullYear()), String(now.getMonth() + 1).padStart(2, '0'));
-    const absoluteDir = path.join(baseDirFor('public'), subDir);
-    const fileName = `${crypto.randomUUID()}.${detected.ext}`;
-    const relativePath = path.join(subDir, fileName).split(path.sep).join('/');
+    const relativePath = `${subDirFor(context)}/${crypto.randomUUID()}.${detected.ext}`;
     try {
-      await fs.mkdir(absoluteDir, { recursive: true });
-      await fs.writeFile(path.join(absoluteDir, fileName), file.buffer, { flag: 'wx' });
+      await getFileStore().write(relativePath, file.buffer, { visibility: 'public', contentType: detected.mime });
     } catch (error) {
       return next(error);
     }
@@ -195,4 +193,14 @@ function uploadAudio({ context = 'page', field = 'audio' } = {}) {
   return [receive, persist];
 }
 
-module.exports = { uploadImages, uploadAudio, removeStoredFile, resolveStoredPath };
+/** เปิดไฟล์ที่อัปโหลดเพื่อส่งต่อให้เบราว์เซอร์ (ดิสก์หรือ Blob) → null ถ้าไม่มี */
+async function openStoredFile(filePath, visibility = 'public', opts) {
+  try {
+    return await getFileStore().open(filePath, visibility, opts);
+  } catch (error) {
+    if (error.code === 'INVALID_FILE_PATH') throw AppError.badRequest('ตำแหน่งไฟล์ไม่ถูกต้อง', undefined, 'INVALID_FILE_PATH');
+    throw error;
+  }
+}
+
+module.exports = { uploadImages, uploadAudio, removeStoredFile, resolveStoredPath, openStoredFile };

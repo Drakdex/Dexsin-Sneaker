@@ -22,10 +22,11 @@ const { crossCheckDateRange } = require('../../validators/admin');
 
 /**
  * @param {{ orders: object, privateFilePath: (relPath: string) => string, notifier?: object|null }} deps
- *   privateFilePath — แปลง path ใน DB เป็น path จริงใน storage/private (production: resolveStoredPath กัน path traversal)
+ *   openPrivateFile — เปิดสลิปจากที่เก็บไฟล์ (ค่าเริ่มต้น: file-store — ดิสก์หรือ Vercel Blob)
+ *   privateFilePath — (ไม่บังคับ) แปลง path ใน DB เป็น path บนดิสก์ตรง ๆ — ใช้ใน preview/ทดสอบ
  *   notifier — (11.1) แจ้งลูกค้าทางอีเมลหลัง commit · ไม่รอผล (อีเมลช้า/ล้มไม่กระทบผู้ดูแล)
  */
-function createAdminOrdersController({ orders, privateFilePath, notifier = null }) {
+function createAdminOrdersController({ orders, privateFilePath = null, openPrivateFile = null, notifier = null }) {
   const no = (req) => req.valid.params.orderNumber;
   const notify = (orderNumber, event, extra) => { if (notifier) notifier.order(orderNumber, event, extra).catch(() => {}); };
   return {
@@ -69,22 +70,31 @@ function createAdminOrdersController({ orders, privateFilePath, notifier = null 
       const file = await orders.slipFile(id);
       const ext = UPLOAD_IMAGE_TYPES[file.mimeType];
       if (!ext) throw AppError.notFound('ไม่พบหลักฐานการโอนของรายการนี้', 'SLIP_NOT_FOUND');
-      const absolute = privateFilePath(file.filePath);
-      await new Promise((resolve, reject) => {
-        const stream = fs.createReadStream(absolute);
-        stream.on('error', (error) => reject(error.code === 'ENOENT'
-          ? AppError.notFound('ไฟล์หลักฐานการโอนไม่อยู่ในที่เก็บแล้ว', 'SLIP_FILE_MISSING') : error));
-        stream.on('open', () => {
-          res.set({
-            'Content-Type': file.mimeType,
-            'Content-Disposition': `inline; filename="slip-${id}.${ext}"`,
-            'Cache-Control': 'no-store, private',
-            'X-Content-Type-Options': 'nosniff',
-            'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
-          });
-          stream.pipe(res);
-          stream.on('end', resolve);
+      const missing = () => AppError.notFound('ไฟล์หลักฐานการโอนไม่อยู่ในที่เก็บแล้ว', 'SLIP_FILE_MISSING');
+      let stream;
+      if (privateFilePath) {
+        // ระบุ path บนดิสก์ตรง (preview / ทดสอบ)
+        stream = fs.createReadStream(privateFilePath(file.filePath));
+        await new Promise((resolve, reject) => {
+          stream.once('open', resolve);
+          stream.once('error', (error) => reject(error.code === 'ENOENT' ? missing() : error));
         });
+      } else {
+        const opened = await openPrivateFile(file.filePath); // ดิสก์ (XAMPP) หรือ Vercel Blob
+        if (!opened) throw missing();
+        stream = opened.stream;
+      }
+      res.set({
+        'Content-Type': file.mimeType,
+        'Content-Disposition': `inline; filename="slip-${id}.${ext}"`,
+        'Cache-Control': 'no-store, private',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
+      });
+      await new Promise((resolve, reject) => {
+        stream.on('error', reject);
+        stream.on('end', resolve);
+        stream.pipe(res);
       });
     },
   };

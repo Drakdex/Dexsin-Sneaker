@@ -110,6 +110,10 @@ describe('ค่าเชื่อมต่อฐานข้อมูล: MySQL
     assert.deepEqual(parseUrl('mysql://2abc.root:S3cr%23t@gateway01.ap.prod.aws.tidbcloud.com:4000/test'),
       { host: 'gateway01.ap.prod.aws.tidbcloud.com', port: '4000', user: '2abc.root', password: 'S3cr#t', database: 'test' });
     assert.equal(parseUrl('gateway01.tidbcloud.com'), null);
+    // รันซ้ำ: อ่านค่าเดิมเป็นค่าเริ่มต้น (รวมรหัสที่ใส่เครื่องหมายคำพูด)
+    const { readEnvFile } = require('../../scripts/setup-tidb');
+    assert.deepEqual(readEnvFile(path.join(dir, '.env.x')).DB_PASSWORD, pw);
+    assert.deepEqual(readEnvFile(path.join(dir, 'none')), {});
   });
 
   test('อ่านเวอร์ชัน: MySQL / MariaDB / TiDB Cloud', () => {

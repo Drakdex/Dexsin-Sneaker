@@ -199,7 +199,7 @@ function groupForm(g) {
 }
 
 const AUDIO_EXT = /\.(mp3|m4a|ogg|oga|wav)$/i;
-const AUDIO_MAX = 15 * 1024 * 1024; // ตรงกับ AUDIO_MAX_MB ค่าเริ่มต้น (server ตรวจซ้ำเสมอ)
+let AUDIO_MAX = 15 * 1024 * 1024; // ค่าจริงมาจาก server (data.limits) — บน Vercel 4 MB · server ตรวจซ้ำเสมอ
 const mb = (n) => `${(n / 1024 / 1024).toFixed(n >= 10 * 1024 * 1024 ? 0 : 1)} MB`;
 
 /** เพลง Intro: ฟังตัวอย่าง · อัปโหลด/เปลี่ยน · ลบ (ไฟล์ตรวจชนิดจากเนื้อไฟล์ที่ server) */
@@ -353,6 +353,7 @@ function draw(data) {
   items = new Map(data.items.map((i) => [i.key, i]));
   paymentQr = data.paymentQr || null;
   introMusic = data.introMusic || null;
+  if (data.limits && data.limits.audioBytes) AUDIO_MAX = data.limits.audioBytes;
   drawStatus(data.status);
   render(qs('[data-st-groups]'), h('nav', { class: 'adm-tabs adm-settings__nav', 'aria-label': 'หมวดการตั้งค่า' }, GROUPS.map((g) => h('a', { href: `#g-${g.id}` }, g.title))), GROUPS.map(groupForm));
 }

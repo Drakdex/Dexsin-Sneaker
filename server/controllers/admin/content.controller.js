@@ -25,7 +25,12 @@ function createAdminContentController({ settings, about, removeFile = async () =
     }
   }
   return {
-    async settings(req, res) { return ok(res, await settings.list()); },
+    async settings(req, res) {
+      // ขนาดไฟล์สูงสุดจริงของ server (บน Vercel เล็กกว่าบนเครื่อง) — ให้หน้าตั้งค่าตรวจก่อนส่งได้ตรงกัน
+      const { upload } = require('../../config/env');
+      const limits = { imageBytes: upload.maxFileSizeBytes, audioBytes: upload.maxAudioBytes };
+      return ok(res, { ...(await settings.list()), limits });
+    },
     async updateSettings(req, res) {
       const values = req.body && typeof req.body.values === 'object' ? req.body.values : null;
       return ok(res, await settings.update({ values, confirmDisableDemo: body(req).confirmDisableDemo }, actor(req)));

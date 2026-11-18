@@ -14,15 +14,10 @@
 const mysql = require('mysql2/promise');
 const config = require('./env');
 const { DB_SQL_MODE: SQL_MODE } = require('./constants');
+const { connectionOptions, sessionStatements } = require('./db-options');
 
 const pool = mysql.createPool({
-  host: config.db.host,
-  port: config.db.port,
-  user: config.db.user,
-  password: config.db.password,
-  database: config.db.database,
-  charset: 'utf8mb4',
-  timezone: config.db.timezone,
+  ...connectionOptions(config.db), // host/port/user/… + TLS เมื่อ DB_SSL (TiDB Cloud)
   waitForConnections: true,
   connectionLimit: config.db.connectionLimit,
   queueLimit: 0,
@@ -35,14 +30,14 @@ const pool = mysql.createPool({
   namedPlaceholders: false,
 });
 
-// ตั้งค่า session ทุก connection ใหม่: timezone ร้าน + strict mode
+// ตั้งค่า session ทุก connection ใหม่: timezone ร้าน + strict mode (+ READ COMMITTED บน TiDB — ดู db-options.js)
+// คำสั่งเข้าคิวของ connection ก่อนคำสั่งของแอปเสมอ
 pool.on('connection', (connection) => {
-  connection.query('SET time_zone = ?', [config.db.timezone], (err) => {
-    if (err) console.error('[db] cannot set time_zone:', err.message);
-  });
-  connection.query('SET SESSION sql_mode = ?', [SQL_MODE], (err) => {
-    if (err) console.error('[db] cannot set sql_mode:', err.message);
-  });
+  for (const [sql, params] of sessionStatements(config.db, SQL_MODE)) {
+    connection.query(sql, params, (err) => {
+      if (err) console.error(`[db] ตั้งค่า session ไม่สำเร็จ (${sql}):`, err.message);
+    });
+  }
 });
 
 /**

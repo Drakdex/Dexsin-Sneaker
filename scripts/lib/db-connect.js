@@ -10,6 +10,7 @@
 const mysql = require('mysql2/promise');
 const config = require('../../server/config/env');
 const { DB_SQL_MODE } = require('../../server/config/constants');
+const { connectionOptions, sessionStatements, parseServerVersion } = require('../../server/config/db-options');
 
 /**
  * @param {{ withDatabase?: boolean }} [options]
@@ -17,22 +18,11 @@ const { DB_SQL_MODE } = require('../../server/config/constants');
 async function connect({ withDatabase = true } = {}) {
   let connection;
   try {
-    connection = await mysql.createConnection({
-      host: config.db.host,
-      port: config.db.port,
-      user: config.db.user,
-      password: config.db.password,
-      database: withDatabase ? config.db.database : undefined,
-      charset: 'utf8mb4',
-      timezone: config.db.timezone,
-      decimalNumbers: true,
-      multipleStatements: false,
-    });
+    connection = await mysql.createConnection(connectionOptions(config.db, { withDatabase }));
   } catch (error) {
     throw explainConnectionError(error);
   }
-  await connection.query('SET time_zone = ?', [config.db.timezone]);
-  await connection.query('SET SESSION sql_mode = ?', [DB_SQL_MODE]);
+  for (const [sql, params] of sessionStatements(config.db, DB_SQL_MODE)) await connection.query(sql, params);
   return connection;
 }
 
@@ -42,27 +32,21 @@ function explainConnectionError(error) {
     ER_ACCESS_DENIED_ERROR: `ชื่อผู้ใช้หรือรหัสผ่าน MySQL ไม่ถูกต้อง (DB_USER="${config.db.user}") — ตรวจไฟล์ .env`,
     ER_BAD_DB_ERROR: `ไม่พบฐานข้อมูล "${config.db.database}" — รัน npm run db:init ก่อน`,
     ENOTFOUND: `ไม่พบโฮสต์ "${config.db.host}" — ตรวจ DB_HOST ในไฟล์ .env`,
+    ER_SECURE_TRANSPORT_REQUIRED: 'ฐานข้อมูลนี้บังคับเชื่อมต่อแบบเข้ารหัส — ตั้ง DB_SSL=true (TiDB Cloud: DB_ENGINE=tidb เปิดให้เอง)',
   };
+  if (!hints[error.code] && /insecure transport|SSL|TLS|certificate/i.test(error.message || '')) {
+    hints[error.code] = `เชื่อมต่อแบบเข้ารหัสไม่สำเร็จ: ${error.message} — ตรวจ DB_SSL / DB_SSL_CA`;
+  }
   const wrapped = new Error(hints[error.code] || `เชื่อมต่อ MySQL ไม่สำเร็จ: ${error.message}`);
   wrapped.code = error.code;
   wrapped.cause = error;
   return wrapped;
 }
 
-/** ข้อมูลเวอร์ชันเซิร์ฟเวอร์ และตรวจว่ารองรับ CHECK constraint */
+/** ข้อมูลเวอร์ชันเซิร์ฟเวอร์ และตรวจว่ารองรับ (MySQL 8.0.16+ / MariaDB 10.4+ / TiDB 7.5+) */
 async function serverInfo(connection) {
   const [[row]] = await connection.query('SELECT VERSION() AS version');
-  const version = String(row.version);
-  const isMariaDb = /mariadb/i.test(version);
-  const [major, minor, patch] = version.split(/[.-]/).map((n) => parseInt(n, 10));
-  const num = major * 10000 + minor * 100 + (patch || 0);
-  const supported = isMariaDb ? num >= 100400 : num >= 80016;
-  return {
-    version,
-    flavor: isMariaDb ? 'MariaDB' : 'MySQL',
-    supported,
-    requirement: isMariaDb ? 'MariaDB 10.4 ขึ้นไป' : 'MySQL 8.0.16 ขึ้นไป',
-  };
+  return parseServerVersion(row.version);
 }
 
 async function tableExists(connection, name) {

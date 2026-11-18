@@ -135,6 +135,13 @@ Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้�
 - ทดสอบ: unit **439/439** (+7 `tests/unit/intro-music.test.js`) · เบราว์เซอร์ preview + Edge **26/26** (อัปโหลด WAV / ปฏิเสธไฟล์ปลอม / ความดัง / เล่นเอง+เฟดขึ้นถึงค่าที่ตั้ง / ปิด-เปิดเสียง + จำค่า / ENTER → ความดัง 0.5 → 0.36 → 0.24 → 0.15 → 0.08 → 0.03 → 0 ใน 0.9 วินาที / /home ไม่มีเสียง / ถูกบล็อก → แตะแล้วเล่น / มือถือไม่ทับ / ลบเพลง → ไม่มีปุ่ม / axe 0 / ไม่มี JS error)
 - ข้อจำกัด: iOS Safari ตั้ง volume จากเว็บไม่ได้ → เสียงหยุดทันทีตอนเปลี่ยนหน้าแทนการเฟด · **รอเจ้าของใส่ไฟล์เพลงที่มีสิทธิ์ใช้**
 
+### ขึ้นออนไลน์ด้วย Vercel + TiDB Cloud Starter (กรณีศึกษา · เริ่ม 19 พ.ย. 2026 · แบ่งขั้นย่อย หยุดรายงานทุกขั้น)
+- [x] **V1 ฐานข้อมูล TiDB + ไฟล์ .sql รวม** — `server/config/db-options.js`: `DB_ENGINE=mysql|tidb` · TiDB เปิด TLS (`DB_SSL`, `DB_SSL_CA`) + `tidb_txn_mode = pessimistic` + `READ COMMITTED` (TiDB REPEATABLE READ ใช้ snapshot ตั้งแต่ต้น transaction → ล็อกใน `locks.js` จะไม่กันการนับก่อนเพิ่ม) · ใช้ร่วมกันใน pool ของ server, สคริปต์ `db:*`, `test:stock-race` · ตรวจเวอร์ชันรู้จัก TiDB (7.5+) · `DX_ENV_FILE=.env.tidb` ใช้ไฟล์ค่าตั้งแยกโดยไม่แตะ `.env` ของ XAMPP · `npm run db:bundle` → `database/export/dexsin_sneaker_demo.sql` / `dexsin_sneaker.sql` · unit **447/447** (+8 `tests/unit/db-bundle.test.js`) · XAMPP ทำงานเหมือนเดิม (ค่าเริ่มต้น mysql)
+  - **รอเจ้าของ**: สร้าง TiDB Cloud Starter → `.env.tidb` → `db:init:demo` → `db:check` → `test:integration` → `test:stock-race` บน TiDB (คาดว่า [C] CHECK constraint ไม่ผ่าน — TiDB ไม่บังคับ CHECK เว้นแต่เปิด `tidb_enable_check_constraint`)
+- [ ] V2 ไฟล์อัปโหลด → Vercel Blob (สลิปแบบส่วนตัว)
+- [ ] V3 ตัวเริ่มต้นสำหรับ Vercel (Express) + Cron วันละครั้ง
+- [ ] V4 คู่มือ deploy ทีละขั้น + ทดสอบบน Vercel จริง
+
 ## สิ่งที่รอจากเจ้าของร้าน
 - รูปสินค้าจริง (ตอนนี้เป็นภาพวาดแทน ติดป้าย "ภาพตัวอย่าง")
 - โลโก้ไฟล์ vector ที่สะกดถูก (ไฟล์ปัจจุบันอ่านว่า "Snoaker")

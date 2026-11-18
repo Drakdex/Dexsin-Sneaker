@@ -1,0 +1,82 @@
+'use strict';
+
+/**
+ * tests/unit/db-bundle.test.js — ไฟล์ฐานข้อมูลรวม (npm run db:bundle) + ค่าเชื่อมต่อ MySQL/TiDB (server/config/db-options.js)
+ *   ไฟล์ใน database/export ต้องตรงกับต้นฉบับ (แก้ database/*.sql แล้วลืม bundle → test ล้ม)
+ *   ไฟล์รวมรันได้ทุกคำสั่ง และได้ข้อมูลเท่ากับรัน schema + seed (+ demo) ทีละไฟล์ (ตัวจำลอง InnoDB บน node:sqlite)
+ */
+
+require('../helpers');
+const { test, describe } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { BUNDLES, buildBundle, OUT_DIR } = require('../../scripts/db-bundle');
+const { Engine } = require('../schema/lib/engine');
+const { connectionOptions, sessionStatements, parseServerVersion } = require('../../server/config/db-options');
+
+const DB_DIR = path.resolve(__dirname, '../../database');
+
+describe('ไฟล์ฐานข้อมูลรวม (database/export)', () => {
+  for (const b of BUNDLES) {
+    test(`${b.file}: ตรงกับต้นฉบับ (${b.parts.join(' + ')}) — ถ้าล้มให้รัน npm run db:bundle`, () => {
+      const file = path.join(OUT_DIR, b.file);
+      assert.ok(fs.existsSync(file), 'ยังไม่ได้ npm run db:bundle');
+      // git บน Windows (autocrlf) อาจแปลงเป็น CRLF ตอน checkout — เทียบเนื้อหาแบบไม่สนใจท้ายบรรทัด
+      assert.equal(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'), buildBundle(b));
+    });
+
+    test(`${b.file}: รันได้ทุกคำสั่ง · ข้อมูลเท่ากับรันทีละไฟล์ทุกตาราง`, () => {
+      const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'dx-bundle-')), b.file);
+      fs.writeFileSync(tmp, buildBundle(b));
+      const one = new Engine('bundle');
+      one.runFile(tmp);
+      const parts = new Engine('parts');
+      for (const p of b.parts) parts.runFile(path.join(DB_DIR, p));
+      assert.deepEqual(one.dump(), parts.dump());
+      assert.ok(one.one('SELECT COUNT(*) AS n FROM products').n > 0);
+      const orders = one.one('SELECT COUNT(*) AS n FROM orders').n;
+      assert.equal(orders > 0, b.parts.includes('demo.sql'), 'มีธุรกรรมตัวอย่างเฉพาะไฟล์ demo');
+    });
+  }
+
+  test('หัวไฟล์: เตือน DROP / ข้อมูลตัวอย่าง / รหัสบัญชีทดสอบ · ตั้ง time_zone ร้าน + sql_mode strict', () => {
+    const sql = buildBundle(BUNDLES[0]);
+    assert.match(sql, /ฐานข้อมูลว่าง/);
+    assert.match(sql, /ข้อมูลตัวอย่าง/);
+    assert.match(sql, /เปลี่ยนรหัสผ่าน/);
+    assert.match(sql, /SET time_zone = '\+07:00';/);
+    assert.match(sql, /SET SESSION sql_mode = 'STRICT_TRANS_TABLES,[^']*ONLY_FULL_GROUP_BY';/);
+    assert.doesNotMatch(sql, /CREATE DATABASE|USE `/, 'ผู้ใช้เลือกฐานข้อมูลเอง (โฮสต์ส่วนใหญ่ไม่ให้สร้าง database)');
+  });
+});
+
+describe('ค่าเชื่อมต่อฐานข้อมูล: MySQL (XAMPP) / TiDB Cloud', () => {
+  const base = { host: 'h', port: 4000, user: 'u', password: 'p', database: 'dexsin_sneaker', timezone: '+07:00' };
+
+  test('MySQL: ไม่มี TLS · session เดิม (time_zone + sql_mode) ไม่เปลี่ยน isolation', () => {
+    const o = connectionOptions({ ...base, engine: 'mysql', ssl: false });
+    assert.equal(o.ssl, undefined);
+    assert.equal(o.multipleStatements, false);
+    assert.equal(connectionOptions({ ...base, ssl: false }, { withDatabase: false }).database, undefined);
+    assert.deepEqual(sessionStatements({ ...base, engine: 'mysql' }, 'X').map(([s]) => s), ['SET time_zone = ?', 'SET SESSION sql_mode = ?']);
+  });
+
+  test('TiDB: TLS 1.2+ ตรวจใบรับรอง · pessimistic + READ COMMITTED (ล็อกใน locks.js ได้ผลเหมือน MySQL)', () => {
+    const o = connectionOptions({ ...base, engine: 'tidb', ssl: true });
+    assert.deepEqual(o.ssl, { minVersion: 'TLSv1.2', rejectUnauthorized: true });
+    const s = sessionStatements({ ...base, engine: 'tidb' }, 'X').map(([q]) => q);
+    assert.deepEqual(s.slice(-2), ["SET SESSION tidb_txn_mode = 'pessimistic'", "SET SESSION transaction_isolation = 'READ-COMMITTED'"]);
+  });
+
+  test('อ่านเวอร์ชัน: MySQL / MariaDB / TiDB Cloud', () => {
+    assert.deepEqual(['8.0.36', '8.0.15'].map((v) => parseServerVersion(v).supported), [true, false]);
+    assert.equal(parseServerVersion('10.11.16-MariaDB').flavor, 'MariaDB');
+    assert.equal(parseServerVersion('10.3.39-MariaDB').supported, false);
+    const t = parseServerVersion('8.0.11-TiDB-v7.5.6-serverless');
+    assert.deepEqual([t.flavor, t.supported], ['TiDB', true], 'เดิมอ่านเป็น MySQL 8.0.11 → ไม่รองรับ');
+    assert.equal(parseServerVersion('8.0.11-TiDB-v8.5.1').supported, true);
+    assert.equal(parseServerVersion('5.7.25-TiDB-v6.5.0').supported, false);
+  });
+});

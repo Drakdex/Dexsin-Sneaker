@@ -24,6 +24,7 @@
 const mysql = require('mysql2/promise');
 const { connect, config } = require('./lib/db-connect');
 const { DB_SQL_MODE } = require('../server/config/constants');
+const { connectionOptions, sessionStatements } = require('../server/config/db-options');
 const { hasFlag, c, banner } = require('./lib/cli');
 
 const STOCK = 3;
@@ -44,11 +45,10 @@ async function main() {
   }
 
   const admin = await connect();
-  const pool = mysql.createPool({
-    host: config.db.host, port: config.db.port, user: config.db.user, password: config.db.password,
-    database: config.db.database, charset: 'utf8mb4', connectionLimit: BUYERS, decimalNumbers: true,
+  const pool = mysql.createPool({ ...connectionOptions(config.db), connectionLimit: BUYERS }); // + TLS บน TiDB Cloud
+  pool.on('connection', (conn) => {
+    for (const [sql, params] of sessionStatements(config.db, DB_SQL_MODE)) conn.query(sql, params, () => {});
   });
-  pool.on('connection', (conn) => { conn.query('SET SESSION sql_mode = ?', [DB_SQL_MODE], () => {}); });
 
   const stamp = Date.now();
   let productId = null;

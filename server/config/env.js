@@ -14,7 +14,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
-const ENV_FILE = path.join(ROOT_DIR, '.env');
+// DX_ENV_FILE=.env.tidb → อ่านไฟล์ค่าตั้งอื่นแทน .env (เช่น ทดสอบกับ TiDB Cloud โดยไม่แตะค่าของ XAMPP)
+const ENV_FILE = path.resolve(ROOT_DIR, process.env.DX_ENV_FILE || '.env');
 
 if (fs.existsSync(ENV_FILE)) {
   if (typeof process.loadEnvFile !== 'function') {
@@ -77,6 +78,12 @@ const DB_TIMEZONE = str('DB_TIMEZONE', '+07:00');
 if (!/^[+-](0\d|1[0-4]):[0-5]\d$/.test(DB_TIMEZONE)) {
   problems.push(`DB_TIMEZONE ต้องอยู่ในรูปแบบ +07:00 (ได้รับ "${DB_TIMEZONE}")`);
 }
+// mysql = MySQL / MariaDB (XAMPP) · tidb = TiDB Cloud (ขึ้น Vercel) — รายละเอียดใน server/config/db-options.js
+const DB_ENGINE = str('DB_ENGINE', 'mysql').toLowerCase();
+if (!['mysql', 'tidb'].includes(DB_ENGINE)) problems.push(`DB_ENGINE ต้องเป็น mysql หรือ tidb (ได้รับ "${DB_ENGINE}")`);
+const DB_SSL = bool('DB_SSL', DB_ENGINE === 'tidb'); // TiDB Cloud บังคับ TLS
+const DB_SSL_CA = str('DB_SSL_CA', '');
+if (DB_SSL_CA && !fs.existsSync(path.resolve(ROOT_DIR, DB_SSL_CA))) problems.push(`ไม่พบไฟล์ DB_SSL_CA "${DB_SSL_CA}"`);
 
 // --- Auth -------------------------------------------------------------------
 const JWT_SECRET = str('JWT_SECRET', '');
@@ -153,6 +160,9 @@ const config = Object.freeze({
     database: DB_NAME,
     connectionLimit: int('DB_CONNECTION_LIMIT', 10, { min: 1, max: 100 }),
     timezone: DB_TIMEZONE,
+    engine: DB_ENGINE,
+    ssl: DB_SSL,
+    sslCa: DB_SSL_CA ? path.resolve(ROOT_DIR, DB_SSL_CA) : '',
   }),
   auth: Object.freeze({
     jwtSecret: JWT_SECRET,

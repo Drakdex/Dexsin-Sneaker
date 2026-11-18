@@ -53,6 +53,8 @@ function readSecurityHeaders() {
 function buildConfig(headers) {
   return {
     $schema: 'https://openapi.vercel.sh/vercel.json',
+    // function อยู่สิงคโปร์ ใกล้ TiDB (ap-southeast-1) — ค่าเริ่มต้น iad1 (สหรัฐฯ) ทำให้ทุก query ข้ามมหาสมุทร
+    regions: ['sin1'],
     cleanUrls: true,
     headers: [{ source: '/(.*)', headers }],
     crons: [{ path: CRON_PATH, schedule: CRON_SCHEDULE }],

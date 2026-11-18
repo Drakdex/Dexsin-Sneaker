@@ -27,7 +27,7 @@ const multer = require('multer');
 
 const config = require('../config/env');
 const AppError = require('../utils/AppError');
-const { detectImageType, readImageSize } = require('../utils/fileType');
+const { detectImageType, readImageSize, detectAudioType } = require('../utils/fileType');
 const { UPLOAD_IMAGE_TYPES, MEDIA_CONTEXTS } = require('../config/constants');
 
 const PRIVATE_CONTEXTS = new Set(['payment_slip']);
@@ -140,4 +140,59 @@ function uploadImages({ context, field = 'image', maxFiles = 1, required = true 
   return [receive, persist];
 }
 
-module.exports = { uploadImages, removeStoredFile, resolveStoredPath };
+/**
+ * อัปโหลดไฟล์เสียง 1 ไฟล์ (เพลง Intro) — ขั้นตอนเดียวกับรูป: จำกัดขนาด (AUDIO_MAX_MB) → ตรวจ magic bytes
+ * → ตั้งชื่อสุ่ม → เก็บใน uploads/<context>/ปี/เดือน (สาธารณะ เพราะหน้า Intro ต้องเล่นได้)
+ * ไม่เชื่อ MIME จาก browser (Windows ส่ง audio/x-m4a, audio/mp3 ฯลฯ ต่างกันไป) — ใช้ชนิดที่ตรวจจากเนื้อไฟล์
+ */
+function uploadAudio({ context = 'page', field = 'audio' } = {}) {
+  if (!MEDIA_CONTEXTS.includes(context)) throw new Error(`Unknown media context: ${context}`);
+  const maxMb = Math.round(config.upload.maxAudioBytes / 1024 / 1024);
+  const receiver = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: config.upload.maxAudioBytes, files: 1, fields: 10, fieldSize: 10 * 1024 },
+    fileFilter(req, file, cb) {
+      if (!/^audio\//.test(file.mimetype) && file.mimetype !== 'application/octet-stream' && file.mimetype !== 'video/mp4') {
+        return cb(new AppError(415, 'UNSUPPORTED_FILE_TYPE', 'รองรับเฉพาะไฟล์เพลง MP3, M4A, OGG หรือ WAV'));
+      }
+      return cb(null, true);
+    },
+  }).single(field);
+
+  function receive(req, res, next) {
+    receiver(req, res, (err) => {
+      if (err && err.name === 'MulterError' && err.code === 'LIMIT_FILE_SIZE') {
+        return next(new AppError(413, 'FILE_TOO_LARGE', `ไฟล์เพลงต้องมีขนาดไม่เกิน ${maxMb} MB`));
+      }
+      return next(err);
+    });
+  }
+
+  async function persist(req, res, next) {
+    const file = req.file;
+    if (!file) return next(AppError.badRequest('กรุณาเลือกไฟล์เพลง', undefined, 'FILE_REQUIRED'));
+    const detected = detectAudioType(file.buffer);
+    if (!detected) return next(new AppError(415, 'FILE_CONTENT_MISMATCH', `ไฟล์ "${path.basename(file.originalname)}" ไม่ใช่ไฟล์เพลง MP3, M4A, OGG หรือ WAV ที่ถูกต้อง`));
+    const now = new Date();
+    const subDir = path.join(context, String(now.getFullYear()), String(now.getMonth() + 1).padStart(2, '0'));
+    const absoluteDir = path.join(baseDirFor('public'), subDir);
+    const fileName = `${crypto.randomUUID()}.${detected.ext}`;
+    const relativePath = path.join(subDir, fileName).split(path.sep).join('/');
+    try {
+      await fs.mkdir(absoluteDir, { recursive: true });
+      await fs.writeFile(path.join(absoluteDir, fileName), file.buffer, { flag: 'wx' });
+    } catch (error) {
+      return next(error);
+    }
+    req.uploadedFiles = [{
+      context, visibility: 'public', filePath: relativePath, publicUrl: `/uploads/${relativePath}`,
+      originalName: path.basename(file.originalname).slice(0, 255), mimeType: detected.mime, sizeBytes: file.size,
+      width: null, height: null, checksum: crypto.createHash('sha256').update(file.buffer).digest('hex'),
+    }];
+    return next();
+  }
+
+  return [receive, persist];
+}
+
+module.exports = { uploadImages, uploadAudio, removeStoredFile, resolveStoredPath };

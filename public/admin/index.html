@@ -35,23 +35,45 @@
     <nav class="adm-nav" id="adm-nav" aria-label="เมนูผู้ดูแล" data-admin-nav></nav>
     <p class="adm-gate" data-admin-gate role="status">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</p>
     <main id="main" class="adm-main" data-admin-main hidden>
-      <header class="adm-head">
+      <header class="adm-head adm-hero">
         <div>
-          <p class="ed-meta">แผงผู้ดูแล</p>
+          <p class="adm-hero__hello" data-ov-hello>แผงผู้ดูแล</p>
           <h1 class="adm-title">ภาพรวมร้าน</h1>
           <p class="ed-caption" data-ov-date>–</p>
         </div>
-        <button class="ed-btn ed-btn--line ed-btn--sm" type="button" data-ov-refresh>รีเฟรช</button>
+        <nav class="adm-quick" aria-label="ทางลัด">
+          <a class="adm-quick__link" href="/admin/orders?payment_status=pending_review"><span class="adm-ico" data-icon="orders" aria-hidden="true"></span>ตรวจสลิป</a>
+          <a class="adm-quick__link" href="/admin/stock"><span class="adm-ico" data-icon="stock" aria-hidden="true"></span>เติมสต็อก</a>
+          <a class="adm-quick__link" href="/admin/products"><span class="adm-ico" data-icon="products" aria-hidden="true"></span>จัดการสินค้า</a>
+          <a class="adm-quick__link" href="/admin/reports"><span class="adm-ico" data-icon="reports" aria-hidden="true"></span>รายงาน</a>
+          <button class="adm-quick__link adm-quick__refresh" type="button" data-ov-refresh><span class="adm-ico" data-icon="refresh" aria-hidden="true"></span>รีเฟรช</button>
+        </nav>
       </header>
 
       <section class="adm-section" aria-labelledby="ov-todo-title">
-        <h2 class="adm-subtitle" id="ov-todo-title">งานที่ต้องทำ</h2>
-        <div class="adm-stats" data-ov-stats aria-busy="true"><p class="adm-empty">กำลังโหลด…</p></div>
+        <h2 class="ed-sr" id="ov-todo-title">งานที่ต้องทำ</h2>
+        <div class="adm-stats adm-stats--groups" data-ov-stats aria-busy="true"><p class="adm-empty">กำลังโหลด…</p></div>
+      </section>
+
+      <section class="adm-section adm-card adm-mini-report" aria-labelledby="ov-rev-title">
+        <div class="adm-mini-report__head">
+          <h2 class="adm-subtitle" id="ov-rev-title">รายได้ 14 วันล่าสุด</h2>
+          <a class="adm-more" href="/admin/reports?preset=30d">ดูรายงานยอดขาย <span class="adm-ico" data-icon="arrow" aria-hidden="true"></span></a>
+        </div>
+        <p class="adm-kpi" data-ov-rev-total aria-hidden="true"></p>
+        <p class="adm-count" data-ov-rev-sum aria-live="polite">กำลังโหลด…</p>
+        <figure class="adm-chart adm-chart--mini">
+          <div class="adm-chart__plot" data-ov-rev-plot hidden><canvas role="img" data-ov-rev></canvas></div>
+          <p class="adm-chart__empty" data-ov-rev-empty hidden>ยังไม่มีคำสั่งซื้อที่ชำระแล้วใน 14 วันล่าสุด</p>
+        </figure>
       </section>
 
       <div class="adm-split">
         <section class="adm-section" aria-labelledby="ov-orders-title">
-          <h2 class="adm-subtitle" id="ov-orders-title">คำสั่งซื้อที่ต้องดูก่อน</h2>
+          <div class="adm-section__head">
+            <h2 class="adm-subtitle" id="ov-orders-title">คำสั่งซื้อที่ต้องดูก่อน</h2>
+            <a class="adm-more" href="/admin/orders">ดูทั้งหมด <span class="adm-ico" data-icon="arrow" aria-hidden="true"></span></a>
+          </div>
           <div class="dx-table-wrap">
             <table class="dx-table adm-table">
               <caption class="ed-sr">คำสั่งซื้อที่รอตรวจสลิปหรือรอจัดเตรียม</caption>
@@ -62,7 +84,10 @@
         </section>
 
         <section class="adm-section" aria-labelledby="ov-stock-title">
-          <h2 class="adm-subtitle" id="ov-stock-title">สต็อกใกล้หมด / หมด</h2>
+          <div class="adm-section__head">
+            <h2 class="adm-subtitle" id="ov-stock-title">สต็อกใกล้หมด / หมด</h2>
+            <a class="adm-more" href="/admin/stock?stock=low">ดูทั้งหมด <span class="adm-ico" data-icon="arrow" aria-hidden="true"></span></a>
+          </div>
           <div class="dx-table-wrap">
             <table class="dx-table adm-table">
               <caption class="ed-sr">SKU ที่เหลือไม่เกินเกณฑ์แจ้งเตือน</caption>
@@ -72,17 +97,6 @@
           </div>
         </section>
       </div>
-      <section class="adm-section adm-mini-report" aria-labelledby="ov-rev-title">
-        <div class="adm-mini-report__head">
-          <h2 class="adm-subtitle" id="ov-rev-title">รายได้ 14 วันล่าสุด</h2>
-          <a class="ed-link" href="/admin/reports?preset=30d">ดูรายงานยอดขาย</a>
-        </div>
-        <p class="adm-count" data-ov-rev-sum aria-live="polite">กำลังโหลด…</p>
-        <figure class="adm-chart adm-chart--mini">
-          <div class="adm-chart__plot" data-ov-rev-plot hidden><canvas role="img" data-ov-rev></canvas></div>
-          <p class="adm-chart__empty" data-ov-rev-empty hidden>ยังไม่มีคำสั่งซื้อที่ชำระแล้วใน 14 วันล่าสุด</p>
-        </figure>
-      </section>
     </main>
   </div>
 </body>

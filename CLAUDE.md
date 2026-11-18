@@ -56,7 +56,7 @@ node tools/preview/preview-server.js  # หน้าเว็บ + API จริ
 - Accessibility: prefers-reduced-motion = แสงนิ่ง · ข้อความบนแสงต้องมี scrim (≥ 4.5:1) · focus ring ชัด
 - ฟอนต์ Prompt (display) + IBM Plex Sans Thai (body) · class `ed-*` (layout), `cx-*` (commerce), `dx-*` (toast/modal/table จาก ui.js)
 - Motion: `data-seq` (reveal เป็นลำดับทีละ section), `data-reveal`, `data-parallax`, `data-magnetic`, `data-tilt3d`, `data-spotlight`, `a[data-cinematic]` (ม่านแสง)
-- ห้ามใช้หน้าตาแบบ Dashboard/SaaS template ในหน้าร้าน · หน้า Admin ไม่เปลี่ยน (ปรับแค่สีเน้น)
+- ห้ามใช้หน้าตาแบบ Dashboard/SaaS template ในหน้าร้าน · หน้า Admin ใช้แบบ "การ์ดม่วงดำ" (เจ้าของเลือก 18 พ.ย. 2026 — `docs/DESIGN_SYSTEM_V3.md` หัวข้อหลังร้าน): ไม่โหลด aura.css, ไม่มี motion ตกแต่ง, เมนู/ไอคอน/ตัวเลขงานรอ/ค้นหาด่วนอยู่ใน `js/admin/shell.js` — หน้า admin ใหม่ต้องเพิ่มใน `PAGES` พร้อม `group` และไฟล์ไอคอน `images/admin/icons/<key>.svg`
 
 ## บัญชีทดสอบ (seed)
 `admin@dexsin.local / Admin@2026` · `member@dexsin.local / Member@2026` · `birthday@dexsin.local / Member@2026` (วันเกิด = วันที่ติดตั้ง)

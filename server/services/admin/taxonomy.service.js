@@ -3,7 +3,8 @@
 /**
  * server/services/admin/taxonomy.service.js — แบรนด์ · หมวดหมู่ · แบนเนอร์ (Phase 8.4)
  * ---------------------------------------------------------------------------
- *   brands / categories   list (+ จำนวนสินค้า) · create · update · remove (ลบจริงได้เฉพาะที่ไม่มีสินค้า ไม่งั้นให้ปิดใช้งาน)
+ *   brands / categories   list (+ จำนวนสินค้า/เงื่อนไขโปรโมชั่น) · create · update ·
+ *                         remove (ไม่มีการใช้งาน → ลบได้เลย · มีสินค้า/โปรโมชั่น → ต้องระบุ moveTo ย้ายไปรายการอื่นก่อนลบ)
  *                         slug ซ้ำ → 409 · หมวดแม่ห้ามเป็นตัวเอง
  *   banners               list · create (ต้องมีรูป) · update (เปลี่ยนรูปได้) · remove (ลบไฟล์หลัง commit)
  *                         ลิงก์ต้องเป็น path ภายในเว็บ (validator internalPath) · ช่วงเวลาแสดงตามเวลาร้าน
@@ -33,12 +34,13 @@ function createAdminTaxonomyService({ db, audit, removeFile = async () => {}, no
     async function list() {
       const rows = await db.query(
         `SELECT t.*, (SELECT COUNT(*) FROM products p WHERE p.${fk} = t.id) AS product_count,
-                (SELECT COUNT(*) FROM products p WHERE p.${fk} = t.id AND p.status = 'active') AS active_count
+                (SELECT COUNT(*) FROM products p WHERE p.${fk} = t.id AND p.status = 'active') AS active_count,
+                (SELECT COUNT(*) FROM promotion_targets pt WHERE pt.${fk} = t.id) AS promotion_count
            FROM ${table} t ORDER BY t.sort_order, t.name`,
       );
       return rows.map((r) => ({
         id: Number(r.id), name: r.name, slug: r.slug, description: r.description, sortOrder: int(r.sort_order), isActive: truthy(r.is_active),
-        productCount: int(r.product_count), activeCount: int(r.active_count),
+        productCount: int(r.product_count), activeCount: int(r.active_count), promotionCount: int(r.promotion_count),
         ...(kind === 'category' ? { parentId: r.parent_id === null ? null : Number(r.parent_id) } : {}),
       }));
     }
@@ -81,16 +83,51 @@ function createAdminTaxonomyService({ db, audit, removeFile = async () => {}, no
       });
     }
 
-    async function remove(id, { adminId, ip }) {
-      await db.withTransaction(async (tx) => {
+    /**
+     * ลบแบรนด์/หมวดหมู่
+     *   ไม่มีสินค้าและไม่อยู่ในเงื่อนไขโปรโมชั่น → ลบได้เลย
+     *   มีการใช้งาน → ต้องส่ง moveTo: ย้ายสินค้า + เงื่อนไขโปรโมชั่นไปรายการนั้นก่อน (ใน transaction เดียวกัน) แล้วจึงลบ
+     *     สินค้า คำสั่งซื้อ และประวัติเดิมไม่ถูกลบ · โปรโมชั่นที่อ้างทั้งสองรายการอยู่แล้ว → ตัดแถวซ้ำทิ้ง
+     * @returns {{ products: number, promotionTargets: number, to: { id, name } | null }}
+     */
+    async function remove(id, { adminId, ip }, { moveTo = null } = {}) {
+      return db.withTransaction(async (tx) => {
         const r = await find(tx, id);
         const [{ n }] = await tx.query(`SELECT COUNT(*) AS n FROM products WHERE ${fk} = ?`, [id]);
-        if (int(n) > 0) throw AppError.conflict(`${label}นี้มีสินค้า ${int(n)} รายการ ลบไม่ได้ — ให้ปิดใช้งานแทน`, 'IN_USE');
         const [{ t }] = await tx.query(`SELECT COUNT(*) AS t FROM promotion_targets WHERE ${fk} = ?`, [id]);
-        if (int(t) > 0) throw AppError.conflict(`${label}นี้ถูกใช้ในเงื่อนไขโปรโมชั่น ลบไม่ได้ — ให้ปิดใช้งานแทน`, 'IN_USE');
+        const products = int(n);
+        const targets = int(t);
+        let to = null;
+        if (moveTo) {
+          if (Number(moveTo) === Number(id)) throw AppError.validation([{ field: 'moveTo', message: `ต้องเลือก${label}อื่นที่ไม่ใช่รายการที่จะลบ` }]);
+          const dest = await tx.queryOne(`SELECT id, name FROM ${table} WHERE id = ?`, [moveTo]);
+          if (!dest) throw AppError.validation([{ field: 'moveTo', message: `ไม่พบ${label}ปลายทาง` }]);
+          to = { id: Number(dest.id), name: dest.name };
+        } else if (products > 0) {
+          throw AppError.conflict(`${label}นี้มีสินค้า ${products} รายการ — เลือก${label}ที่จะย้ายสินค้าไปก่อนลบ หรือปิดใช้งานแทน`, 'IN_USE');
+        } else if (targets > 0) {
+          throw AppError.conflict(`${label}นี้ถูกใช้ในเงื่อนไขโปรโมชั่น — เลือก${label}ที่จะย้ายเงื่อนไขไปก่อนลบ หรือปิดใช้งานแทน`, 'IN_USE');
+        }
+        if (to) {
+          if (products > 0) await tx.query(`UPDATE products SET ${fk} = ?, updated_at = ? WHERE ${fk} = ?`, [to.id, stamp(), id]);
+          if (targets > 0) {
+            const dup = await tx.query(
+              `SELECT a.id FROM promotion_targets a
+                 JOIN promotion_targets b ON b.promotion_id = a.promotion_id AND b.${fk} = ?
+                WHERE a.${fk} = ?`,
+              [to.id, id],
+            );
+            if (dup.length) await tx.query(`DELETE FROM promotion_targets WHERE id IN (${dup.map(() => '?').join(', ')})`, dup.map((d) => d.id));
+            await tx.query(`UPDATE promotion_targets SET ${fk} = ? WHERE ${fk} = ?`, [to.id, id]);
+          }
+        }
         if (kind === 'category') await tx.query('UPDATE categories SET parent_id = NULL WHERE parent_id = ?', [id]);
         await tx.query(`DELETE FROM ${table} WHERE id = ?`, [id]);
-        await audit.log(tx, { adminId, ip, action: `${kind}.delete`, entityType: kind, entityId: Number(id), details: { name: r.name } });
+        await audit.log(tx, {
+          adminId, ip, action: `${kind}.delete`, entityType: kind, entityId: Number(id),
+          details: { name: r.name, ...(to ? { movedTo: to.name, movedToId: to.id, products, promotionTargets: targets } : {}) },
+        });
+        return { products: to ? products : 0, promotionTargets: to ? targets : 0, to };
       });
     }
 

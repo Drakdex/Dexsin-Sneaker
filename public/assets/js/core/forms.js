@@ -19,7 +19,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export function checkValue(value, rules = {}, label = 'ช่องนี้') {
   const v = typeof value === 'string' ? value.trim() : value;
   const empty = v === undefined || v === null || v === '' || v === false;
-  if (rules.required && empty) return rules.type === 'checkbox' ? `กรุณายอมรับ${label}` : `กรุณากรอก${label}`;
+  if (rules.required && empty) {
+    if (rules.type === 'checkbox') return `กรุณายอมรับ${label}`;
+    return /^select/.test(rules.type || '') ? `กรุณาเลือก${label}` : `กรุณากรอก${label}`; // select-one / select-multiple
+  }
   if (empty) return null;
   const len = [...String(v)].length;
   if (rules.minLength && len < rules.minLength) return `${label}ต้องมีอย่างน้อย ${rules.minLength} ตัวอักษร`;

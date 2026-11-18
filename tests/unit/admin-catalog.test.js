@@ -168,6 +168,42 @@ describe('แบรนด์ / หมวดหมู่ / แบนเนอร�
     assert.ok(!(await taxonomy.brands.list()).some((b) => b.id === id));
   });
 
+  test('แบรนด์ที่มีสินค้า: ลบพร้อมย้ายสินค้าไปแบรนด์อื่น (moveTo) · สินค้าไม่หาย หน้าร้านยังเห็น', async () => {
+    const { taxonomy, catalog, one, actions } = setup();
+    const count = (brandId) => one('SELECT COUNT(*) AS n FROM products WHERE brand_id = ?', brandId).n;
+    const before = { from: count(1), to: count(2), all: one('SELECT COUNT(*) AS n FROM products').n };
+    assert.ok(before.from > 0);
+    await rejects(taxonomy.brands.remove(1, ADMIN, { moveTo: 1 }), 422, 'VALIDATION_ERROR', 'moveTo');
+    await rejects(taxonomy.brands.remove(1, ADMIN, { moveTo: 999 }), 422, 'VALIDATION_ERROR', 'moveTo');
+    assert.equal(count(1), before.from, 'ล้มแล้วไม่มีอะไรถูกย้าย');
+
+    const moved = await taxonomy.brands.remove(1, ADMIN, { moveTo: 2 });
+    assert.deepEqual([moved.products, moved.to.id], [before.from, 2]);
+    assert.equal(count(2), before.to + before.from);
+    assert.equal(one('SELECT COUNT(*) AS n FROM products').n, before.all, 'ไม่มีสินค้าถูกลบ');
+    assert.ok(!(await taxonomy.brands.list()).some((b) => b.id === 1));
+    assert.equal(actions().at(-1), 'brand.delete');
+    const slug = (await taxonomy.brands.list()).find((b) => b.id === 2).slug;
+    const shop = await catalog.listProducts({ brand: [slug], limit: 48 });
+    assert.equal(shop.meta.total, one("SELECT COUNT(*) AS n FROM products WHERE brand_id = 2 AND status = 'active'").n, 'หน้าร้านเห็นสินค้าที่ย้ายมาใต้แบรนด์ใหม่');
+  });
+
+  test('หมวดหมู่ที่อยู่ในโปรโมชั่น: ย้ายสินค้า + เงื่อนไขโปรโมชั่น · โปรโมชั่นที่อ้างทั้งสองหมวดไม่เกิดแถวซ้ำ', async () => {
+    const { taxonomy, engine, one } = setup();
+    const running = (await taxonomy.categories.list()).find((c) => c.promotionCount > 0);
+    assert.ok(running, 'seed มีหมวดที่อยู่ในเงื่อนไขโปรโมชั่น');
+    const dest = (await taxonomy.categories.list()).find((c) => c.id !== running.id);
+    const promo = one('SELECT promotion_id AS p FROM promotion_targets WHERE category_id = ?', running.id).p;
+    engine.db.prepare('INSERT INTO promotion_targets (promotion_id, category_id) VALUES (?, ?)').run(promo, dest.id);
+    await rejects(taxonomy.categories.remove(running.id, ADMIN), 409, 'IN_USE');
+
+    const moved = await taxonomy.categories.remove(running.id, ADMIN, { moveTo: dest.id });
+    assert.equal(moved.promotionTargets, 1);
+    assert.equal(one('SELECT COUNT(*) AS n FROM products WHERE category_id = ?', running.id).n, 0);
+    assert.equal(one('SELECT COUNT(*) AS n FROM promotion_targets WHERE promotion_id = ? AND category_id = ?', promo, dest.id).n, 1, 'ไม่ซ้ำ');
+    assert.equal(one('SELECT COUNT(*) AS n FROM promotion_targets WHERE category_id = ?', running.id).n, 0);
+  });
+
   test('หมวดหมู่: หมวดแม่ต้องไม่ใช่ตัวเอง · ลบหมวดแม่แล้วหมวดลูกไม่ค้าง', async () => {
     const { taxonomy } = setup();
     const parent = await taxonomy.categories.create({ name: 'Kids', slug: 'kids', isActive: true }, ADMIN);

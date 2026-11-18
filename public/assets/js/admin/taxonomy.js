@@ -1,7 +1,7 @@
 /**
  * public/assets/js/admin/taxonomy.js — /admin/taxonomy แบรนด์และหมวดหมู่ (Phase 8.4)
  *   GET/POST /api/v1/admin/{brands,categories} · PUT/DELETE /api/v1/admin/{brands,categories}/:id
- *   ลบได้เฉพาะรายการที่ยังไม่มีสินค้า (server ตอบ 409 IN_USE พร้อมคำแนะนำให้ปิดใช้งาน)
+ *   ลบ: ไม่มีการใช้งาน → ลบได้เลย · มีสินค้า/เงื่อนไขโปรโมชั่น → เลือกรายการที่จะย้ายไป (DELETE ?moveTo=) แล้วลบ
  */
 
 import { api } from '../core/api.js';
@@ -45,6 +45,53 @@ function dialog(kind, item = null) {
   return p;
 }
 
+/**
+ * ลบ: ไม่มีการใช้งาน → ยืนยันแล้วลบ · มีสินค้า/เงื่อนไขโปรโมชั่น → เลือกรายการที่จะย้ายไปก่อน (DELETE ?moveTo=)
+ * สินค้า คำสั่งซื้อ และประวัติไม่ถูกลบ — ย้ายไปอยู่ใต้รายการใหม่
+ */
+async function remove(kind, x, btn) {
+  const k = KIND[kind];
+  const done = (res) => {
+    data[kind] = res.data;
+    draw(kind);
+    const m = res.meta && res.meta.moved;
+    const moved = m && m.to ? ` — ย้ายสินค้า ${formatNumber(m.products)} รายการ${m.promotionTargets ? ` และเงื่อนไขโปรโมชั่น ${formatNumber(m.promotionTargets)} รายการ` : ''} ไปที่ ${m.to.name}` : '';
+    toast({ type: 'success', title: `ลบ${k.one} ${x.name} แล้ว`, message: moved || undefined });
+  };
+  const fail = (error) => { if (!handleApiError(error)) toast({ type: 'error', title: 'ลบไม่สำเร็จ', message: error.message, timeout: 8000 }); };
+  const inUse = x.productCount > 0 || x.promotionCount > 0;
+
+  if (!inUse) {
+    if (!(await confirmModal({ title: `ลบ${k.one} ${x.name}?`, message: `ยังไม่มีสินค้าใน${k.one}นี้ · ลบแล้วย้อนกลับไม่ได้`, confirmText: 'ลบ', danger: true }))) return;
+    await withBusy(btn, async () => {
+      try { done(await api.del(`/api/v1/admin/${kind}/${x.id}`)); } catch (error) { fail(error); }
+    });
+    return;
+  }
+
+  const others = data[kind].filter((o) => o.id !== x.id);
+  if (!others.length) {
+    toast({ type: 'error', title: 'ลบไม่ได้', message: `ต้องมี${k.one}อื่นอย่างน้อย 1 รายการให้ย้ายสินค้าไป — เพิ่ม${k.one}ใหม่ก่อน`, timeout: 8000 });
+    return;
+  }
+  const uses = [
+    x.productCount ? `สินค้า ${formatNumber(x.productCount)} รายการ (เปิดขาย ${formatNumber(x.activeCount)})` : null,
+    x.promotionCount ? `เงื่อนไขโปรโมชั่น ${formatNumber(x.promotionCount)} รายการ` : null,
+  ].filter(Boolean).join(' และ ');
+  const res = await openFormDialog({
+    title: `ลบ${k.one} ${x.name}?`,
+    intro: `${k.one}นี้มี${uses} — เลือก${k.one}ที่จะย้ายไปก่อนลบ · สินค้า คำสั่งซื้อ และประวัติเดิมยังอยู่ครบ (ชื่อสินค้าไม่เปลี่ยนตาม) · ลบแล้วย้อนกลับไม่ได้ ถ้าแค่ไม่อยากให้แสดงในร้าน ให้กด "แก้ไข" แล้วปิดใช้งานแทน`,
+    fields: [{
+      name: 'moveTo', label: `${k.one}ที่จะย้ายสินค้าไป`, type: 'select', required: true, full: true,
+      options: [['', `— เลือก${k.one} —`], ...others.map((o) => [o.id, `${o.name}${o.isActive ? '' : ' (ปิดใช้งาน)'} · ${formatNumber(o.productCount)} สินค้า`])],
+    }],
+    submitText: `ย้ายแล้วลบ${k.one}`,
+    danger: true,
+    onSubmit: (v) => api.del(`/api/v1/admin/${kind}/${x.id}`, { query: { moveTo: v.moveTo } }),
+  });
+  if (res) done(res);
+}
+
 function draw(kind) {
   const k = KIND[kind];
   const rows = k.rows();
@@ -56,15 +103,8 @@ function draw(kind) {
       const list = await dialog(kind, x);
       if (list) { data[kind] = list; draw(kind); toast({ type: 'success', title: `บันทึก${k.one}แล้ว` }); }
     });
-    const del = h('button', { class: 'ed-link adm-danger', type: 'button', disabled: x.productCount > 0, title: x.productCount > 0 ? 'มีสินค้าอยู่ ลบไม่ได้ — ปิดใช้งานแทน' : null }, 'ลบ');
-    del.addEventListener('click', async () => {
-      if (!(await confirmModal({ title: `ลบ${k.one} ${x.name}?`, message: 'ย้อนกลับไม่ได้', confirmText: 'ลบ', danger: true }))) return;
-      await withBusy(del, async () => {
-        try { data[kind] = (await api.del(`/api/v1/admin/${kind}/${x.id}`)).data; draw(kind); toast({ type: 'success', title: `ลบ${k.one}แล้ว` }); } catch (error) {
-          if (!handleApiError(error)) toast({ type: 'error', title: 'ลบไม่สำเร็จ', message: error.message, timeout: 8000 });
-        }
-      });
-    });
+    const del = h('button', { class: 'ed-link adm-danger', type: 'button' }, 'ลบ');
+    del.addEventListener('click', () => remove(kind, x, del));
     return h('tr', { class: x.isActive ? null : 'is-off' },
       h('td', {}, x.name, h('br'), h('small', { class: 'adm-muted' }, `${x.slug}${x.parentId ? ` · อยู่ใต้ ${name(x.parentId) || '-'}` : ''}`)),
       h('td', { class: 'is-num' }, formatNumber(x.productCount), h('br'), h('small', { class: 'adm-muted' }, `เปิดขาย ${formatNumber(x.activeCount)}`)),

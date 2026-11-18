@@ -12,6 +12,7 @@
  *     store.map_embed_url        เฉพาะ https://www.google.com/maps/embed?… (ตรงกับ CSP frame-src)
  *     store.business_hours       { mon..sun: ["HH:MM","HH:MM"] | null } เปิดต้องก่อนปิด
  *   setPaymentQr / removePaymentQr  รูป QR รับเงินที่ร้านอัปโหลดเอง ('payment.qr_image') — นับเป็นช่องทางรับเงินจริง
+ *   setIntroMusic / removeIntroMusic  เพลง Intro ('intro.music' + 'intro.music_enabled' / 'intro.music_volume')
  */
 
 const AppError = require('../../utils/AppError');
@@ -55,8 +56,18 @@ const FIELDS = Object.freeze({
   'booking.grace_hours': { group: 'booking', label: 'เลยเวลานัดกี่ชั่วโมงจึงถือว่าไม่มารับ', rule: v.int().min(0).max(24) },
   'catalog.best_seller_top_n': { group: 'catalog', label: 'จำนวนอันดับขายดีอัตโนมัติ', rule: v.int().min(0).max(50) },
   'catalog.new_arrival_days': { group: 'catalog', label: 'สินค้าใหม่ภายใน (วัน)', rule: v.int().min(1).max(365) },
-  'intro.enabled': { group: 'catalog', label: 'เปิด Cinematic Intro', rule: v.boolean() },
+  'intro.enabled': { group: 'intro', label: 'เปิด Cinematic Intro', rule: v.boolean() },
+  // เพลง Intro (18 พ.ย. 2026) — ยังไม่มีแถวในฐานข้อมูลเดิม: สร้างเมื่อบันทึกครั้งแรกด้วย type/description ด้านล่าง (ไม่ต้อง migration)
+  'intro.music_enabled': { group: 'intro', label: 'เล่นเพลงตอน Intro', rule: v.boolean(), type: 'boolean', description: 'เล่นเพลงที่อัปโหลดระหว่าง Intro (ผู้ชมปิดเสียงเองได้)' },
+  'intro.music_volume': { group: 'intro', label: 'ความดังเพลง (%)', rule: v.int().min(5).max(100), type: 'number', description: 'ความดังสูงสุดของเพลง Intro 5–100%' },
 });
+/** path ของไฟล์เพลง Intro (ตั้งผ่าน setIntroMusic เท่านั้น) — is_public = 1 เพราะหน้า Intro ต้องอ่าน */
+const MUSIC_KEY = 'intro.music';
+/**
+ * ข้อมูลไฟล์เพลง { name, mime, size, checksum } (is_public = 0) — เก็บใน store_settings แทน media_files
+ * เพราะ media_files มี CHECK รับเฉพาะ MIME รูปภาพ (ไม่ต้องแก้ schema/migration)
+ */
+const MUSIC_META_KEY = 'intro.music_file';
 
 function checkHours(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return { error: 'รูปแบบเวลาทำการไม่ถูกต้อง' };
@@ -109,7 +120,7 @@ function createAdminStoreSettingsService({ db, audit, removeFile = async () => {
       const r = map.get(key);
       const value = r ? parseSetting(r.setting_value, r.value_type) : null;
       return {
-        key, group: f.group, label: f.label, type: r ? r.value_type : 'string', value,
+        key, group: f.group, label: f.label, type: r ? r.value_type : (f.type || 'string'), value,
         isPublic: r ? r.is_public === 1 || r.is_public === true : false, description: r ? r.description : null,
         placeholder: typeof value === 'string' ? !isConfigured(value) && value !== '' : false,
         updatedAt: r ? time.iso(r.updated_at, timezone) : null, updatedBy: r && r.first_name ? `${r.first_name} ${r.last_name}`.trim() : null,
@@ -119,9 +130,18 @@ function createAdminStoreSettingsService({ db, audit, removeFile = async () => {
     const banks = Array.isArray(values['payment.bank_accounts']) ? values['payment.bank_accounts'] : [];
     const qr = map.get(QR_KEY);
     const qrPath = qr && qr.setting_value ? qr.setting_value : null;
+    const music = map.get(MUSIC_KEY);
+    const musicPath = music && music.setting_value ? music.setting_value : null;
+    const metaRow = map.get(MUSIC_META_KEY);
+    const musicFile = musicPath && metaRow ? parseSetting(metaRow.setting_value, metaRow.value_type) : null;
     return {
       items,
       paymentQr: qrPath ? { url: `/uploads/${qrPath}`, updatedAt: time.iso(qr.updated_at, timezone), updatedBy: qr.first_name ? `${qr.first_name} ${qr.last_name}`.trim() : null } : null,
+      introMusic: musicPath ? {
+        url: `/uploads/${musicPath}`,
+        name: musicFile ? musicFile.name : null, mimeType: musicFile ? musicFile.mime : null, sizeBytes: musicFile ? Number(musicFile.size) : null,
+        updatedAt: time.iso(music.updated_at, timezone), updatedBy: music.first_name ? `${music.first_name} ${music.last_name}`.trim() : null,
+      } : null,
       status: {
         demoMode: values['payment.demo_mode'] === true,
         realPaymentReady: banks.some(realBank) || isConfigured(values['payment.promptpay_id']) || Boolean(qrPath),
@@ -178,14 +198,14 @@ function createAdminStoreSettingsService({ db, audit, removeFile = async () => {
       const at = stamp();
       const changed = [];
       for (const [key, value] of Object.entries(clean)) {
-        const type = types[key] || 'string';
+        const type = types[key] || FIELDS[key].type || 'string';
         const stored = toStored(type === 'number' && value !== null ? Number(value) : value, type);
-        if (JSON.stringify(current[key] ?? null) === JSON.stringify(parseSetting(stored, type))) continue;
+        if ((key in types) && JSON.stringify(current[key] ?? null) === JSON.stringify(parseSetting(stored, type))) continue;
         if (key in types) {
           await tx.query('UPDATE store_settings SET setting_value = ?, updated_by = ?, updated_at = ? WHERE setting_key = ?', [stored, adminId, at, key]);
         } else {
-          await tx.query('INSERT INTO store_settings (setting_key, setting_value, value_type, group_name, is_public, updated_by, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?)',
-            [key, stored, 'string', FIELDS[key].group, adminId, at]);
+          await tx.query('INSERT INTO store_settings (setting_key, setting_value, value_type, group_name, is_public, description, updated_by, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?)',
+            [key, stored, type, FIELDS[key].group, FIELDS[key].description || null, adminId, at]);
         }
         changed.push(key);
       }
@@ -240,7 +260,53 @@ function createAdminStoreSettingsService({ db, audit, removeFile = async () => {
     return list();
   }
 
-  return { list, update, setPaymentQr, removePaymentQr };
+  /** ตั้งค่า key หนึ่งตัว: มีแถวแล้ว → UPDATE · ยังไม่มี → INSERT พร้อมชนิด/การเปิดเผย (ใช้กับค่าที่ไม่อยู่ใน seed เดิม) */
+  async function putSetting(tx, key, value, { type = 'string', isPublic = 0, description = null, adminId, at }) {
+    const cur = await tx.queryOne('SELECT setting_key FROM store_settings WHERE setting_key = ?', [key]);
+    if (cur) await tx.query('UPDATE store_settings SET setting_value = ?, updated_by = ?, updated_at = ? WHERE setting_key = ?', [value, adminId, at, key]);
+    else {
+      await tx.query(`INSERT INTO store_settings (setting_key, setting_value, value_type, group_name, is_public, description, updated_by, updated_at)
+                      VALUES (?, ?, ?, 'intro', ?, ?, ?, ?)`, [key, value, type, isPublic, description, adminId, at]);
+    }
+  }
+
+  /**
+   * เพลง Intro — ไฟล์ MP3/M4A/OGG/WAV ใน uploads/page/… (สาธารณะ) · path ใน 'intro.music' (is_public = 1)
+   * ข้อมูลไฟล์ใน 'intro.music_file' (JSON, ภายใน) · อัปโหลดครั้งแรก → เปิด "เล่นเพลงตอน Intro" ให้เลย (ถ้ายังไม่เคยตั้ง)
+   * เปลี่ยน/ลบ → ลบไฟล์เก่าหลัง commit
+   */
+  async function setIntroMusic(file, { adminId, ip }) {
+    if (!file) throw AppError.validation([{ field: 'audio', message: 'กรุณาเลือกไฟล์เพลง' }]);
+    let old = null;
+    await db.withTransaction(async (tx) => {
+      const at = stamp();
+      const cur = await tx.queryOne('SELECT setting_value FROM store_settings WHERE setting_key = ?', [MUSIC_KEY]);
+      old = cur ? cur.setting_value : null;
+      await putSetting(tx, MUSIC_KEY, file.filePath, { isPublic: 1, description: 'ไฟล์เพลง Intro (อัปโหลด)', adminId, at });
+      const meta = { name: String(file.originalName || 'intro-music').slice(0, 120), mime: file.mimeType, size: Number(file.sizeBytes) || 0, checksum: file.checksum || null };
+      await putSetting(tx, MUSIC_META_KEY, JSON.stringify(meta), { type: 'json', description: 'ข้อมูลไฟล์เพลง Intro (ภายใน)', adminId, at });
+      const enabled = await tx.queryOne("SELECT setting_key FROM store_settings WHERE setting_key = 'intro.music_enabled'");
+      if (!enabled) await putSetting(tx, 'intro.music_enabled', 'true', { type: 'boolean', isPublic: 1, description: FIELDS['intro.music_enabled'].description, adminId, at });
+      await audit.log(tx, { adminId, ip, action: 'setting.intro_music', entityType: 'store_settings', details: { action: old ? 'replace' : 'upload', name: meta.name, sizeBytes: meta.size } });
+    });
+    if (old && old !== file.filePath) await removeFile(old, 'public').catch(() => {});
+    return list();
+  }
+
+  async function removeIntroMusic({ adminId, ip }) {
+    let old = null;
+    await db.withTransaction(async (tx) => {
+      const cur = await tx.queryOne('SELECT setting_value FROM store_settings WHERE setting_key = ?', [MUSIC_KEY]);
+      old = cur ? cur.setting_value : null;
+      if (!old) throw AppError.notFound('ยังไม่ได้อัปโหลดเพลง Intro', 'INTRO_MUSIC_NOT_SET');
+      await tx.query('UPDATE store_settings SET setting_value = NULL, updated_by = ?, updated_at = ? WHERE setting_key IN (?, ?)', [adminId, stamp(), MUSIC_KEY, MUSIC_META_KEY]);
+      await audit.log(tx, { adminId, ip, action: 'setting.intro_music', entityType: 'store_settings', details: { action: 'remove' } });
+    });
+    await removeFile(old, 'public').catch(() => {});
+    return list();
+  }
+
+  return { list, update, setPaymentQr, removePaymentQr, setIntroMusic, removeIntroMusic };
 }
 
-module.exports = { createAdminStoreSettingsService, FIELDS, QR_KEY };
+module.exports = { createAdminStoreSettingsService, FIELDS, QR_KEY, MUSIC_KEY, MUSIC_META_KEY };

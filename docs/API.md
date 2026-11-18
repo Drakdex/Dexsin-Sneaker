@@ -18,7 +18,7 @@
 | GET | `/api/v1/products/:slug` | รายละเอียด: สี → รูป + ไซซ์ + สถานะสต็อกราย SKU, ตารางไซซ์, สินค้าที่เกี่ยวข้อง |
 | GET | `/api/v1/brands` | แบรนด์ที่เปิดใช้งาน + จำนวนสินค้า |
 | GET | `/api/v1/categories` | หมวดหมู่ที่เปิดใช้งาน + จำนวนสินค้า |
-| GET | `/api/v1/settings/public` | ค่าตั้งที่ `is_public = 1` (เช่น `intro.enabled`) แปลงชนิดแล้ว |
+| GET | `/api/v1/settings/public` | ค่าตั้งที่ `is_public = 1` (เช่น `intro.enabled`, `intro.music` path ใต้ `/uploads/`, `intro.music_enabled`, `intro.music_volume`) แปลงชนิดแล้ว |
 
 ### Query ของ `/api/v1/products`
 
@@ -144,7 +144,7 @@ JWT (HS256) อยู่ใน cookie `dx_token` แบบ httpOnly + SameSite=L
 | GET | `/api/v1/admin/variants/:id/movements` · `/stock?stock=low\|out\|all&q=` | ประวัติสต็อก (ผู้ทำ) · SKU ทั้งร้านเรียงพร้อมขายน้อยสุดก่อน |
 | POST | `/api/v1/admin/products/:id/images` | multipart `images[]` ≤ 8 ไฟล์ (ตรวจ magic bytes, ≤ `UPLOAD_MAX_MB`), `colorId?` (NULL = ทุกสี), `altText?` · รูปแรกของสินค้าเป็นรูปหลัก · บันทึกไม่ได้ → ลบไฟล์ทิ้ง |
 | PUT / PATCH / POST / DELETE | `/products/:id/images/order` · `/images/:id` · `/images/:id/primary` · `/images/:id` | เรียง `{imageIds[]}` · alt · ตั้งรูปหลัก · ลบ (ลบไฟล์จริงหลัง commit, ย้ายรูปหลักให้อัตโนมัติ) |
-| GET / POST / PUT / DELETE | `/api/v1/admin/brands` · `/categories` (`/:id`) | `{name, slug, description?, sortOrder, isActive, parentId? (หมวด)}` · ลบได้เฉพาะที่ไม่มีสินค้า/ไม่อยู่ในเงื่อนไขโปรโมชั่น (409 `IN_USE`) |
+| GET / POST / PUT / DELETE | `/api/v1/admin/brands` · `/categories` (`/:id`) | `{name, slug, description?, sortOrder, isActive, parentId? (หมวด)}` · list มี `productCount`, `activeCount`, `promotionCount` · DELETE: ไม่มีการใช้งาน → ลบได้เลย · มีสินค้า/เงื่อนไขโปรโมชั่น → ต้องส่ง `?moveTo=<id>` (ย้ายไปรายการนั้นแล้วลบใน transaction เดียว · ไม่ส่ง = 409 `IN_USE` · ปลายทางเป็นตัวเอง/ไม่มีอยู่ = 422 field `moveTo`) · ตอบ `meta.moved = {products, promotionTargets, to}` |
 | GET / POST / PUT / DELETE | `/api/v1/admin/banners` (`/:id`) | multipart `image` (สร้าง: บังคับ · แก้: เปลี่ยนรูปได้ ไฟล์เก่าถูกลบ) + `title, subtitle?, ctaLabel?, linkUrl? (path ในเว็บเท่านั้น), placement, sortOrder, isActive, startsAt?, endsAt?` |
 
 | GET | `/api/v1/admin/members?q=&status=&role=member\|admin&page=` · `/members/:id` | รายชื่อ (คะแนน, จำนวนคำสั่งซื้อ, ยอดที่ชำระแล้ว) · รายละเอียด + คำสั่งซื้อ/การจองล่าสุด + ประวัติคะแนน |
@@ -162,6 +162,7 @@ JWT (HS256) อยู่ใน cookie `dx_token` แบบ httpOnly + SameSite=L
 | POST | `/api/v1/admin/admins/:id/revoke` | 11.4 `{reason}` → role member + `token_version + 1` · ตัวเอง 403 `ADMIN_SELF` · ต้องเหลือผู้ดูแล active ≥ 1 (409 `LAST_ADMIN`) · ล็อกแถวผู้ดูแลก่อนนับ → `{admins}` |
 
 | POST / DELETE | `/api/v1/admin/settings/payment-qr` | รูป QR รับเงินของร้าน (multipart `image`, เก็บใน `uploads/page/…` + `store_settings.payment.qr_image`) · เปลี่ยน = ลบไฟล์เก่า · ลบไม่ได้ถ้าเป็นช่องทางรับเงินเดียวหลังปิดโหมดจำลอง (409 `LAST_PAYMENT_METHOD`) · `GET /admin/settings` มี `paymentQr {url, updatedAt, updatedBy} \| null` |
+| POST / DELETE | `/api/v1/admin/settings/intro-music` | เพลง Intro (multipart `audio`: MP3 / M4A / OGG / WAV ตรวจจาก magic bytes, ไม่เกิน `AUDIO_MAX_MB` = 15 MB → 413) · เก็บใน `uploads/page/…` · path ใน `store_settings.intro.music` (สาธารณะ) + ข้อมูลไฟล์ `intro.music_file` (ภายใน, JSON) · อัปโหลดครั้งแรกตั้ง `intro.music_enabled = true` · เปลี่ยน/ลบ = ลบไฟล์เก่า · ลบเมื่อไม่มี → 404 `INTRO_MUSIC_NOT_SET` · `GET /admin/settings` มี `introMusic {url, name, mimeType, sizeBytes, updatedAt, updatedBy} \| null` · ค่าตั้ง `intro.music_enabled` (boolean) / `intro.music_volume` (5–100) แก้ผ่าน `PATCH /admin/settings` |
 | GET | `/api/v1/admin/settings/promptpay-qr` | QR พร้อมเพย์แบบไม่ระบุยอดจาก `payment.promptpay_id` ที่บันทึกแล้ว (ให้ผู้ดูแลสแกนตรวจชื่อผู้รับ) · ยังไม่ตั้ง → 404 `PROMPTPAY_NOT_SET` |
 | GET / PATCH | `/api/v1/admin/settings` | ค่าตั้งตามกลุ่ม + `status {demoMode, realPaymentReady, contactPlaceholders}` · PATCH `{values: {key: value}, confirmDisableDemo?}` เฉพาะ key ใน whitelist (ตรวจชนิดราย key: เบอร์ไทย, อีเมล, https, Google Maps embed, เวลาทำการ HH:MM, บัญชีธนาคาร ≤5) · ปิด `payment.demo_mode` ต้องยืนยัน + มีบัญชีจริงหรือ PromptPay |
 | GET / POST / PUT / DELETE | `/api/v1/admin/about/sections(/:id)` · POST `/about/sections/:id/image` | ส่วนเนื้อหา About (`history/origin/concept/highlight/gallery`) + สถานะ ready/draft/missing ตามกติกาเดียวกับหน้าร้าน |

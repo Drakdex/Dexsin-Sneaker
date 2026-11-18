@@ -70,7 +70,10 @@ function createAdminCatalogController({ products, taxonomy, removeFile = async (
       async list(req, res) { return ok(res, await taxonomy[kind].list()); },
       async create(req, res) { await taxonomy[kind].create(body(req), actor(req)); return created(res, await taxonomy[kind].list()); },
       async update(req, res) { await taxonomy[kind].update(id(req), body(req), actor(req)); return ok(res, await taxonomy[kind].list()); },
-      async remove(req, res) { await taxonomy[kind].remove(id(req), actor(req)); return ok(res, await taxonomy[kind].list()); },
+      async remove(req, res) {
+        const moved = await taxonomy[kind].remove(id(req), actor(req), { moveTo: req.valid.query.moveTo });
+        return ok(res, await taxonomy[kind].list(), { moved });
+      },
     }),
 
     // ---------------------------------------------------------------- แบนเนอร์

@@ -35,8 +35,20 @@ function theme() {
     ivory: t('--ed-ivory', '#ECE7DD'), bone: t('--ed-bone', '#C4BDB0'), stone: t('--ed-stone', '#8F8A81'),
     graphite: t('--ed-graphite', '#151518'), carbon: t('--ed-carbon', '#060607'),
     line: t('--ed-line', 'rgba(236,231,221,0.10)'), lineStrong: t('--ed-line-strong', 'rgba(236,231,221,0.28)'),
+    purple: t('--ed-purple', '#8B5CF6'), lilac: t('--ed-lilac', '#E9D5FF'), ink: t('--ed-purple-ink', '#C4B5FD'),
     font: t('--ed-body', 'system-ui, sans-serif'),
   };
+}
+
+/** พื้นใต้เส้นกราฟ: ม่วงจางไล่ลงจนโปร่ง (canvas gradient — ไม่เกี่ยวกับ CSP) */
+function areaFill(ctx) {
+  const { chart } = ctx;
+  const area = chart.chartArea;
+  if (!area) return 'transparent';
+  const g = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+  g.addColorStop(0, 'rgba(139, 92, 246, 0.32)');
+  g.addColorStop(1, 'rgba(139, 92, 246, 0)');
+  return g;
 }
 
 /** เส้นแนวตั้งบาง ๆ ที่จุดที่ชี้อยู่ (crosshair) */
@@ -122,15 +134,15 @@ export function destroyChart(canvas) {
 
 export function lineChart(canvas, opts) {
   return draw(canvas, 'line', opts, (c) => ({
-    borderColor: c.ivory, borderWidth: 2, tension: 0, fill: false,
-    pointRadius: opts.values.length <= 16 ? 3 : 0, pointBackgroundColor: c.ivory, pointBorderWidth: 0,
-    pointHoverRadius: 5, pointHoverBackgroundColor: c.ivory, pointHoverBorderColor: c.carbon, pointHoverBorderWidth: 2, pointHitRadius: 14,
+    borderColor: c.ink, borderWidth: 2, cubicInterpolationMode: 'monotone', fill: 'origin', backgroundColor: areaFill,
+    pointRadius: opts.values.length <= 16 ? 3 : 0, pointBackgroundColor: c.lilac, pointBorderWidth: 0,
+    pointHoverRadius: 5, pointHoverBackgroundColor: c.lilac, pointHoverBorderColor: c.purple, pointHoverBorderWidth: 2, pointHitRadius: 14,
   }));
 }
 
 export function barChart(canvas, opts) {
   return draw(canvas, 'bar', opts, (c) => ({
-    backgroundColor: c.bone, hoverBackgroundColor: c.ivory,
+    backgroundColor: c.purple, hoverBackgroundColor: c.ink,
     borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: 'start',
     maxBarThickness: 28, categoryPercentage: 0.8, barPercentage: 0.9,
   }));

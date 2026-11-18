@@ -47,11 +47,12 @@ const { sendQrSvg } = require('../../controllers/commerce.controller');
 /** ค่าเริ่มต้น: path ใน storage/private ผ่าน resolveStoredPath (กัน path traversal) */
 const defaultPrivatePath = (rel) => require('../../middleware/upload').resolveStoredPath(rel, 'private');
 const defaultUpload = (opts) => require('../../middleware/upload').uploadImages(opts);
+const defaultUploadAudio = (opts) => require('../../middleware/upload').uploadAudio(opts);
 const defaultRemove = (rel, visibility) => require('../../middleware/upload').removeStoredFile(rel, visibility);
 
 function createAdminRouter({
   db, auth, checkout = null, bookings = null, settings = async () => ({}), privateFilePath = defaultPrivatePath,
-  uploadImages = defaultUpload, removeFile = defaultRemove, timezone = '+07:00', notifier = null,
+  uploadImages = defaultUpload, uploadAudio = defaultUploadAudio, removeFile = defaultRemove, timezone = '+07:00', notifier = null,
 }) {
   if (!auth) throw new Error('createAdminRouter: ต้องระบุ auth (requireAdmin)');
   const router = express.Router();
@@ -122,7 +123,7 @@ function createAdminRouter({
     router.get(`/${path}`, h(t.list));
     router.post(`/${path}`, validate({ body: schema }), h(t.create));
     router.put(`/${path}/:id`, withBody(schema), h(t.update));
-    router.delete(`/${path}/:id`, byId, h(t.remove));
+    router.delete(`/${path}/:id`, validate({ params: V.idParams, query: V.taxonomyRemoveQuery }), h(t.remove));
   }
   router.get('/banners', h(cat.banners));
   router.post('/banners', ...uploadImages({ context: 'banner', field: 'image' }), h(cat.createBanner));
@@ -180,6 +181,8 @@ function createAdminRouter({
   router.patch('/settings', validate({ body: V.settingsBody }), h(ct.updateSettings));
   router.post('/settings/payment-qr', ...uploadImages({ context: 'page', field: 'image' }), h(ct.paymentQr));
   router.delete('/settings/payment-qr', h(ct.removePaymentQr));
+  router.post('/settings/intro-music', ...uploadAudio({ context: 'page', field: 'audio' }), h(ct.introMusic));
+  router.delete('/settings/intro-music', h(ct.removeIntroMusic));
   router.get('/about/sections', h(ct.sections));
   router.post('/about/sections', validate({ body: V.sectionBody }), h(ct.createSection));
   router.put('/about/sections/:id', withBody(V.sectionBody), h(ct.updateSection));

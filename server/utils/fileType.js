@@ -87,4 +87,32 @@ function readImageSize(buffer) {
   return null;
 }
 
-module.exports = { detectImageType, readImageSize };
+/**
+ * ไฟล์เสียง (เพลง Intro) — ตรวจจากเนื้อไฟล์เช่นกัน
+ *   MP3: แท็ก "ID3" หรือ frame sync 0xFFE (MPEG layer I–III, ไม่รับ ADTS/AAC ดิบ)
+ *   M4A: กล่อง "ftyp" ที่ byte 4 · OGG: "OggS" (Vorbis/Opus) · WAV: "RIFF" + "WAVE"
+ */
+const M4A_BRANDS = new Set(['M4A ', 'M4B ', 'mp42', 'mp41', 'isom', 'iso2', 'iso5', 'dash']);
+const AUDIO_SIGNATURES = [
+  {
+    mime: 'audio/mpeg',
+    ext: 'mp3',
+    test: (b) => (b.length >= 10 && b.toString('ascii', 0, 3) === 'ID3')
+      || (b.length >= 4 && b[0] === 0xff && (b[1] & 0xe0) === 0xe0 && ((b[1] >> 3) & 0x03) !== 0x01 && ((b[1] >> 1) & 0x03) !== 0x00),
+  },
+  { mime: 'audio/mp4', ext: 'm4a', test: (b) => b.length >= 12 && b.toString('ascii', 4, 8) === 'ftyp' && M4A_BRANDS.has(b.toString('ascii', 8, 12)) },
+  { mime: 'audio/ogg', ext: 'ogg', test: (b) => b.length >= 4 && b.toString('ascii', 0, 4) === 'OggS' },
+  { mime: 'audio/wav', ext: 'wav', test: (b) => b.length >= 12 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WAVE' },
+];
+
+/**
+ * @param {Buffer} buffer
+ * @returns {{mime: string, ext: string} | null}
+ */
+function detectAudioType(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 4) return null;
+  const match = AUDIO_SIGNATURES.find((sig) => sig.test(buffer));
+  return match ? { mime: match.mime, ext: match.ext } : null;
+}
+
+module.exports = { detectImageType, readImageSize, detectAudioType };

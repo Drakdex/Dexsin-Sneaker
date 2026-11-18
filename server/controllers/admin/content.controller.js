@@ -5,6 +5,7 @@
  *   GET   /admin/settings                       ค่าตั้งทั้งหมดตามกลุ่ม + สถานะ (demoMode, realPaymentReady, contactPlaceholders)
  *   PATCH /admin/settings                       { values: { key: value }, confirmDisableDemo? }
  *   POST / DELETE /admin/settings/payment-qr     รูป QR รับเงินของร้าน (multipart image) / ลบ
+ *   POST / DELETE /admin/settings/intro-music    เพลง Intro (multipart audio: MP3/M4A/OGG/WAV) / ลบ
  *   GET/POST/PUT/DELETE /admin/about/sections(/:id) · POST /admin/about/sections/:id/image (multipart image)
  *   GET/POST/PUT/DELETE /admin/team(/:id)       · POST /admin/team/:id/photo (multipart image)
  */
@@ -32,6 +33,9 @@ function createAdminContentController({ settings, about, removeFile = async () =
     /** รูป QR รับเงินของร้าน (multipart image) / ลบ */
     async paymentQr(req, res) { return ok(res, await withFile(req, (f) => settings.setPaymentQr(f, actor(req)))); },
     async removePaymentQr(req, res) { return ok(res, await settings.removePaymentQr(actor(req))); },
+    /** เพลง Intro (multipart audio) / ลบ */
+    async introMusic(req, res) { return ok(res, await withFile(req, (f) => settings.setIntroMusic(f, actor(req)))); },
+    async removeIntroMusic(req, res) { return ok(res, await settings.removeIntroMusic(actor(req))); },
 
     async sections(req, res) { return ok(res, await about.sections()); },
     async createSection(req, res) { return created(res, await about.saveSection(null, body(req), actor(req))); },

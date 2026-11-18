@@ -83,6 +83,38 @@ body:not(.is-loading) .intro-loader { opacity: 0; visibility: hidden; }
 }
 .intro-skip:hover { color: #FFF; border-color: rgba(196, 181, 253, 0.6); }
 
+/* ---- เปิด/ปิดเสียงเพลง (มุมซ้ายบน · แสดงเมื่อร้านมีเพลง) -------------------- */
+.intro-sound {
+  position: fixed;
+  top: max(var(--space-5), env(safe-area-inset-top));
+  left: max(var(--space-5), env(safe-area-inset-left));
+  z-index: 30;
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+  border: 1px solid rgba(233, 213, 255, 0.22);
+  border-radius: var(--radius-pill);
+  background: rgba(12, 9, 18, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #D4D4D8;
+  font: inherit; font-size: var(--text-sm);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), opacity 300ms var(--ease-out), transform 420ms var(--ease-out);
+}
+.intro-sound[hidden] { display: none; }
+.intro-sound:hover { color: #FFF; border-color: rgba(196, 181, 253, 0.6); }
+.intro-sound:focus-visible { outline: 2px solid #C4B5FD; outline-offset: 3px; }
+.intro-sound[data-state="blocked"] { color: #FFF; border-color: rgba(168, 85, 247, 0.7); box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.5); animation: intro-sound-pulse 1.8s var(--ease-out) infinite; }
+/* แถบ equalizer: ขยับเฉพาะตอนเล่นอยู่ (transform อย่างเดียว) */
+.intro-sound__bars { display: inline-flex; align-items: flex-end; gap: 2px; width: 16px; height: 14px; }
+.intro-sound__bars i { display: block; flex: 1; height: 100%; border-radius: 1px; background: currentColor; transform-origin: bottom; transform: scaleY(0.25); opacity: 0.55; }
+.intro-sound[data-state="playing"] .intro-sound__bars i { opacity: 1; background: #C4B5FD; animation: intro-eq 900ms ease-in-out infinite alternate; }
+.intro-sound[data-state="playing"] .intro-sound__bars i:nth-child(2) { animation-duration: 640ms; animation-delay: -200ms; }
+.intro-sound[data-state="playing"] .intro-sound__bars i:nth-child(3) { animation-duration: 1100ms; animation-delay: -450ms; }
+.intro-sound[data-state="playing"] .intro-sound__bars i:nth-child(4) { animation-duration: 760ms; animation-delay: -120ms; }
+@keyframes intro-eq { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+@keyframes intro-sound-pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
 /* ---- Layout --------------------------------------------------------------- */
 .intro-main {
   position: relative;
@@ -298,7 +330,7 @@ body:not(.is-loading) .intro-loader { opacity: 0; visibility: hidden; }
 .is-skipping .intro-veil::before { display: none; }
 .is-leaving .intro-title,
 .is-leaving .intro-cta,
-.is-leaving .intro-skip { opacity: 0; transform: translateY(-16px); transition: opacity 320ms var(--ease-out), transform 420ms var(--ease-out); }
+.is-leaving .intro-skip, .is-leaving .intro-sound { opacity: 0; transform: translateY(-16px); transition: opacity 320ms var(--ease-out), transform 420ms var(--ease-out); }
 
 /* ---- Keyframes ------------------------------------------------------------ */
 @keyframes intro-logo-in {
@@ -362,6 +394,8 @@ body:not(.is-loading) .intro-loader { opacity: 0; visibility: hidden; }
   .intro-shoe, .is-shoe .intro-shoe, .is-shoe .intro-shoe:not(.intro-shoe--reflect), .is-shoe .intro-shoe--reflect,
   .is-ready .intro-rig, .is-shoe .shoe__layer--front::after, .is-ready .intro-enter::before,
   .is-leaving .intro-rig, .is-leaving .intro-trail, .is-leaving .intro-pedestal { animation: none !important; }
+  .intro-sound[data-state] .intro-sound__bars i, .intro-sound[data-state="blocked"] { animation: none !important; }
+  .intro-sound[data-state="playing"] .intro-sound__bars i { transform: scaleY(0.7); }
   .intro-shoe { transform: rotateY(-20deg); }
   .shoe__layer--front::after { display: none; }
   .intro-logo { clip-path: none; }

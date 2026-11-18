@@ -173,6 +173,8 @@ const config = Object.freeze({
   }),
   upload: Object.freeze({
     maxFileSizeBytes: int('UPLOAD_MAX_MB', 5, { min: 1, max: 20 }) * 1024 * 1024,
+    /** ไฟล์เพลง Intro (MP3/M4A/OGG/WAV) — ใหญ่กว่ารูป */
+    maxAudioBytes: int('AUDIO_MAX_MB', 15, { min: 1, max: 50 }) * 1024 * 1024,
     publicDir: path.join(ROOT_DIR, 'uploads'),
     privateDir: path.join(ROOT_DIR, 'storage', 'private'),
   }),

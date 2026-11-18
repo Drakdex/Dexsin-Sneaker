@@ -217,7 +217,7 @@ http.createServer(async (req, res) => {
     const UP = path.join(P, 'uploads');
     const f = path.join(UP, decodeURIComponent(url.pathname.slice('/uploads/'.length)));
     if (!f.startsWith(UP + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || ({ '.jpg': 'image/jpeg', '.gif': 'image/gif' })[path.extname(f)] || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' });
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || ({ '.jpg': 'image/jpeg', '.gif': 'image/gif', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav' })[path.extname(f)] || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' });
     return fs.createReadStream(f).pipe(res);
   }
   let p = path.join(ROOT, decodeURIComponent(url.pathname));

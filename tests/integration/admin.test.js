@@ -356,6 +356,21 @@ test('8.4 แคตตาล็อก: สินค้า → สี → ไซ�
     assert.equal((await admin('DELETE', `/api/v1/admin/brands/${brandId}`)).status, 200);
     brandId = null;
 
+    // ลบแบรนด์ที่มีสินค้า: ย้ายสินค้าไปแบรนด์อื่นก่อน (?moveTo=) — สินค้าไม่หาย (MySQL FK + transaction จริง)
+    const b2 = await admin('POST', '/api/v1/admin/brands', { name: `IT8 Move ${stamp}`, slug: `it8-move-${stamp}` });
+    brandId = b2.body.data.find((x) => x.slug === `it8-move-${stamp}`).id;
+    await admin('PUT', `/api/v1/admin/products/${productId}`, {
+      name: `IT8 Product ${stamp}`, slug, brandId, categoryId: 1, model: 'IT8', basePrice: 3000, salePrice: 2500, status: 'active',
+    });
+    assert.equal((await admin('DELETE', `/api/v1/admin/brands/${brandId}`)).status, 409);
+    assert.equal((await admin('DELETE', `/api/v1/admin/brands/${brandId}?moveTo=${brandId}`)).status, 422);
+    assert.equal((await admin('DELETE', `/api/v1/admin/brands/${brandId}?moveTo=abc`)).status, 422);
+    const mv = await admin('DELETE', `/api/v1/admin/brands/${brandId}?moveTo=1`);
+    assert.equal(mv.status, 200, JSON.stringify(mv.body));
+    assert.deepEqual([mv.body.meta.moved.products, mv.body.meta.moved.to.id], [1, 1]);
+    brandId = null;
+    assert.equal((await admin('GET', `/api/v1/admin/products/${productId}`)).body.data.product.brandId, 1);
+
     const bf = new FormData();
     bf.append('image', new Blob([PNG], { type: 'image/png' }), 'banner.png');
     bf.append('title', `IT8 Banner ${stamp}`);
@@ -488,6 +503,54 @@ test('8.6 ตั้งค่าร้าน: ตรวจค่า · มีผ�
       await db.query('UPDATE store_settings SET setting_value = ?, updated_by = ?, updated_at = ? WHERE setting_key = ?', [s.setting_value, s.updated_by, s.updated_at, s.setting_key]);
     }
     if (teamId) await db.query('DELETE FROM team_members WHERE id = ?', [teamId]);
+  }
+});
+
+test('เพลง Intro: อัปโหลด WAV (ไฟล์จริง) → /settings/public · เสิร์ฟ audio/wav · ไฟล์ปลอม 415 · ความดัง · ลบ (คืนค่าเดิมเมื่อจบ)', async () => {
+  const admin = await login(accounts.admin);
+  const keys = ['intro.music', 'intro.music_file', 'intro.music_enabled', 'intro.music_volume'];
+  const snapshot = await db.query(`SELECT * FROM store_settings WHERE setting_key IN (${keys.map(() => '?').join(',')})`, keys);
+  const tone = (() => { // WAV 8 kHz mono 0.5 วินาที
+    const data = Buffer.alloc(8000);
+    const h = Buffer.alloc(44);
+    h.write('RIFF', 0); h.writeUInt32LE(36 + data.length, 4); h.write('WAVE', 8); h.write('fmt ', 12); h.writeUInt32LE(16, 16);
+    h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(8000, 24); h.writeUInt32LE(16000, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34);
+    h.write('data', 36); h.writeUInt32LE(data.length, 40);
+    return Buffer.concat([h, data]);
+  })();
+  let uploaded = null;
+  try {
+    const fake = new FormData();
+    fake.append('audio', new Blob([Buffer.from('<html><script>x</script>')], { type: 'audio/mpeg' }), 'fake.mp3');
+    assert.equal((await admin('POST', '/api/v1/admin/settings/intro-music', undefined, { form: fake })).status, 415);
+
+    const form = new FormData();
+    form.append('audio', new Blob([tone], { type: 'audio/wav' }), 'it-tone.wav');
+    const up = await admin('POST', '/api/v1/admin/settings/intro-music', undefined, { form });
+    assert.equal(up.status, 200, JSON.stringify(up.body));
+    uploaded = up.body.data.introMusic.url.replace('/uploads/', '');
+    assert.equal(up.body.data.introMusic.name, 'it-tone.wav');
+    const file = await fetch(`${base}${up.body.data.introMusic.url}`);
+    assert.equal(file.status, 200);
+    assert.match(file.headers.get('content-type'), /audio\/(x-)?wav/);
+    const pub = (await (await fetch(`${base}/api/v1/settings/public`)).json()).data;
+    assert.deepEqual([pub['intro.music'], pub['intro.music_enabled'], pub['intro.music_file']], [uploaded, true, undefined]);
+
+    assert.equal((await admin('PATCH', '/api/v1/admin/settings', { values: { 'intro.music_volume': 0 } })).status, 422);
+    assert.equal((await admin('PATCH', '/api/v1/admin/settings', { values: { 'intro.music_volume': 40 } })).status, 200);
+    assert.equal((await (await fetch(`${base}/api/v1/settings/public`)).json()).data['intro.music_volume'], 40);
+
+    assert.equal((await admin('DELETE', '/api/v1/admin/settings/intro-music')).status, 200);
+    assert.equal((await fetch(`${base}/uploads/${uploaded}`)).status, 404, 'ไฟล์ถูกลบ');
+    uploaded = null;
+    assert.equal((await admin('DELETE', '/api/v1/admin/settings/intro-music')).status, 404);
+  } finally {
+    await db.query(`DELETE FROM store_settings WHERE setting_key IN (${keys.map(() => '?').join(',')})`, keys);
+    for (const s of snapshot) {
+      await db.query('INSERT INTO store_settings (setting_key, setting_value, value_type, group_name, is_public, description, updated_by, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [s.setting_key, s.setting_value, s.value_type, s.group_name, s.is_public, s.description, s.updated_by, s.updated_at]);
+    }
+    if (uploaded) await require('../../server/middleware/upload').removeStoredFile(uploaded, 'public').catch(() => {});
   }
 });
 // ---------------------------------------------------------------- 9.1

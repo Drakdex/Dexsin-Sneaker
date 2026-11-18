@@ -5,6 +5,7 @@
  *   ค่าที่ยังเป็นข้อความตัวอย่าง "[ตั้งค่า…]" แสดงช่องว่าง + ป้ายเตือน (ส่งว่าง = ล้างค่า หน้าเว็บจะซ่อนช่องนั้น)
  *   ปิดโหมดชำระเงินจำลอง: ยืนยัน 2 ชั้น (กล่องยืนยัน + confirmDisableDemo) · server ตรวจว่ามีบัญชีจริง/PromptPay/รูป QR
  *   POST / DELETE /api/v1/admin/settings/payment-qr   รูป QR รับเงินของร้าน (multipart image) · GET …/promptpay-qr QR อัตโนมัติจากเบอร์
+ *   POST / DELETE /api/v1/admin/settings/intro-music  เพลง Intro (multipart audio) · หมวด "Intro และเพลง"
  */
 
 import { api } from '../core/api.js';
@@ -57,12 +58,22 @@ const GROUPS = [
   },
   {
     id: 'catalog', title: 'การแสดงผลหน้าร้าน',
-    fields: { 'catalog.best_seller_top_n': { type: 'number', min: 0, max: 50, step: 1, required: true }, 'catalog.new_arrival_days': { type: 'number', min: 1, max: 365, step: 1, required: true }, 'intro.enabled': { type: 'checkbox' } },
+    fields: { 'catalog.best_seller_top_n': { type: 'number', min: 0, max: 50, step: 1, required: true }, 'catalog.new_arrival_days': { type: 'number', min: 1, max: 365, step: 1, required: true } },
+  },
+  {
+    id: 'intro', title: 'Intro และเพลง',
+    intro: 'Cinematic Intro เล่นเมื่อเปิดเว็บครั้งใหม่ (หน้า /) · เพลงเล่นเฉพาะตอน Intro และค่อย ๆ เบาลงจนเงียบเมื่อกดเข้าสู่เว็บ · ผู้ชมกดเปิด/ปิดเสียงเองได้ที่ปุ่มมุมซ้ายบน',
+    fields: {
+      'intro.enabled': { type: 'checkbox' },
+      'intro.music_enabled': { type: 'checkbox', default: true, hint: 'ต้องอัปโหลดไฟล์เพลงด้านล่างก่อน · เบราว์เซอร์ส่วนใหญ่ไม่ให้เล่นเสียงเองจนกว่าผู้ชมจะแตะหน้าจอ — ระบบจะลองเล่นทันที ถ้าถูกบล็อกปุ่มจะเปลี่ยนเป็น "แตะเพื่อเปิดเสียง" และเพลงเริ่มเมื่อผู้ชมแตะหน้าจอครั้งแรก' },
+      'intro.music_volume': { type: 'number', min: 5, max: 100, step: 5, required: true, default: 60, hint: 'ความดังสูงสุด 5–100% (แนะนำ 50–70)' },
+    },
   },
 ];
 
 let items = new Map();
 let paymentQr = null; // { url, updatedAt, updatedBy } รูป QR ที่ร้านอัปโหลด
+let introMusic = null; // { url, name, mimeType, sizeBytes, updatedAt, updatedBy } เพลง Intro
 
 // ---------------------------------------------------------------- ช่องพิเศษ
 function hoursEditor(value) {
@@ -127,7 +138,7 @@ function groupForm(g) {
     if (!it) return null;
     if (def.custom === 'hours') return hoursEditor(it.value);
     if (def.custom === 'banks') return banksEditor(it.value);
-    const value = it.placeholder ? '' : it.value;
+    const value = it.placeholder ? '' : (it.value ?? def.default ?? null); // ค่าที่ยังไม่เคยบันทึก (เช่น เพลง Intro) → ค่าเริ่มต้น
     const hint = [it.placeholder ? `ยังไม่ได้ตั้งค่า (ตอนนี้เป็นข้อความตัวอย่าง "${it.value}")` : null, def.hint].filter(Boolean).join(' · ') || null;
     return field({ name: key, label: it.label, ...def, value, hint });
   });
@@ -183,7 +194,69 @@ function groupForm(g) {
     h('h2', { class: 'adm-subtitle', id: `g-${g.id}-title` }, g.title),
     g.intro ? h('p', { class: 'ed-caption' }, g.intro) : null,
     form,
-    g.id === 'payment' ? promptpayPreview() : null);
+    g.id === 'payment' ? promptpayPreview() : null,
+    g.id === 'intro' ? introMusicBlock() : null);
+}
+
+const AUDIO_EXT = /\.(mp3|m4a|ogg|oga|wav)$/i;
+const AUDIO_MAX = 15 * 1024 * 1024; // ตรงกับ AUDIO_MAX_MB ค่าเริ่มต้น (server ตรวจซ้ำเสมอ)
+const mb = (n) => `${(n / 1024 / 1024).toFixed(n >= 10 * 1024 * 1024 ? 0 : 1)} MB`;
+
+/** เพลง Intro: ฟังตัวอย่าง · อัปโหลด/เปลี่ยน · ลบ (ไฟล์ตรวจชนิดจากเนื้อไฟล์ที่ server) */
+function introMusicBlock() {
+  const input = h('input', { type: 'file', id: 'intro-music-file', accept: '.mp3,.m4a,.ogg,.wav,audio/mpeg,audio/mp4,audio/ogg,audio/wav', 'aria-describedby': 'intro-music-error' });
+  const error = h('p', { class: 'ed-error', id: 'intro-music-error' });
+  const upload = h('button', { class: 'ed-btn ed-btn--sm', type: 'button' }, introMusic ? 'เปลี่ยนเพลง' : 'อัปโหลดเพลง');
+  upload.addEventListener('click', async () => {
+    error.textContent = '';
+    const file = input.files[0];
+    if (!file) { error.textContent = 'เลือกไฟล์เพลงก่อน'; input.focus(); return; }
+    if (!AUDIO_EXT.test(file.name) && !/^audio\//.test(file.type)) { error.textContent = 'รองรับเฉพาะไฟล์เพลง MP3, M4A, OGG หรือ WAV'; return; }
+    if (file.size > AUDIO_MAX) { error.textContent = `ไฟล์ใหญ่เกิน ${mb(AUDIO_MAX)} — ลองแปลงเป็น MP3 128–192 kbps`; return; }
+    const body = new FormData();
+    body.append('audio', file);
+    setBusy(upload, true);
+    try {
+      const { data } = await api.post('/api/v1/admin/settings/intro-music', body, { timeoutMs: 120000 });
+      draw(data);
+      toast({ type: 'success', title: 'บันทึกเพลง Intro แล้ว', message: 'กดเล่นตัวอย่าง หรือเปิดหน้า /?intro=1 เพื่อดูของจริง' });
+      qs('#g-intro').scrollIntoView({ block: 'start' });
+    } catch (err) {
+      setBusy(upload, false);
+      if (handleApiError(err)) return;
+      error.textContent = err.message;
+    }
+  });
+  const remove = introMusic ? h('button', { class: 'ed-link adm-link--danger', type: 'button' }, 'ลบเพลง') : null;
+  if (remove) {
+    remove.addEventListener('click', async () => {
+      const ok = await confirmModal({ title: 'ลบเพลง Intro?', message: 'Intro จะเล่นแบบไม่มีเสียง (ไฟล์เพลงถูกลบจาก server)', confirmText: 'ลบเพลง', danger: true });
+      if (!ok) return;
+      setBusy(remove, true);
+      try { draw((await api.del('/api/v1/admin/settings/intro-music')).data); toast({ type: 'success', title: 'ลบเพลง Intro แล้ว' }); } catch (err) {
+        setBusy(remove, false);
+        if (handleApiError(err)) return;
+        error.textContent = err.message;
+      }
+    });
+  }
+  const enabled = items.get('intro.music_enabled');
+  const off = introMusic && enabled && enabled.value === false;
+  return h('div', { class: 'adm-music' },
+    h('div', { class: 'adm-music__icon', 'aria-hidden': 'true' }, '♪'),
+    h('div', { class: 'adm-music__body' },
+      h('h3', { class: 'adm-action__title' }, 'ไฟล์เพลง Intro'),
+      introMusic
+        ? [
+          h('p', { class: 'ed-caption' }, `${introMusic.name || 'เพลง Intro'}${introMusic.sizeBytes ? ` · ${mb(introMusic.sizeBytes)}` : ''} · อัปโหลดเมื่อ ${thaiDateTime(introMusic.updatedAt)}${introMusic.updatedBy ? ` โดย ${introMusic.updatedBy}` : ''}`),
+          off ? h('p', { class: 'ed-note' }, 'ปิด "เล่นเพลงตอน Intro" อยู่ — ผู้ชมจะไม่ได้ยินเพลงนี้') : null,
+          h('audio', { class: 'adm-music__player', controls: true, preload: 'none', src: introMusic.url, 'aria-label': 'ฟังตัวอย่างเพลง Intro' }),
+        ]
+        : h('p', { class: 'ed-caption' }, `ยังไม่มีเพลง — Intro เล่นแบบไม่มีเสียง · รองรับ MP3, M4A, OGG, WAV ไม่เกิน ${mb(AUDIO_MAX)} (แนะนำ MP3 ยาว 10–60 วินาที ระบบเล่นวนให้เอง)`),
+      h('p', { class: 'ed-caption adm-muted' }, 'ใช้เฉพาะเพลงที่ร้านมีสิทธิ์ใช้ (ซื้อลิขสิทธิ์ / royalty-free / แต่งเอง) — เพลงที่เปิดบนเว็บไซต์ถือเป็นการเผยแพร่ต่อสาธารณะ'),
+      h('div', { class: 'adm-ppqr__actions' },
+        h('label', { class: 'ed-label', for: 'intro-music-file' }, introMusic ? 'เลือกเพลงใหม่' : 'เลือกไฟล์เพลง'), input, upload, remove),
+      error));
 }
 
 const QR_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -279,6 +352,7 @@ function drawStatus(s) {
 function draw(data) {
   items = new Map(data.items.map((i) => [i.key, i]));
   paymentQr = data.paymentQr || null;
+  introMusic = data.introMusic || null;
   drawStatus(data.status);
   render(qs('[data-st-groups]'), h('nav', { class: 'adm-tabs adm-settings__nav', 'aria-label': 'หมวดการตั้งค่า' }, GROUPS.map((g) => h('a', { href: `#g-${g.id}` }, g.title))), GROUPS.map(groupForm));
 }

@@ -39,6 +39,13 @@
 | ปิด JavaScript | `intro-noscript.css` แสดงฉากนิ่ง ปุ่ม ENTER เป็นลิงก์ปกติใช้ได้ |
 | กด Back กลับมาที่ intro | คืนสถานะพร้อมกด ENTER อีกครั้ง |
 
+## เพลง Intro (18 พ.ย. 2026)
+- ไฟล์: `assets/js/pages/intro-music.js` (เล่น/เฟด/ปุ่ม) · logic ล้วนใน `intro-logic.js` (`introMusic()`, `fadeOutLevel()`, `fadeInLevel()`, `MUTED_KEY`)
+- ค่าจาก `GET /api/v1/settings/public`: `intro.music` (path ใน `/uploads/`, ต้องเป็นชื่อไฟล์ที่ server ตั้ง) · `intro.music_enabled` · `intro.music_volume` (5–100, ค่าเริ่มต้น 60)
+- ลำดับ: โหลดเสร็จ → `music.start()` ลองเล่น + เฟดขึ้น 1.8 วินาที · ถูกบล็อก (`NotAllowedError`) → ปุ่ม "แตะเพื่อเปิดเสียง" + แตะ/กดคีย์ที่ใดก็ได้ครั้งแรก (ยกเว้น ENTER/ข้าม) เริ่มเพลง · กด ENTER/ข้าม/Esc → `music.leave(wait)` เฟดลงจนเงียบในเวลาเดียวกับม่าน (1000 / 320 ms) แล้วเปลี่ยนหน้า
+- ปุ่ม `<button data-sound>` มุมซ้ายบน (ซ่อนจนกว่ามีเพลง) · ปิดเสียง → `localStorage.dx_intro_muted = '1'` ครั้งหน้าไม่เล่นเอง · แท็บถูกซ่อน → หยุดชั่วคราว · ไฟล์เล่นไม่ได้ → ซ่อนปุ่ม (Intro เล่นต่อแบบเงียบ)
+- reduced-motion: เพลงยังเล่นได้ (ไม่ใช่ motion) แต่ equalizer บนปุ่มหยุดนิ่ง · WCAG 1.4.2: มีปุ่มหยุดเสียงที่เข้าถึงได้ทันที (Tab แรกหลังลิงก์ข้าม)
+
 ## 5. ค่าตั้ง `intro.enabled` ในฐานข้อมูล
 
 ตาราง `store_settings` มี `intro.enabled` แล้ว แต่ยังไม่มี API อ่านค่าตั้งสาธารณะ — จะเชื่อมใน Phase 5 (`GET /api/v1/settings/public`) เพื่อให้ Admin ปิด intro ได้

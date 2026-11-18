@@ -4,6 +4,7 @@
  * ลำดับ: จอดำ + หน้าจอโหลด (ความคืบหน้าจริง) → โลโก้ → WELCOME TO THE FUTURE OF SNEAKERS
  *        → รองเท้าปรากฏและหมุน 360° พร้อมแสง neon, particle, แสงสะท้อน → ปุ่ม ENTER EXPERIENCE
  *        → คลิก: cinematic transition เข้าสู่ /home
+ * เพลง (ถ้า Admin อัปโหลด): เล่นเฉพาะหน้านี้ · ปุ่มเปิด/ปิดเสียง · เฟดเงียบตอนออก — intro-music.js
  *
  * รองเท้าเป็น "Layered Visual": สัญลักษณ์รองเท้าเวกเตอร์ (mark-shoe.svg) ซ้อน 20 ชั้นในแกน Z ด้วย CSS 3D
  * (ไม่ใช่โมเดล 3D) — เมื่อมีภาพ 360° หรือโมเดลจริงสามารถเปลี่ยนเฉพาะส่วนนี้ได้
@@ -12,15 +13,17 @@
 
 import {
   TIMELINE, LEAVE_MS, SKIP_MS, LOADER_MIN_MS, LOADER_MAX_MS,
-  SEEN_KEY, ARRIVAL_KEY, HOME_URL, shouldAutoSkip, progressPercent, particleCount, introDisabledBySetting,
+  SEEN_KEY, ARRIVAL_KEY, HOME_URL, shouldAutoSkip, progressPercent, particleCount, introDisabledBySetting, introMusic,
 } from './intro-logic.js';
 import { createParticleField } from '../core/particles.js';
+import { createIntroMusic } from './intro-music.js';
 import { h, prefersReducedMotion } from '../core/dom.js';
 
 const body = document.body;
 const reduced = prefersReducedMotion();
 const timers = [];
 let particles = null;
+let music = null; // เพลง Intro (ถ้า Admin อัปโหลดไว้) — intro-music.js
 let leaving = false;
 
 const store = {
@@ -107,6 +110,7 @@ function go(url, { cinematic }) {
   body.classList.add(cinematic ? 'is-leaving' : 'is-skipping');
   if (cinematic && particles) particles.setIntensity(1); // แสงสว่างขึ้นตอนรองเท้าพุ่งออก (ไม่ใช้ warp ที่พุ่งเข้าหาจอ)
   const wait = reduced ? 120 : (cinematic ? LEAVE_MS : SKIP_MS);
+  if (music) music.leave(wait); // เพลงค่อย ๆ เบาลงจนเงียบพร้อมม่าน — หน้าเว็บจริงไม่มีเสียง
   setTimeout(() => window.location.assign(url), wait);
 }
 
@@ -136,6 +140,7 @@ function run() {
     leaving = false;
     body.classList.remove('is-leaving', 'is-skipping');
     TIMELINE.forEach(({ step }) => body.classList.add(`is-${step}`));
+    if (music) music.resume();
   });
 
   const pctEl = document.querySelector('[data-loader-pct]');
@@ -149,6 +154,9 @@ function run() {
       window.location.replace(HOME_URL);
       return;
     }
+    const cfg = introMusic(settings);
+    const button = document.querySelector('[data-sound]');
+    if (cfg && button) music = createIntroMusic({ ...cfg, button, store });
     start();
   });
 }
@@ -168,6 +176,7 @@ function start() {
   if (leaving) return;
   body.classList.remove('is-loading');
   body.classList.add('is-started');
+  if (music) music.start();
   if (reduced) {
     TIMELINE.forEach(({ step }) => body.classList.add(`is-${step}`));
     markSeen();

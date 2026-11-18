@@ -84,6 +84,18 @@ async function main() {
       check: new Set(cons.filter((x) => x.t === 'CHECK').map((x) => x.n)),
       unique: new Set(cons.filter((x) => x.t === 'UNIQUE').map((x) => x.n)),
     };
+    // TiDB ไม่แสดง CHECK ใน TABLE_CONSTRAINTS — อ่านจาก TIDB_CHECK_CONSTRAINTS แทน (มีชื่อตารางให้กรอง _bak/_mig ได้)
+    if (info.flavor === 'TiDB') {
+      const [checks] = await conn.query(
+        `SELECT CONSTRAINT_NAME n FROM information_schema.TIDB_CHECK_CONSTRAINTS
+          WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME NOT LIKE '\\_bak%' AND TABLE_NAME NOT LIKE '\\_mig%'`,
+      );
+      for (const r of checks) actual.check.add(r.n);
+      const [[flag]] = await conn.query("SHOW GLOBAL VARIABLES LIKE 'tidb_enable_check_constraint'");
+      if (!flag || String(flag.Value).toUpperCase() !== 'ON') {
+        fail('TiDB: tidb_enable_check_constraint ปิดอยู่ — CHECK ไม่ถูกบังคับ (รัน db:init ใหม่ หรือ SET GLOBAL tidb_enable_check_constraint = ON)');
+      }
+    }
     for (const [type, label] of [['fk', 'Foreign Keys'], ['unique', 'UNIQUE'], ['check', 'CHECK']]) {
       const miss = [...expected[type]].filter((n) => !actual[type].has(n));
       const more = [...actual[type]].filter((n) => !expected[type].has(n));

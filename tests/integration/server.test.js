@@ -129,7 +129,12 @@ test('SQL injection: placeholders treat input as data; stacked queries are impos
   assert.equal(row.v, evil);
   const users = await db.query('SELECT id FROM users WHERE email = ?', [evil]);
   assert.equal(users.length, 0);
-  await assert.rejects(db.query('SELECT 1; SELECT 2'), { code: 'ER_PARSE_ERROR' });
+  // MySQL/MariaDB: ER_PARSE_ERROR · TiDB: "client has multi-statement capability disabled" — ปฏิเสธทั้งคู่
+  await assert.rejects(db.query('SELECT 1; SELECT 2'), (e) => e.code === 'ER_PARSE_ERROR' || /multi-statement/i.test(e.message));
+  // คำสั่งซ้อนที่เป็นอันตรายต้องไม่ถูกรันเลย (ไม่ใช่แค่ error หลังรันคำสั่งแรกไปแล้ว)
+  const marker = `itest-stack-${Date.now()}`;
+  await assert.rejects(db.query(`SELECT 1; UPDATE store_settings SET description = '${marker}' WHERE setting_key = 'store.name'`));
+  assert.equal((await db.queryOne('SELECT COUNT(*) AS n FROM store_settings WHERE description = ?', [marker])).n, 0, 'คำสั่งที่สองไม่ถูกรัน');
   assert.ok((await db.queryOne('SELECT COUNT(*) AS n FROM users')).n > 0, 'users table intact');
 });
 

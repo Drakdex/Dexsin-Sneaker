@@ -90,6 +90,11 @@ const DB_NAME = str('DB_NAME', 'dexsin_sneaker');
 if (!/^[A-Za-z0-9_]{1,64}$/.test(DB_NAME)) {
   problems.push('DB_NAME ใช้ได้เฉพาะ A-Z, a-z, 0-9 และ _ (ไม่เกิน 64 ตัวอักษร)');
 }
+// ฐานข้อมูลของระบบ — ห้ามใช้ (db:init --force จะลบตารางในนั้น)
+const SYSTEM_DBS = ['mysql', 'sys', 'information_schema', 'performance_schema', 'metrics_schema'];
+if (SYSTEM_DBS.includes(DB_NAME.toLowerCase())) {
+  problems.push(`DB_NAME "${DB_NAME}" เป็นฐานข้อมูลของระบบ ห้ามใช้ — ตั้งเป็น dexsin_sneaker`);
+}
 const DB_TIMEZONE = str('DB_TIMEZONE', '+07:00');
 if (!/^[+-](0\d|1[0-4]):[0-5]\d$/.test(DB_TIMEZONE)) {
   problems.push(`DB_TIMEZONE ต้องอยู่ในรูปแบบ +07:00 (ได้รับ "${DB_TIMEZONE}")`);

@@ -104,6 +104,9 @@ async function main() {
     if (!user) problems.push('ยังไม่ได้กรอก USERNAME');
     if (!password) problems.push('ยังไม่ได้กรอก PASSWORD');
     if (!/^[A-Za-z0-9_]{1,64}$/.test(database)) problems.push('ชื่อฐานข้อมูลใช้ได้เฉพาะ A-Z a-z 0-9 _');
+    if (['mysql', 'sys', 'information_schema', 'performance_schema', 'metrics_schema', 'test'].includes(database.toLowerCase())) {
+      problems.push(`"${database}" เป็นฐานข้อมูลของระบบ/ค่าตัวอย่างของ TiDB — ใช้ dexsin_sneaker (กด Enter ที่ช่องนี้)`);
+    }
     if (problems.length) throw new Error(problems.join('\n  • '));
     if (!/tidbcloud\.com$/i.test(host)) console.log(c.warn('  ⚠ HOST ไม่ได้ลงท้ายด้วย tidbcloud.com — ตรวจว่าคัดลอกถูกช่อง'));
 

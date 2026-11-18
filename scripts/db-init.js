@@ -25,12 +25,24 @@ async function main() {
   const force = hasFlag('force');
   const dbName = config.db.database; // ผ่าน regex ^[A-Za-z0-9_]+$ ใน env.js แล้ว จึงใส่ใน backtick ได้อย่างปลอดภัย
 
-  const conn = await connect({ withDatabase: false });
+  let conn = await connect({ withDatabase: false });
   try {
     const info = await serverInfo(conn);
     console.log(`เซิร์ฟเวอร์ : ${info.flavor} ${info.version}`);
     if (!info.supported) {
       throw new Error(`เวอร์ชันฐานข้อมูลไม่รองรับ — ต้องใช้ ${info.requirement} (ต้องการ CHECK constraint)`);
+    }
+    // TiDB: CHECK constraint ถูกอ่านแต่ไม่สร้าง/ไม่บังคับ จนกว่าจะเปิด tidb_enable_check_constraint (ค่า GLOBAL)
+    // ต้องเปิดก่อน CREATE TABLE และค่าใหม่มีผลกับ connection ใหม่ → เปิดแล้วเชื่อมต่อใหม่
+    if (info.flavor === 'TiDB') {
+      try {
+        await conn.query('SET GLOBAL tidb_enable_check_constraint = ON');
+        await conn.end();
+        conn = await connect({ withDatabase: false });
+        console.log(c.ok('TiDB        : เปิดการบังคับ CHECK constraint แล้ว (tidb_enable_check_constraint = ON)'));
+      } catch (error) {
+        console.log(c.warn(`TiDB        : เปิด CHECK constraint ไม่ได้ (${error.message}) — ติดตั้งต่อได้ แต่ db:check จะฟ้องว่า CHECK ขาด`));
+      }
     }
 
     const [[existing]] = await conn.query(

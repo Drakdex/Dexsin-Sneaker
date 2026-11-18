@@ -70,6 +70,28 @@ describe('ค่าเชื่อมต่อฐานข้อมูล: MySQL
     assert.deepEqual(s.slice(-2), ["SET SESSION tidb_txn_mode = 'pessimistic'", "SET SESSION transaction_isolation = 'READ-COMMITTED'"]);
   });
 
+  test('DX_ENV_FILE ชี้ไฟล์ที่ไม่มี → หยุดทันที (ไม่แอบใช้ฐานข้อมูลในเครื่อง) · บอกถ้าเป็น .txt จาก Notepad', () => {
+    const { spawnSync } = require('node:child_process');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dx-envfile-'));
+    const run = (file) => spawnSync(process.execPath, ['-e', "require('./server/config/env')"], {
+      cwd: path.resolve(__dirname, '../..'), encoding: 'utf8',
+      env: { ...process.env, DX_ENV_FILE: file, JWT_SECRET: 'x'.repeat(40) },
+    });
+    let r = run(path.join(dir, '.env.tidb'));
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /ENV_FILE_MISSING|ไม่พบไฟล์/);
+    fs.writeFileSync(path.join(dir, '.env.tidb.txt'), 'DB_ENGINE=tidb\n');
+    r = run(path.join(dir, '.env.tidb'));
+    assert.match(r.stderr, /Notepad/);
+    fs.writeFileSync(path.join(dir, '.env.tidb'), 'DB_ENGINE=tidb\nDB_HOST=x.example\n');
+    const env = { ...process.env, DX_ENV_FILE: path.join(dir, '.env.tidb'), JWT_SECRET: 'x'.repeat(40) };
+    for (const k of ['DB_HOST', 'DB_ENGINE', 'DB_SSL']) delete env[k]; // loadEnvFile ไม่ทับค่าที่มีอยู่แล้ว
+    r = spawnSync(process.execPath, ['-e', "const c=require('./server/config/env');console.log(c.db.engine,c.db.ssl,c.db.host)"], {
+      cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', env,
+    });
+    assert.equal(r.stdout.trim(), 'tidb true x.example', r.stderr);
+  });
+
   test('อ่านเวอร์ชัน: MySQL / MariaDB / TiDB Cloud', () => {
     assert.deepEqual(['8.0.36', '8.0.15'].map((v) => parseServerVersion(v).supported), [true, false]);
     assert.equal(parseServerVersion('10.11.16-MariaDB').flavor, 'MariaDB');

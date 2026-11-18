@@ -17,6 +17,22 @@ const ROOT_DIR = path.resolve(__dirname, '..', '..');
 // DX_ENV_FILE=.env.tidb → อ่านไฟล์ค่าตั้งอื่นแทน .env (เช่น ทดสอบกับ TiDB Cloud โดยไม่แตะค่าของ XAMPP)
 const ENV_FILE = path.resolve(ROOT_DIR, process.env.DX_ENV_FILE || '.env');
 
+// ตั้ง DX_ENV_FILE แต่ไม่มีไฟล์ → หยุดทันที (เดิมเงียบแล้วใช้ค่าเริ่มต้น = MySQL ของ XAMPP บนเครื่อง
+// ทำให้คำสั่งที่ตั้งใจรันกับฐานข้อมูลอื่น เช่น TiDB ไปทำงานกับฐานข้อมูลในเครื่องแทน)
+if (process.env.DX_ENV_FILE && !fs.existsSync(ENV_FILE)) {
+  const txt = fs.existsSync(`${ENV_FILE}.txt`)
+    ? `\n  พบไฟล์ "${path.basename(ENV_FILE)}.txt" แทน — Notepad เติม .txt ให้ (Windows ซ่อนนามสกุลไว้) → เปลี่ยนชื่อเป็น "${path.basename(ENV_FILE)}"`
+    : '';
+  const error = new Error([
+    '',
+    `DX_ENV_FILE=${process.env.DX_ENV_FILE} แต่ไม่พบไฟล์: ${ENV_FILE}${txt}`,
+    '  หยุดเพื่อไม่ให้ไปใช้ฐานข้อมูลในเครื่องแทน — สร้างไฟล์ก่อน หรือล้างค่า (cmd: set DX_ENV_FILE=  ·  PowerShell: Remove-Item Env:DX_ENV_FILE)',
+    '',
+  ].join('\n'));
+  error.code = 'ENV_FILE_MISSING';
+  throw error;
+}
+
 if (fs.existsSync(ENV_FILE)) {
   if (typeof process.loadEnvFile !== 'function') {
     throw new Error('Dexsin Sneaker ต้องใช้ Node.js 22 ขึ้นไป (ไม่พบ process.loadEnvFile)');
@@ -117,7 +133,7 @@ if (problems.length > 0) {
     '╚══════════════════════════════════════════════════════════════╝',
     ...problems.map((p) => `  • ${p}`),
     '',
-    `  ไฟล์ที่อ่าน: ${fs.existsSync(ENV_FILE) ? ENV_FILE : '(ไม่พบไฟล์ .env)'}`,
+    `  ไฟล์ที่อ่าน: ${fs.existsSync(ENV_FILE) ? ENV_FILE : `(ไม่พบไฟล์ ${path.basename(ENV_FILE)})`}`,
     '  ดูตัวอย่างที่ .env.example',
     '',
   ].join('\n');

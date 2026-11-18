@@ -9,6 +9,7 @@
   },
   "scripts": {
     "setup:env": "node scripts/setup-env.js",
+    "setup:tidb": "node scripts/setup-tidb.js",
     "start": "node server/server.js",
     "dev": "node --watch server/server.js",
     "db:init": "node scripts/db-init.js",

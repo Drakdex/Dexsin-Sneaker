@@ -92,6 +92,26 @@ describe('ค่าเชื่อมต่อฐานข้อมูล: MySQL
     assert.equal(r.stdout.trim(), 'tidb true x.example', r.stderr);
   });
 
+  test('npm run setup:tidb: แทนค่าใน .env เดิม · รหัสผ่านอักขระพิเศษอ่านกลับได้ตรง · วางลิงก์ mysql:// ได้', () => {
+    const { setKeys, parseUrl } = require('../../scripts/setup-tidb');
+    const base = 'JWT_SECRET=abc\nDB_HOST=127.0.0.1\nDB_PASSWORD=\n# comment\nSMTP_HOST=\n';
+    const pw = "p#a ss'w$r\"d\\x";
+    const out = setKeys(base, { DB_ENGINE: 'tidb', DB_HOST: 'gw.tidbcloud.com', DB_PASSWORD: pw });
+    assert.match(out, /^JWT_SECRET=abc$/m, 'ค่าอื่นคงเดิม');
+    assert.match(out, /^DB_HOST=gw\.tidbcloud\.com$/m);
+    assert.match(out, /^DB_ENGINE=tidb$/m, 'key ใหม่ต่อท้าย');
+    assert.equal(out.match(/^DB_HOST=/gm).length, 1, 'ไม่ซ้ำ');
+    // อ่านกลับด้วย process.loadEnvFile เหมือน server จริง
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dx-setup-'));
+    fs.writeFileSync(path.join(dir, '.env.x'), out);
+    const { spawnSync } = require('node:child_process');
+    const r = spawnSync(process.execPath, ['-e', `process.loadEnvFile(${JSON.stringify(path.join(dir, '.env.x'))});process.stdout.write(JSON.stringify([process.env.DB_PASSWORD,process.env.DB_HOST]))`], { encoding: 'utf8', env: {} });
+    assert.deepEqual(JSON.parse(r.stdout), [pw, 'gw.tidbcloud.com'], r.stderr);
+    assert.deepEqual(parseUrl('mysql://2abc.root:S3cr%23t@gateway01.ap.prod.aws.tidbcloud.com:4000/test'),
+      { host: 'gateway01.ap.prod.aws.tidbcloud.com', port: '4000', user: '2abc.root', password: 'S3cr#t', database: 'test' });
+    assert.equal(parseUrl('gateway01.tidbcloud.com'), null);
+  });
+
   test('อ่านเวอร์ชัน: MySQL / MariaDB / TiDB Cloud', () => {
     assert.deepEqual(['8.0.36', '8.0.15'].map((v) => parseServerVersion(v).supported), [true, false]);
     assert.equal(parseServerVersion('10.11.16-MariaDB').flavor, 'MariaDB');

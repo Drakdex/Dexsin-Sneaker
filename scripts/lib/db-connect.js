@@ -15,7 +15,13 @@ const { connectionOptions, sessionStatements, parseServerVersion } = require('..
 /**
  * @param {{ withDatabase?: boolean }} [options]
  */
+let announced = false;
+
 async function connect({ withDatabase = true } = {}) {
+  if (!announced) {
+    announced = true; // บอกทุกครั้งว่ากำลังจะทำงานกับฐานข้อมูลไหน (XAMPP หรือ TiDB) ก่อนเชื่อมต่อ
+    console.log(`ไฟล์ค่าตั้ง : ${config.envFile || '(ไม่มีไฟล์ — ใช้ค่าเริ่มต้น)'} → ${config.db.engine} ${config.db.host}:${config.db.port}/${config.db.database}${config.db.ssl ? ' (TLS)' : ''}`);
+  }
   let connection;
   try {
     connection = await mysql.createConnection(connectionOptions(config.db, { withDatabase }));

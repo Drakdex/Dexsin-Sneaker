@@ -153,6 +153,7 @@ const config = Object.freeze({
   isProduction,
   isTest: NODE_ENV === 'test',
   rootDir: ROOT_DIR,
+  envFile: fs.existsSync(ENV_FILE) ? path.relative(ROOT_DIR, ENV_FILE) || ENV_FILE : null,
   app: Object.freeze({
     name: 'Dexsin Sneaker',
     port: PORT,

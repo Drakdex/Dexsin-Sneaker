@@ -21,6 +21,7 @@
     "db:bundle": "node scripts/db-bundle.js",
     "check:blob": "node scripts/check-blob.js",
     "vercel:config": "node scripts/vercel-config.js",
+    "reset:password": "node scripts/reset-password.js",
     "test": "node --test \"tests/unit/**/*.test.js\"",
     "test:integration": "node --test --test-concurrency=1 \"tests/integration/**/*.test.js\"",
     "test:schema": "node --no-warnings tests/schema/verify-schema.js",

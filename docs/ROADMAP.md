@@ -145,7 +145,7 @@ Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้�
   - ข้อจำกัดบน Vercel: อัปโหลดรูปสินค้าหลายรูปพร้อมกันรวมกันต้องไม่เกิน ~4 MB (อัปทีละรูปได้) · ทางแก้ถาวร = อัปโหลดตรงจากเบราว์เซอร์ไป Blob (ยังไม่ทำ)
   - `npm audit`: ช่องโหว่ระดับสูงจาก `nodemailer` 6 (มีอยู่เดิม — แก้ได้ด้วยการอัปเกรดเป็น 10 ซึ่งเปลี่ยน API) และ `zod` ภายใน `@vercel/blob` (ใช้อ่าน token ของ Vercel ไม่รับข้อมูลผู้ใช้)
 - [x] **V3 ตัวเริ่มต้นสำหรับ Vercel + Cron** — `index.js` (Vercel ตรวจเจอ Express, export app) · `vercel.json` สร้างด้วย `npm run vercel:config` (header ความปลอดภัย 12 ตัวจาก helmet ให้หน้าใน public/ ที่ส่งจาก CDN · cleanUrls · cron `0 19 * * *` = 02:00 ไทย → `GET /api/v1/internal/cron/daily` ต้องมี Bearer `CRON_SECRET`) · บน Vercel อัตโนมัติ: APP_URL = โดเมน production, รับ origin ของ preview, trust proxy, blob, ไฟล์ 4 MB · หน้า 404 path คงที่ (Vercel รวมไฟล์ให้) · `.vercelignore` · unit 467/467 (+8 `tests/unit/vercel-config.test.js`) · จำลอง Vercel บนเครื่องกับ TiDB + Blob จริง: หน้าเว็บจาก CDN มี CSP/HSTS · API/uploads/404/cron (401) ผ่าน function ถูกต้อง
-- [ ] V4 คู่มือ deploy ทีละขั้น + ทดสอบบน Vercel จริง
+- [x] **V4 ขึ้น Vercel จริง** (19 พ.ย. 2026) — https://dexsin-sneaker.vercel.app · production · TiDB ต่อได้ · หน้าเว็บมี CSP/HSTS · login ผ่าน origin guard (same-host) · origin เว็บอื่น 403 · cron ไม่มี secret 401 · env ที่ใช้: DB_ENGINE/DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME, JWT_SECRET, CRON_SECRET, BLOB_READ_WRITE_TOKEN (Connect Project)
 
 ## สิ่งที่รอจากเจ้าของร้าน
 - รูปสินค้าจริง (ตอนนี้เป็นภาพวาดแทน ติดป้าย "ภาพตัวอย่าง")

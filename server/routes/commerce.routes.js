@@ -70,23 +70,35 @@ router.get('/account/coupons', auth, h(c.coupons));
 router.get('/account/redemptions', auth, h(c.redemptions));
 router.get('/account/birthday', auth, h(c.birthday));
 
-/** ยกเลิกคำสั่งซื้อ/การจองที่หมดเวลา + ตัดคะแนนหมดอายุ (11.3) เป็นระยะ และครั้งแรกตอนเปิด server (ไม่กันไม่ให้ process ปิด) */
+/**
+ * งานประจำ 1 รอบ: ยกเลิกคำสั่งซื้อ/การจองที่หมดเวลา + ตัดคะแนนหมดอายุ (11.3)
+ * ใช้ทั้งตัวจับเวลาบนเครื่อง (startCommerceJobs) และ Vercel Cron (GET /api/v1/internal/cron/daily)
+ * @returns {Promise<{ orders: number, bookings: number, members: number, points: number, errors: string[] }>}
+ */
+async function runCommerceJobs() {
+  const out = { orders: 0, bookings: 0, members: 0, points: 0, errors: [] };
+  try {
+    out.orders = await checkout.expireOverdue();
+    out.bookings = await bookings.expireOverdue();
+    if (out.orders || out.bookings) console.log(`[jobs] ยกเลิกคำสั่งซื้อหมดเวลา ${out.orders} · การจองหมดเวลา ${out.bookings}`);
+  } catch (error) {
+    out.errors.push(`expire: ${error.message}`);
+    console.error('[jobs] expire failed:', error.message);
+  }
+  try {
+    const { members, points } = await pointsExpiry.expireAll();
+    Object.assign(out, { members, points });
+    if (members) console.log(`[jobs] คะแนนหมดอายุ ${points} คะแนน จากสมาชิก ${members} คน`);
+  } catch (error) {
+    out.errors.push(`points: ${error.message}`);
+    console.error('[jobs] points expiry failed:', error.message);
+  }
+  return out;
+}
+
+/** รันงานประจำทุก 5 นาที และครั้งแรกตอนเปิด server (บนเครื่อง/XAMPP — ไม่กันไม่ให้ process ปิด) */
 function startCommerceJobs({ intervalMs = 5 * 60 * 1000 } = {}) {
-  const run = async () => {
-    try {
-      const orders = await checkout.expireOverdue();
-      const booked = await bookings.expireOverdue();
-      if (orders || booked) console.log(`[jobs] ยกเลิกคำสั่งซื้อหมดเวลา ${orders} · การจองหมดเวลา ${booked}`);
-    } catch (error) {
-      console.error('[jobs] expire failed:', error.message);
-    }
-    try {
-      const { members, points } = await pointsExpiry.expireAll();
-      if (members) console.log(`[jobs] คะแนนหมดอายุ ${points} คะแนน จากสมาชิก ${members} คน`);
-    } catch (error) {
-      console.error('[jobs] points expiry failed:', error.message);
-    }
-  };
+  const run = () => runCommerceJobs();
   setTimeout(run, 5000).unref();
   const timer = setInterval(run, intervalMs);
   timer.unref();
@@ -95,3 +107,4 @@ function startCommerceJobs({ intervalMs = 5 * 60 * 1000 } = {}) {
 
 module.exports = router;
 module.exports.startCommerceJobs = startCommerceJobs;
+module.exports.runCommerceJobs = runCommerceJobs;

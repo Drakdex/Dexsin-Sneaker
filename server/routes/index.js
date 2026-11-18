@@ -33,5 +33,6 @@ router.use(authRoutes);
 router.use(commerceRoutes);
 router.use(contentRoutes);
 router.use('/admin', createDefaultAdminRouter()); // requireAdmin ทุก route
+router.use(require('./cron.routes').createCronRouter()); // Vercel Cron — ต้องมี Bearer CRON_SECRET
 
 module.exports = router;

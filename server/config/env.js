@@ -15,11 +15,13 @@ const path = require('node:path');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
 // DX_ENV_FILE=.env.tidb → อ่านไฟล์ค่าตั้งอื่นแทน .env (เช่น ทดสอบกับ TiDB Cloud โดยไม่แตะค่าของ XAMPP)
-const ENV_FILE = path.resolve(ROOT_DIR, process.env.DX_ENV_FILE || '.env');
+// DX_ENV_FILE=none → ไม่อ่านไฟล์เลย ใช้เฉพาะ environment จริง (สคริปต์สร้าง vercel.json)
+const NO_ENV_FILE = process.env.DX_ENV_FILE === 'none';
+const ENV_FILE = path.resolve(ROOT_DIR, NO_ENV_FILE ? '.env.__none__' : (process.env.DX_ENV_FILE || '.env'));
 
 // ตั้ง DX_ENV_FILE แต่ไม่มีไฟล์ → หยุดทันที (เดิมเงียบแล้วใช้ค่าเริ่มต้น = MySQL ของ XAMPP บนเครื่อง
 // ทำให้คำสั่งที่ตั้งใจรันกับฐานข้อมูลอื่น เช่น TiDB ไปทำงานกับฐานข้อมูลในเครื่องแทน)
-if (process.env.DX_ENV_FILE && !fs.existsSync(ENV_FILE)) {
+if (process.env.DX_ENV_FILE && !NO_ENV_FILE && !fs.existsSync(ENV_FILE)) {
   const txt = fs.existsSync(`${ENV_FILE}.txt`)
     ? `\n  พบไฟล์ "${path.basename(ENV_FILE)}.txt" แทน — Notepad เติม .txt ให้ (Windows ซ่อนนามสกุลไว้) → เปลี่ยนชื่อเป็น "${path.basename(ENV_FILE)}"`
     : '';
@@ -33,7 +35,7 @@ if (process.env.DX_ENV_FILE && !fs.existsSync(ENV_FILE)) {
   throw error;
 }
 
-if (fs.existsSync(ENV_FILE)) {
+if (!NO_ENV_FILE && fs.existsSync(ENV_FILE)) {
   if (typeof process.loadEnvFile !== 'function') {
     throw new Error('Dexsin Sneaker ต้องใช้ Node.js 22 ขึ้นไป (ไม่พบ process.loadEnvFile)');
   }
@@ -77,7 +79,9 @@ if (!['development', 'production', 'test'].includes(NODE_ENV)) {
 const isProduction = NODE_ENV === 'production';
 
 const PORT = int('PORT', 3000, { min: 1, max: 65535 });
-const APP_URL = str('APP_URL', `http://localhost:${PORT}`);
+// Vercel: ไม่ตั้ง APP_URL → ใช้โดเมน production ของโปรเจกต์ (VERCEL_PROJECT_PRODUCTION_URL ที่ Vercel ใส่ให้เอง)
+const VERCEL_HOST = (h) => (h ? `https://${String(h).replace(/^https?:\/\//, '').replace(/\/+$/, '')}` : '');
+const APP_URL = str('APP_URL', VERCEL_HOST(env.VERCEL_PROJECT_PRODUCTION_URL) || `http://localhost:${PORT}`);
 let appOrigin = null;
 try {
   appOrigin = new URL(APP_URL).origin;
@@ -137,9 +141,11 @@ if (env.VERCEL && STORAGE_DRIVER === 'local') {
   problems.push('รันบน Vercel แต่ STORAGE_DRIVER=local — ไฟล์ที่อัปโหลดจะหายเมื่อ function จบ ให้ใช้ blob');
 }
 
-const extraOrigins = str('CORS_EXTRA_ORIGINS', '')
-  ? str('CORS_EXTRA_ORIGINS', '').split(',').map((s) => s.trim()).filter(Boolean)
-  : [];
+const extraOrigins = [
+  ...(str('CORS_EXTRA_ORIGINS', '') ? str('CORS_EXTRA_ORIGINS', '').split(',').map((s) => s.trim()).filter(Boolean) : []),
+  // Vercel: URL ของ deployment นี้และของ branch (preview) — บันทึกข้อมูลจากลิงก์ preview ได้ (กัน CSRF ด้วย origin เดียวกันอยู่ดี)
+  ...[env.VERCEL_URL, env.VERCEL_BRANCH_URL].map(VERCEL_HOST).filter(Boolean),
+];
 
 if (problems.length > 0) {
   const message = [
@@ -181,7 +187,8 @@ const config = Object.freeze({
       `http://127.0.0.1:${PORT}`,
       ...extraOrigins,
     ].filter((v, i, arr) => v && arr.indexOf(v) === i)),
-    trustProxy: bool('TRUST_PROXY', false),
+    // Vercel อยู่หลัง proxy เสมอ (x-forwarded-for เขียนโดย Vercel) — ไม่เปิดจะได้ IP ของ proxy → rate limit รวมทุกคนเป็นก้อนเดียว
+    trustProxy: bool('TRUST_PROXY', Boolean(env.VERCEL)),
     logRequests: bool('LOG_REQUESTS', !isProduction),
   }),
   db: Object.freeze({

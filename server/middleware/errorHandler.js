@@ -85,7 +85,8 @@ function apiNotFound(req, res, next) {
 
 /** 404 สำหรับหน้าเว็บ — ใช้ public/404.html ถ้ามี */
 function pageNotFound(req, res) {
-  const page = path.join(config.paths.publicDir, '404.html');
+  // path แบบคงที่จาก __dirname — Vercel ตรวจเจอและรวม public/404.html ไว้ใน function ให้ (ไฟล์อื่นใน public/ ส่งจาก CDN)
+  const page = path.join(__dirname, '..', '..', 'public', '404.html');
   res.status(404);
   if (req.accepts('html') && fs.existsSync(page)) return res.sendFile(page);
   return res.type('text/plain; charset=utf-8').send('404 — ไม่พบหน้าที่ต้องการ');

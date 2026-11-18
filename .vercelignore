@@ -1,0 +1,13 @@
+# ไฟล์ที่ไม่ส่งขึ้น Vercel เมื่อ deploy ด้วย Vercel CLI (deploy จาก GitHub ใช้ .gitignore อยู่แล้ว)
+# ค่าตั้ง/รหัสผ่าน — บน Vercel ใส่ใน Project Settings › Environment Variables
+.env
+.env.*
+!.env.example
+# ไฟล์ที่อัปโหลดบนเครื่อง (บน Vercel เก็บใน Blob)
+uploads/
+storage/
+# ไม่ใช้ตอนรัน
+tests/
+docs/screenshots/
+tools/preview/
+*.log

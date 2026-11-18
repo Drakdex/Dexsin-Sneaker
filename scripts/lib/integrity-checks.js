@@ -36,11 +36,14 @@ const INTEGRITY_CHECKS = Object.freeze([
           WHERE COALESCE(m.s, 0) <> i.quantity_on_hand`,
   },
   {
-    name: 'reserved ของแต่ละ variant = reserve − release',
+    // ขายจริง (inventory.sell) ตัดทั้ง on_hand และ reserved ที่กันไว้ → ต้องนับ sale ด้วย (เดิมไม่นับ: ผ่านเฉพาะข้อมูล demo
+    // ที่บันทึก sale โดยไม่มี reserve ก่อน — สั่งซื้อ + อนุมัติจริงครั้งแรกจะฟ้องผิดทันที)
+    name: 'reserved ของแต่ละ variant = reserve − release − sale',
     sql: `SELECT i.variant_id FROM inventory i
           LEFT JOIN (SELECT variant_id,
                             SUM(CASE movement_type WHEN 'reserve' THEN quantity_change
-                                                   WHEN 'release' THEN -ABS(quantity_change) ELSE 0 END) s
+                                                   WHEN 'release' THEN -ABS(quantity_change)
+                                                   WHEN 'sale' THEN -ABS(quantity_change) ELSE 0 END) s
                      FROM inventory_movements GROUP BY variant_id) m ON m.variant_id = i.variant_id
           WHERE COALESCE(m.s, 0) <> i.quantity_reserved`,
   },

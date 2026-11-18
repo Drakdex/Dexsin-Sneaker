@@ -58,6 +58,24 @@ const rejects = (p, status, code) => assert.rejects(p, (e) => {
   if (code) assert.equal(e.code, code);
   return true;
 });
+
+describe('npm run db:check (integrity) กับธุรกรรมจริง', () => {
+  const { INTEGRITY_CHECKS } = require('../../scripts/lib/integrity-checks');
+  const failing = (engine) => INTEGRITY_CHECKS.filter((c) => engine.q(c.sql).length).map((c) => c.name);
+
+  test('ข้อมูล demo ผ่านทุกข้อ', () => {
+    assert.deepEqual(failing(createSqliteDb({ demo: true }).engine), []);
+  });
+
+  // เดิมสูตร reserved = reserve − release ไม่นับ sale → สั่งซื้อ + อนุมัติจริงครั้งแรกฟ้องผิด (พบบน XAMPP 19 พ.ย. 2026)
+  test('สั่งซื้อ → แนบสลิป → อนุมัติ (ตัดสต็อก) → คืนเงิน: ผ่านทุกข้อทุกขั้น', async () => {
+    const { engine, paidOrder, admin } = setup();
+    const no = await paidOrder({ qty: 2 });
+    assert.deepEqual(failing(engine), [], 'หลังอนุมัติ');
+    await admin.refund(no, { reason: 'ทดสอบคืนเงิน', restock: true }, ADMIN);
+    assert.deepEqual(failing(engine), [], 'หลังคืนเงิน');
+  });
+});
 const stock = (one) => one('SELECT quantity_on_hand AS onHand, quantity_reserved AS reserved FROM inventory WHERE variant_id = 1');
 const balance = (one, uid = 2) => one('SELECT points_balance AS n FROM loyalty_accounts WHERE user_id = ?', uid).n;
 

@@ -1385,10 +1385,25 @@ INSERT INTO promotion_usages (promotion_id, user_id, order_id, discount_amount, 
 (1, 2, 1, 500.00, DATE_SUB(NOW(), INTERVAL 12 DAY));
 UPDATE promotions SET used_count = used_count + 1 WHERE id = 1;
 
--- ตัดสต็อกจริง (sale) — on_hand ลดลง
-UPDATE inventory SET quantity_on_hand = quantity_on_hand - 1
+-- ลำดับเดียวกับระบบจริง: สั่งซื้อ = กันสต็อก (reserve) → ชำระแล้ว = ตัดสต็อก (sale: on_hand และ reserved ลดลง)
+UPDATE inventory SET quantity_reserved = quantity_reserved + 1
+WHERE variant_id IN (
+  (SELECT id FROM product_variants WHERE color_id = 1 AND size_id = 10),
+  (SELECT id FROM product_variants WHERE color_id = 6 AND size_id = 9)
+);
+
+INSERT INTO inventory_movements
+  (variant_id, movement_type, quantity_change, on_hand_after, reserved_after, reference_type, reference_id, note, created_at)
+SELECT i.variant_id, 'reserve', 1, i.quantity_on_hand, i.quantity_reserved, 'order', 1, 'DX-DEMO-0001 (demo)', DATE_SUB(NOW(), INTERVAL 12 DAY)
+FROM inventory i
+WHERE i.variant_id IN (
+  (SELECT id FROM product_variants WHERE color_id = 1 AND size_id = 10),
+  (SELECT id FROM product_variants WHERE color_id = 6 AND size_id = 9)
+);
+
+UPDATE inventory SET quantity_on_hand = quantity_on_hand - 1, quantity_reserved = quantity_reserved - 1
 WHERE variant_id = (SELECT id FROM product_variants WHERE color_id = 1 AND size_id = 10);
-UPDATE inventory SET quantity_on_hand = quantity_on_hand - 1
+UPDATE inventory SET quantity_on_hand = quantity_on_hand - 1, quantity_reserved = quantity_reserved - 1
 WHERE variant_id = (SELECT id FROM product_variants WHERE color_id = 6 AND size_id = 9);
 
 INSERT INTO inventory_movements
@@ -1466,7 +1481,16 @@ INSERT INTO order_status_history (order_id, from_status, to_status, note, change
 INSERT INTO payments (order_id, method, amount, status, is_demo, reviewed_by, reviewed_at, created_at) VALUES
 (3, 'card_demo', 4500.00, 'approved', 1, 1, DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 3 DAY));
 
-UPDATE inventory SET quantity_on_hand = quantity_on_hand - 1
+UPDATE inventory SET quantity_reserved = quantity_reserved + 1
+WHERE variant_id = (SELECT id FROM product_variants WHERE color_id = 10 AND size_id = 12);
+
+INSERT INTO inventory_movements
+  (variant_id, movement_type, quantity_change, on_hand_after, reserved_after, reference_type, reference_id, note, created_at)
+SELECT i.variant_id, 'reserve', 1, i.quantity_on_hand, i.quantity_reserved, 'order', 3, 'DX-DEMO-0003 (demo)', DATE_SUB(NOW(), INTERVAL 3 DAY)
+FROM inventory i
+WHERE i.variant_id = (SELECT id FROM product_variants WHERE color_id = 10 AND size_id = 12);
+
+UPDATE inventory SET quantity_on_hand = quantity_on_hand - 1, quantity_reserved = quantity_reserved - 1
 WHERE variant_id = (SELECT id FROM product_variants WHERE color_id = 10 AND size_id = 12);
 
 INSERT INTO inventory_movements

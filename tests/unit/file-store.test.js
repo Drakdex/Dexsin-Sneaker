@@ -97,6 +97,18 @@ describe('file-store: Vercel Blob (store แบบ private)', () => {
     await assert.rejects(store.open('../private/payment_slip/2026/11/s.png', 'public'), (e) => e.code === 'INVALID_FILE_PATH');
   });
 
+  test('Range: SDK จริงคืน statusCode 200 + content-range → ถือเป็น 206 (พบกับ Blob store จริง)', async () => {
+    const sdk = fakeBlobSdk();
+    const realGet = sdk.get;
+    sdk.get = async (p, o) => { const r = await realGet(p, o); if (r && r.statusCode === 206) r.statusCode = 200; return r; };
+    const store = createBlobStore({ token: 't', sdk });
+    await store.write('page/2026/11/m.mp3', Buffer.from('0123456789'), { visibility: 'public', contentType: 'audio/mpeg' });
+    const f = await store.open('page/2026/11/m.mp3', 'public', { range: 'bytes=2-5' });
+    assert.deepEqual([f.status, f.headers['content-range'], (await read(f.stream)).toString()], [206, 'bytes 2-5/10', '2345']);
+    const full = await store.open('page/2026/11/m.mp3', 'public');
+    assert.equal(full.status, 200);
+  });
+
   test('Range (เพลง Intro บน Safari) → 206 + Content-Range', async () => {
     const sdk = fakeBlobSdk();
     const store = createBlobStore({ token: 't', sdk });

@@ -104,11 +104,13 @@ function createBlobStore({ token, sdk = null, cacheSeconds = 60 * 60 * 24 * 30 }
       if (!r || !r.stream || (r.statusCode !== 200 && r.statusCode !== 206)) return null;
       const h = r.headers && typeof r.headers.get === 'function' ? r.headers : new Map();
       const pick = (n) => (h.get(n) === null || h.get(n) === undefined ? undefined : h.get(n));
+      // SDK จริง (2.9) คืน statusCode 200 แม้ได้ข้อมูลบางช่วง — ดู content-range แทน (ทดสอบกับ Blob store จริง 19 พ.ย. 2026)
+      const partial = Boolean(range && pick('content-range'));
       return {
         stream: Readable.fromWeb(r.stream),
         contentType: (r.blob && r.blob.contentType) || mimeOf(rel),
         size: r.blob && r.blob.size !== null ? r.blob.size : undefined,
-        status: r.statusCode,
+        status: partial ? 206 : 200,
         headers: { 'content-range': pick('content-range'), 'accept-ranges': pick('accept-ranges'), 'content-length': pick('content-length') },
       };
     },

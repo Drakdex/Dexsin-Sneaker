@@ -292,8 +292,6 @@ test('8.3 การจอง: ยืนยัน → พร้อมให้ล
 });
 // ---------------------------------------------------------------- 8.4
 test('8.4 แคตตาล็อก: สินค้า → สี → ไซซ์ + สต็อก → รูป (ไฟล์จริง) → เปิดขาย → หน้าร้านเห็น · แบรนด์ · แบนเนอร์ (ลบข้อมูล/ไฟล์ทดสอบเมื่อจบ)', async () => {
-  const fs = require('node:fs');
-  const { resolveStoredPath } = require('../../server/middleware/upload');
   const admin = await login(accounts.admin);
   const slug = `it8-${stamp}`;
   let productId = null;
@@ -330,7 +328,10 @@ test('8.4 แคตตาล็อก: สินค้า → สี → ไซ�
     assert.equal(img.isPrimary, true);
     const rel = decodeURIComponent(img.url.replace('/uploads/', ''));
     files.push(rel);
-    assert.ok(fs.existsSync(resolveStoredPath(rel, 'public')), 'ไฟล์ถูกเขียนจริง');
+    const { openStoredFile } = require('../../server/middleware/upload'); // ดิสก์ (XAMPP) หรือ Vercel Blob ตาม STORAGE_DRIVER
+    const stored = await openStoredFile(rel, 'public');
+    assert.ok(stored, 'ไฟล์ถูกเขียนจริง');
+    stored.stream.destroy();
     assert.equal((await fetch(`${base}${img.url}`)).status, 200);
     const fake = new FormData();
     fake.append('images', new Blob([Buffer.from('<svg/>')], { type: 'image/png' }), 'x.png');
@@ -347,7 +348,7 @@ test('8.4 แคตตาล็อก: สินค้า → สี → ไซ�
 
     const del = await admin('DELETE', `/api/v1/admin/images/${img.id}`);
     assert.equal(del.status, 200);
-    assert.ok(!fs.existsSync(resolveStoredPath(rel, 'public')), 'ลบไฟล์แล้ว');
+    assert.equal(await openStoredFile(rel, 'public'), null, 'ลบไฟล์แล้ว');
 
     const b = await admin('POST', '/api/v1/admin/brands', { name: `IT8 Brand ${stamp}`, slug: `it8-brand-${stamp}` });
     assert.equal(b.status, 201, JSON.stringify(b.body));

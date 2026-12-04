@@ -71,10 +71,15 @@ async function removeStoredFile(filePath, visibility = 'public') {
  * @param {string} [options.field]    ชื่อช่อง form-data (ค่าเริ่มต้น "image")
  * @param {number} [options.maxFiles] จำนวนไฟล์สูงสุด (1 = single)
  * @param {boolean} [options.required] ต้องมีไฟล์อย่างน้อย 1 ไฟล์
+ * @param {string[]} [options.types]  จำกัดชนิดเพิ่ม (เช่น 8.8 รูปหมวดหมู่ = jpeg/png/webp ไม่รับ gif) · ไม่ระบุ = ทุกชนิดใน UPLOAD_IMAGE_TYPES
  * @returns {Function[]} middleware chain
  */
-function uploadImages({ context, field = 'image', maxFiles = 1, required = true }) {
+function uploadImages({ context, field = 'image', maxFiles = 1, required = true, types = null }) {
   if (!MEDIA_CONTEXTS.includes(context)) throw new Error(`Unknown media context: ${context}`);
+  const allowed = types || Object.keys(UPLOAD_IMAGE_TYPES);
+  if (allowed.some((t) => !Object.prototype.hasOwnProperty.call(UPLOAD_IMAGE_TYPES, t))) throw new Error(`Unknown image type in: ${allowed}`);
+  const typeNames = allowed.map((t) => UPLOAD_IMAGE_TYPES[t] === 'jpg' ? 'JPG' : UPLOAD_IMAGE_TYPES[t] === 'webp' ? 'WebP' : UPLOAD_IMAGE_TYPES[t].toUpperCase());
+  const typeMessage = `รองรับเฉพาะไฟล์ ${typeNames.slice(0, -1).join(', ')}${typeNames.length > 1 ? ' หรือ ' : ''}${typeNames[typeNames.length - 1]}`;
   const visibility = PRIVATE_CONTEXTS.has(context) ? 'private' : 'public';
 
   const receiver = multer({
@@ -86,8 +91,8 @@ function uploadImages({ context, field = 'image', maxFiles = 1, required = true 
       fieldSize: 100 * 1024,
     },
     fileFilter(req, file, cb) {
-      if (!Object.prototype.hasOwnProperty.call(UPLOAD_IMAGE_TYPES, file.mimetype)) {
-        return cb(new AppError(415, 'UNSUPPORTED_FILE_TYPE', 'รองรับเฉพาะไฟล์ JPG, PNG, WebP หรือ GIF'));
+      if (!allowed.includes(file.mimetype)) {
+        return cb(new AppError(415, 'UNSUPPORTED_FILE_TYPE', typeMessage));
       }
       return cb(null, true);
     },
@@ -110,7 +115,7 @@ function uploadImages({ context, field = 'image', maxFiles = 1, required = true 
     try {
       for (const file of incoming) {
         const detected = detectImageType(file.buffer);
-        if (!detected || detected.mime !== file.mimetype) {
+        if (!detected || detected.mime !== file.mimetype || !allowed.includes(detected.mime)) {
           throw new AppError(415, 'FILE_CONTENT_MISMATCH', `ไฟล์ "${path.basename(file.originalname)}" ไม่ใช่รูปภาพที่ถูกต้อง`);
         }
         const size = readImageSize(file.buffer);

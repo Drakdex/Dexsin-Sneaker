@@ -435,9 +435,90 @@ function createAdminProductsService({ db, audit, removeFile = async () => {}, no
     return detail(Number(img.product_id));
   }
 
+  // ---------------------------------------------------------------- 8.7 ลบสินค้า / เก็บเข้าคลัง
+  // order_items และ bookings อ้างสินค้า/SKU แบบไม่มี CASCADE · ประวัติสต็อกจากการขาย/จองต้องอยู่คู่คำสั่งซื้อ
+  // → เคยขาย/จอง = "เก็บเข้าคลัง" (status archived — หน้าร้านกรอง status = 'active' ทุกจุด) ประวัติคำสั่งซื้อคงเดิม
+  // → ไม่เคย = ลบถาวรได้ (CASCADE: สี SKU inventory รูป ตะกร้า รายการโปรด · promotion_targets ไม่มี CASCADE ลบเอง)
+  const SALE_MOVES = "('reserve', 'release', 'sale', 'return')";
+  const OPEN_BOOKINGS = "('pending', 'confirmed', 'ready')";
+
+  async function impactOf(run, id) {
+    const p = await findProduct(run, id);
+    const count = async (sql) => Number((await run.queryOne(sql, [id])).n) || 0;
+    const viaVariant = 'JOIN product_variants pv ON pv.id = x.variant_id WHERE pv.product_id = ?';
+    const impact = {
+      orders: await count('SELECT COUNT(DISTINCT order_id) AS n FROM order_items WHERE product_id = ?'),
+      bookings: await count(`SELECT COUNT(*) AS n FROM bookings x ${viaVariant}`),
+      openBookings: await count(`SELECT COUNT(*) AS n FROM bookings x ${viaVariant} AND x.status IN ${OPEN_BOOKINGS}`),
+      salesMovements: await count(`SELECT COUNT(*) AS n FROM inventory_movements x ${viaVariant} AND x.movement_type IN ${SALE_MOVES}`),
+      carts: await count(`SELECT COUNT(DISTINCT x.user_id) AS n FROM cart_items x ${viaVariant}`),
+      wishlists: await count('SELECT COUNT(*) AS n FROM wishlists WHERE product_id = ?'),
+      promotions: await count('SELECT COUNT(DISTINCT promotion_id) AS n FROM promotion_targets WHERE product_id = ?'),
+      stockOnHand: await count(`SELECT COALESCE(SUM(x.quantity_on_hand), 0) AS n FROM inventory x ${viaVariant}`),
+      variants: await count('SELECT COUNT(*) AS n FROM product_variants WHERE product_id = ?'),
+      images: await count('SELECT COUNT(*) AS n FROM product_images WHERE product_id = ?'),
+    };
+    const hasHistory = impact.orders > 0 || impact.bookings > 0 || impact.salesMovements > 0;
+    return { product: { id: Number(p.id), name: p.name, slug: p.slug, status: p.status }, impact, action: hasHistory ? 'archive' : 'delete' };
+  }
+
+  /** ผลกระทบก่อนลบ — หน้า admin แสดงในกล่องยืนยัน (server ตัดสินใหม่อีกครั้งตอนลบจริง) */
+  async function deletionImpact(id) { return impactOf(db, id); }
+
+  async function remove(id, { confirmName = null } = {}, { adminId, ip }) {
+    let result;
+    try {
+      result = await db.withTransaction(async (tx) => {
+        const info = await impactOf(tx, id);
+        if (info.action === 'archive') {
+          if (info.product.status !== 'archived') {
+            await tx.query("UPDATE products SET status = 'archived', updated_at = ? WHERE id = ?", [stamp(), id]);
+          }
+          await audit.log(tx, { adminId, ip, action: 'product.archive', entityType: 'product', entityId: Number(id), details: { name: info.product.name, from: info.product.status, ...info.impact } });
+          return { result: 'archived', product: { ...info.product, status: 'archived' }, impact: info.impact, files: [] };
+        }
+        // ลบถาวร: ต้องพิมพ์ชื่อสินค้าให้ตรง (กันกดพลาด)
+        if (String(confirmName || '').trim() !== info.product.name) {
+          throw AppError.validation([{ field: 'confirmName', message: 'พิมพ์ชื่อสินค้าให้ตรงทุกตัวอักษรเพื่อยืนยันการลบถาวร' }]);
+        }
+        const media = await tx.query('SELECT DISTINCT pi.media_id, mf.file_path FROM product_images pi JOIN media_files mf ON mf.id = pi.media_id WHERE pi.product_id = ?', [id]);
+        await tx.query('DELETE FROM promotion_targets WHERE product_id = ?', [id]);
+        await tx.query('DELETE FROM products WHERE id = ?', [id]);
+        const files = [];
+        for (const m of media) {
+          const used = await tx.queryOne('SELECT id FROM product_images WHERE media_id = ? LIMIT 1', [m.media_id]);
+          if (!used) { await tx.query('DELETE FROM media_files WHERE id = ?', [m.media_id]); files.push(m.file_path); }
+        }
+        await audit.log(tx, { adminId, ip, action: 'product.delete', entityType: 'product', entityId: Number(id), details: { name: info.product.name, slug: info.product.slug, ...info.impact, files } });
+        return { result: 'deleted', product: info.product, impact: info.impact, files };
+      });
+    } catch (error) {
+      // มีคำสั่งซื้อ/การจองเข้ามาระหว่างลบ → FK ปฏิเสธ (ไม่มีข้อมูลหาย) · ให้ลองใหม่ ระบบจะเปลี่ยนเป็นเก็บเข้าคลัง
+      if (error && (error.code === 'ER_ROW_IS_REFERENCED_2' || error.code === 'ER_ROW_IS_REFERENCED' || /FOREIGN KEY constraint failed/.test(error.message || ''))) {
+        throw AppError.conflict('สินค้านี้เพิ่งมีคำสั่งซื้อหรือการจอง กรุณากดลบอีกครั้ง ระบบจะเก็บเข้าคลังแทน', 'PRODUCT_IN_USE');
+      }
+      throw error;
+    }
+    for (const f of result.files) await removeFile(f, 'public').catch(() => {});
+    const { files, ...rest } = result;
+    return rest;
+  }
+
+  /** เก็บเข้าคลัง → ฉบับร่าง (ยังไม่แสดงหน้าร้านจนกว่าจะเปิดขาย) */
+  async function restore(id, { adminId, ip }) {
+    await db.withTransaction(async (tx) => {
+      const p = await findProduct(tx, id);
+      if (p.status !== 'archived') throw AppError.conflict('สินค้านี้ไม่ได้อยู่ในคลัง', 'PRODUCT_NOT_ARCHIVED');
+      await tx.query("UPDATE products SET status = 'draft', updated_at = ? WHERE id = ?", [stamp(), id]);
+      await audit.log(tx, { adminId, ip, action: 'product.restore', entityType: 'product', entityId: Number(id), details: { name: p.name } });
+    });
+    return detail(id);
+  }
+
   return {
     list, detail, options, create, update, addColor, updateColor, addVariants, updateVariant,
     restock, adjust, stockList, movements, addImages, setPrimary, updateImage, reorder, removeImage,
+    deletionImpact, remove, restore,
   };
 }
 

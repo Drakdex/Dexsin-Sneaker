@@ -2,14 +2,16 @@
  * public/assets/js/admin/products.js — /admin/products รายการสินค้า (Phase 8.4)
  *   GET /api/v1/admin/products?q=&brand_id=&category_id=&status=&stock=&page=   (ตัวกรองอยู่ใน URL)
  *   GET /api/v1/admin/products/options   ตัวเลือกแบรนด์/หมวดของตัวกรอง
+ *   8.7 ปุ่มลบ / นำกลับต่อแถว → js/admin/product-delete.js
  */
 
 import { api, ApiError } from '../core/api.js';
 import { h, qs, render, formatNumber } from '../core/dom.js';
 import { money } from '../core/commerce.js';
 import { initAdmin, loadFailed, tableMessage, pager } from './shell.js';
+import { deleteProduct, restoreProduct, deletedToast } from './product-delete.js';
 
-export const PRODUCT_STATUS = { active: 'เปิดขาย', draft: 'ฉบับร่าง', archived: 'เก็บถาวร' };
+export const PRODUCT_STATUS = { active: 'เปิดขาย', draft: 'ฉบับร่าง', archived: 'เก็บเข้าคลัง' };
 const FIELDS = ['q', 'brand_id', 'category_id', 'status', 'stock'];
 const form = qs('[data-pr-filter]');
 let page = 1;
@@ -54,7 +56,10 @@ function row(p) {
     h('td', { class: 'is-num' }, p.price.sale !== null ? [money(p.price.sale), h('br'), h('small', { class: 'adm-muted' }, h('s', {}, money(p.price.base)))] : money(p.price.base)),
     h('td', {},
       `${formatNumber(p.available)} คู่ พร้อมขาย`, h('br'),
-      h('small', { class: p.lowCount ? 'adm-warn' : 'adm-muted' }, `${p.colorCount} สี · ${p.variantCount} SKU${p.lowCount ? ` · ใกล้หมด/หมด ${p.lowCount}` : ''}`)));
+      h('small', { class: p.lowCount ? 'adm-warn' : 'adm-muted' }, `${p.colorCount} สี · ${p.variantCount} SKU${p.lowCount ? ` · ใกล้หมด/หมด ${p.lowCount}` : ''}`)),
+    h('td', { class: 'adm-row-actions' }, p.status === 'archived'
+      ? h('button', { class: 'ed-link', type: 'button', 'aria-label': `นำ ${p.name} กลับจากคลัง`, on: { click: async () => { if (await restoreProduct(p)) { load(); } } } }, 'นำกลับ')
+      : h('button', { class: 'ed-link adm-danger', type: 'button', 'aria-label': `ลบ ${p.name}`, on: { click: async () => { const r = await deleteProduct(p.id); if (r) { deletedToast(r); load(); } } } }, 'ลบ')));
 }
 
 async function load() {

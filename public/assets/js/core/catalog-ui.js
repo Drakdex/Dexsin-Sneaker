@@ -61,6 +61,20 @@ export function shopUrl(filters = {}) {
   return qs ? `/shop?${qs}` : '/shop';
 }
 
+/** หมวด → รูปทรงภาพวาดแทน (ใช้เมื่อหมวดยังไม่มีรูปจริง) */
+export const CATEGORY_SILHOUETTE = Object.freeze({ lifestyle: 'low', basketball: 'high', running: 'runner', sportstyle: 'runner', streetwear: 'high', 'boots-outdoor': 'boot' });
+
+/**
+ * 8.8 ภาพของหมวด: รูปจริงที่ร้านอัปโหลด หรือภาพวาดแทน (คืน isPlaceholder ให้ผู้เรียกติดป้าย "ภาพตัวอย่าง")
+ * @returns {{ node: Element, isPlaceholder: boolean }}
+ */
+export function categoryArt(c, { alt = '', eager = false } = {}) {
+  if (c && c.image && c.image.url) {
+    return { node: h('img', { src: c.image.url, alt, loading: eager ? 'eager' : 'lazy', decoding: 'async' }), isPlaceholder: false };
+  }
+  return { node: sneakerLineSvg({ hex: '#8B5CF6', silhouette: CATEGORY_SILHOUETTE[c && c.slug] || 'low', title: alt ? `ภาพตัวอย่าง (ไม่ใช่รูปจริง): ${alt}` : '' }), isPlaceholder: true };
+}
+
 /** ป้าย "ภาพตัวอย่าง" — ต้องแสดงทุกครั้งที่ใช้ภาพแทน */
 export function placeholderTag() {
   return h('span', { class: 'ed-plinth__note' }, 'ภาพตัวอย่าง');

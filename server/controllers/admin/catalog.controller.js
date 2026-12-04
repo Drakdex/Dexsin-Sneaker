@@ -43,6 +43,10 @@ function createAdminCatalogController({ products, taxonomy, removeFile = async (
     async detail(req, res) { return ok(res, await products.detail(id(req))); },
     async create(req, res) { productCross(req); return created(res, await products.create(body(req), actor(req))); },
     async update(req, res) { productCross(req); return ok(res, await products.update(id(req), body(req), actor(req))); },
+    // 8.7 ลบถาวร (ไม่เคยขาย/จอง) หรือเก็บเข้าคลัง — server ตัดสินจากข้อมูลจริงเสมอ
+    async deletionImpact(req, res) { return ok(res, await products.deletionImpact(id(req))); },
+    async remove(req, res) { return ok(res, await products.remove(id(req), body(req) || {}, actor(req))); },
+    async restore(req, res) { return ok(res, await products.restore(id(req), actor(req))); },
 
     async addColor(req, res) { return created(res, await products.addColor(id(req), body(req), actor(req))); },
     async updateColor(req, res) { return ok(res, await products.updateColor(id(req), body(req), actor(req))); },
@@ -75,6 +79,17 @@ function createAdminCatalogController({ products, taxonomy, removeFile = async (
         return ok(res, await taxonomy[kind].list(), { moved });
       },
     }),
+    // 8.8 รูปหมวดหมู่ (multipart ช่อง image) — บันทึกไม่สำเร็จ = ลบไฟล์ที่เพิ่งอัปโหลด
+    async setCategoryImage(req, res) {
+      const file = (req.uploadedFiles || [])[0] || null;
+      try {
+        return ok(res, await taxonomy.categories.setImage(id(req), file, actor(req)));
+      } catch (error) {
+        if (file) await removeFile(file.filePath, 'public').catch(() => {});
+        throw error;
+      }
+    },
+    async removeCategoryImage(req, res) { return ok(res, await taxonomy.categories.removeImage(id(req), actor(req))); },
 
     // ---------------------------------------------------------------- แบนเนอร์
     async banners(req, res) { return ok(res, await taxonomy.banners.list()); },

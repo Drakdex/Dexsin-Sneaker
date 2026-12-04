@@ -6,6 +6,8 @@
  *   brands / categories   list (+ จำนวนสินค้า/เงื่อนไขโปรโมชั่น) · create · update ·
  *                         remove (ไม่มีการใช้งาน → ลบได้เลย · มีสินค้า/โปรโมชั่น → ต้องระบุ moveTo ย้ายไปรายการอื่นก่อนลบ)
  *                         slug ซ้ำ → 409 · หมวดแม่ห้ามเป็นตัวเอง
+ *   categories (8.8)      setImage / removeImage — รูปจริงของหมวด (media_files context category, public) · ลบหมวด = ลบรูปด้วย
+ *                         แทนรูป = ชี้ image_media_id ไปไฟล์ใหม่ แล้วลบไฟล์เก่าหลัง commit (ระบบเก็บไฟล์เดิม: ดิสก์ / Vercel Blob)
  *   banners               list · create (ต้องมีรูป) · update (เปลี่ยนรูปได้) · remove (ลบไฟล์หลัง commit)
  *                         ลิงก์ต้องเป็น path ภายในเว็บ (validator internalPath) · ช่วงเวลาแสดงตามเวลาร้าน
  */
@@ -33,15 +35,19 @@ function createAdminTaxonomyService({ db, audit, removeFile = async () => {}, no
 
     async function list() {
       const rows = await db.query(
-        `SELECT t.*, (SELECT COUNT(*) FROM products p WHERE p.${fk} = t.id) AS product_count,
+        `SELECT t.*${kind === 'category' ? ', mf.file_path AS image_path, mf.width AS image_width, mf.height AS image_height' : ''},
+                (SELECT COUNT(*) FROM products p WHERE p.${fk} = t.id) AS product_count,
                 (SELECT COUNT(*) FROM products p WHERE p.${fk} = t.id AND p.status = 'active') AS active_count,
                 (SELECT COUNT(*) FROM promotion_targets pt WHERE pt.${fk} = t.id) AS promotion_count
-           FROM ${table} t ORDER BY t.sort_order, t.name`,
+           FROM ${table} t${kind === 'category' ? ' LEFT JOIN media_files mf ON mf.id = t.image_media_id' : ''} ORDER BY t.sort_order, t.name`,
       );
       return rows.map((r) => ({
         id: Number(r.id), name: r.name, slug: r.slug, description: r.description, sortOrder: int(r.sort_order), isActive: truthy(r.is_active),
         productCount: int(r.product_count), activeCount: int(r.active_count), promotionCount: int(r.promotion_count),
-        ...(kind === 'category' ? { parentId: r.parent_id === null ? null : Number(r.parent_id) } : {}),
+        ...(kind === 'category' ? {
+          parentId: r.parent_id === null ? null : Number(r.parent_id),
+          image: r.image_path ? { url: uploadUrl(r.image_path), width: int(r.image_width) || null, height: int(r.image_height) || null } : null,
+        } : {}),
       }));
     }
 
@@ -91,7 +97,8 @@ function createAdminTaxonomyService({ db, audit, removeFile = async () => {}, no
      * @returns {{ products: number, promotionTargets: number, to: { id, name } | null }}
      */
     async function remove(id, { adminId, ip }, { moveTo = null } = {}) {
-      return db.withTransaction(async (tx) => {
+      let oldFile = null;
+      const out = await db.withTransaction(async (tx) => {
         const r = await find(tx, id);
         const [{ n }] = await tx.query(`SELECT COUNT(*) AS n FROM products WHERE ${fk} = ?`, [id]);
         const [{ t }] = await tx.query(`SELECT COUNT(*) AS t FROM promotion_targets WHERE ${fk} = ?`, [id]);
@@ -123,15 +130,48 @@ function createAdminTaxonomyService({ db, audit, removeFile = async () => {}, no
         }
         if (kind === 'category') await tx.query('UPDATE categories SET parent_id = NULL WHERE parent_id = ?', [id]);
         await tx.query(`DELETE FROM ${table} WHERE id = ?`, [id]);
+        if (kind === 'category' && r.image_media_id) oldFile = await dropMedia(tx, r.image_media_id); // 8.8 ไม่ทิ้งไฟล์รูปค้าง
         await audit.log(tx, {
           adminId, ip, action: `${kind}.delete`, entityType: kind, entityId: Number(id),
           details: { name: r.name, ...(to ? { movedTo: to.name, movedToId: to.id, products, promotionTargets: targets } : {}) },
         });
         return { products: to ? products : 0, promotionTargets: to ? targets : 0, to };
       });
+      if (oldFile) await removeFile(oldFile, 'public').catch(() => {});
+      return out;
     }
 
-    return { list, create, update, remove };
+    /** 8.8 ตั้ง/แทนรูปหมวด — file มาจาก uploadImages (ตรวจชนิดจาก magic bytes แล้ว) */
+    async function setImage(id, file, { adminId, ip }) {
+      if (kind !== 'category') throw AppError.notFound();
+      if (!file) throw AppError.badRequest('กรุณาเลือกไฟล์รูปภาพ', undefined, 'FILE_REQUIRED');
+      const oldFile = await db.withTransaction(async (tx) => {
+        const r = await find(tx, id);
+        const mediaId = await insertMedia(tx, file, adminId, 'category');
+        await tx.query('UPDATE categories SET image_media_id = ?, updated_at = ? WHERE id = ?', [mediaId, stamp(), id]);
+        const old = r.image_media_id ? await dropMedia(tx, r.image_media_id) : null;
+        await audit.log(tx, { adminId, ip, action: 'category.image', entityType: 'category', entityId: Number(id), details: { name: r.name, file: file.filePath, replaced: old } });
+        return old;
+      });
+      if (oldFile) await removeFile(oldFile, 'public').catch(() => {});
+      return list();
+    }
+
+    async function removeImage(id, { adminId, ip }) {
+      if (kind !== 'category') throw AppError.notFound();
+      const oldFile = await db.withTransaction(async (tx) => {
+        const r = await find(tx, id);
+        if (!r.image_media_id) throw AppError.notFound('หมวดนี้ยังไม่มีรูป', 'CATEGORY_IMAGE_NOT_FOUND');
+        await tx.query('UPDATE categories SET image_media_id = NULL, updated_at = ? WHERE id = ?', [stamp(), id]);
+        const old = await dropMedia(tx, r.image_media_id);
+        await audit.log(tx, { adminId, ip, action: 'category.image_remove', entityType: 'category', entityId: Number(id), details: { name: r.name, file: old } });
+        return old;
+      });
+      if (oldFile) await removeFile(oldFile, 'public').catch(() => {});
+      return list();
+    }
+
+    return { list, create, update, remove, ...(kind === 'category' ? { setImage, removeImage } : {}) };
   }
 
   // ---------------------------------------------------------------- แบนเนอร์
@@ -154,13 +194,25 @@ function createAdminTaxonomyService({ db, audit, removeFile = async () => {}, no
     });
   }
 
-  async function insertMedia(tx, file, adminId) {
+  async function insertMedia(tx, file, adminId, context = 'banner') {
     const r = await tx.query(
       `INSERT INTO media_files (context, visibility, file_path, original_name, mime_type, size_bytes, width, height, checksum_sha256, uploaded_by, created_at)
-       VALUES ('banner', 'public', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [file.filePath, String(file.originalName || 'banner').slice(0, 255), file.mimeType, file.sizeBytes, file.width || null, file.height || null, file.checksum || null, adminId, stamp()],
+       VALUES (?, 'public', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [context, file.filePath, String(file.originalName || context).slice(0, 255), file.mimeType, file.sizeBytes, file.width || null, file.height || null, file.checksum || null, adminId, stamp()],
     );
     return Number(r.insertId);
+  }
+
+  /** ลบแถว media ถ้าไม่มีที่อื่นใช้ — คืน path ของไฟล์ให้ลบหลัง commit (null = ยังมีที่ใช้อยู่) */
+  async function dropMedia(tx, mediaId) {
+    const m = await tx.queryOne('SELECT file_path FROM media_files WHERE id = ?', [mediaId]);
+    if (!m) return null;
+    const used = await tx.queryOne(
+      `SELECT 1 AS u FROM categories WHERE image_media_id = ? UNION ALL SELECT 1 FROM brands WHERE logo_media_id = ? UNION ALL SELECT 1 FROM product_images WHERE media_id = ?
+        UNION ALL SELECT 1 FROM banners WHERE media_id = ? LIMIT 1`, [mediaId, mediaId, mediaId, mediaId]);
+    if (used) return null;
+    await tx.query('DELETE FROM media_files WHERE id = ?', [mediaId]);
+    return m.file_path;
   }
 
   const bannerVals = (b) => [b.title, b.subtitle || null, b.ctaLabel || null, b.linkUrl || null, b.placement || 'hero', b.sortOrder || 0, b.isActive === false ? 0 : 1, b.startsAt || null, b.endsAt || null];

@@ -153,6 +153,8 @@ const taxonomyBody = Object.freeze({
 const categoryBody = Object.freeze({ ...taxonomyBody, parentId: v.id().label('หมวดแม่').nullable() });
 /** DELETE /admin/{brands,categories}/:id?moveTo= — ย้ายสินค้า/เงื่อนไขโปรโมชั่นไปรายการอื่นก่อนลบ (ไม่ส่ง = ลบได้เฉพาะที่ไม่มีการใช้งาน) */
 const taxonomyRemoveQuery = Object.freeze({ moveTo: v.id().label('ย้ายสินค้าไปที่') });
+/** 8.7 ลบสินค้า — ลบถาวรต้องพิมพ์ชื่อสินค้ายืนยัน (เก็บเข้าคลังไม่ต้อง) */
+const productDeleteBody = Object.freeze({ confirmName: v.string().max(200).label('ชื่อสินค้าเพื่อยืนยัน').nullable() });
 const bannerBody = Object.freeze({
   title: v.string().min(1).max(150).label('หัวข้อ').required(),
   subtitle: v.string().max(255).label('ข้อความรอง').nullable(),
@@ -343,5 +345,5 @@ module.exports = {
   bookingListQuery, bookingParams,
   idParams, productListQuery, productBody, crossCheckProduct, colorBody, colorUpdateBody, variantsBody, variantUpdateBody,
   restockBody, adjustBody, stockListQuery, movementsQuery, imageUploadBody, imageUpdateBody, imageOrderBody,
-  taxonomyBody, categoryBody, taxonomyRemoveQuery, bannerBody, crossCheckBanner,
+  taxonomyBody, categoryBody, taxonomyRemoveQuery, productDeleteBody, bannerBody, crossCheckBanner,
 };

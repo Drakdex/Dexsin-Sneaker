@@ -106,6 +106,9 @@ function createAdminRouter({
   router.get('/products/:id', byId, h(cat.detail));
   router.post('/products', validate({ body: V.productBody }), h(cat.create));
   router.put('/products/:id', withBody(V.productBody), h(cat.update));
+  router.get('/products/:id/deletion-impact', byId, h(cat.deletionImpact)); // 8.7
+  router.delete('/products/:id', withBody(V.productDeleteBody), h(cat.remove));
+  router.post('/products/:id/restore', byId, h(cat.restore));
   router.post('/products/:id/colors', withBody(V.colorBody), h(cat.addColor));
   router.put('/colors/:id', withBody(V.colorUpdateBody), h(cat.updateColor));
   router.post('/colors/:id/variants', withBody(V.variantsBody), h(cat.addVariants));
@@ -126,6 +129,9 @@ function createAdminRouter({
     router.put(`/${path}/:id`, withBody(schema), h(t.update));
     router.delete(`/${path}/:id`, validate({ params: V.idParams, query: V.taxonomyRemoveQuery }), h(t.remove));
   }
+  // 8.8 รูปจริงของหมวดหมู่ — JPG/PNG/WebP เท่านั้น (ตรวจจาก magic bytes) · ระบบเก็บไฟล์เดิม (ดิสก์ / Vercel Blob)
+  router.post('/categories/:id/image', byId, ...uploadImages({ context: 'category', field: 'image', types: ['image/jpeg', 'image/png', 'image/webp'] }), h(cat.setCategoryImage));
+  router.delete('/categories/:id/image', byId, h(cat.removeCategoryImage));
   router.get('/banners', h(cat.banners));
   router.post('/banners', ...uploadImages({ context: 'banner', field: 'image' }), h(cat.createBanner));
   router.put('/banners/:id', byId, ...uploadImages({ context: 'banner', field: 'image', required: false }), h(cat.updateBanner));

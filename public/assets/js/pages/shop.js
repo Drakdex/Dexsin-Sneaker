@@ -12,7 +12,7 @@ import { initSpotlight } from '../core/aura.js';
 import { skeletonCards } from '../core/ui.js';
 import { setFieldError } from '../core/forms.js';
 import { initSite } from '../core/site.js';
-import { productCard, COLOR_FAMILIES, SORT_LABELS, errorState } from '../core/catalog-ui.js';
+import { productCard, COLOR_FAMILIES, SORT_LABELS, errorState, categoryArt, placeholderTag } from '../core/catalog-ui.js';
 import {
   parseFilters, toSearch, toApiQuery, toggleValue, removeFilter, activeFilters, pageWindow, emptyFilters, FLAGS, SORTS,
 } from './shop-logic.js';
@@ -33,6 +33,7 @@ const els = {
   chips: qs('[data-chips]'),
   count: qs('[data-shop-count]'),
   title: qs('[data-shop-title]'),
+  cat: qs('[data-shop-cat]'),
   pagination: qs('[data-pagination]'),
   filterCount: qs('[data-filter-count]'),
   panel: qs('[data-filters]'),
@@ -43,6 +44,7 @@ const state = {
   filters: parseFilters(window.location.search),
   facets: null,
   labels: { category: {}, brand: {}, color: {}, flag: FLAG_LABELS },
+  categories: {}, // 8.8 slug → หมวด (ชื่อ คำอธิบาย รูป)
   controller: null,
   total: null,
 };
@@ -205,6 +207,17 @@ function titleFor(f) {
   return 'สินค้าทั้งหมด';
 }
 
+/** 8.8 เลือกหมวดเดียว → หัวหมวดพร้อมรูปจริง (ไม่มีรูป = ภาพวาดแทน + ป้าย "ภาพตัวอย่าง") */
+function renderCategoryHead(f) {
+  const c = f.category.length === 1 && !f.q ? state.categories[f.category[0]] : null;
+  if (!c) { els.cat.hidden = true; render(els.cat); return; }
+  const art = categoryArt(c, { alt: `หมวด ${c.name}`, eager: true });
+  render(els.cat,
+    h('div', { class: ['shop__cat-art', art.isPlaceholder ? 'is-placeholder' : null] }, art.node, art.isPlaceholder ? placeholderTag() : null),
+    c.description ? h('figcaption', { class: 'ed-caption shop__cat-desc' }, c.description) : null);
+  els.cat.hidden = false;
+}
+
 function renderChips() {
   const active = activeFilters(state.filters, state.labels);
   els.filterCount.textContent = active.length ? `(${active.length})` : '';
@@ -248,6 +261,7 @@ async function loadProducts() {
   const f = state.filters;
   const title = titleFor(f);
   els.title.textContent = title;
+  renderCategoryHead(f);
   document.title = `${title} — Dexsin Sneaker`;
   renderChips();
   els.grid.setAttribute('aria-busy', 'true');
@@ -333,7 +347,7 @@ async function init() {
   els.q.value = state.filters.q;
   const facetsReady = api.get('/api/v1/catalog/filters').then(({ data }) => {
     state.facets = data;
-    for (const c of data.categories) state.labels.category[c.slug] = c.name;
+    for (const c of data.categories) { state.labels.category[c.slug] = c.name; state.categories[c.slug] = c; }
     for (const b of data.brands) state.labels.brand[b.slug] = b.name;
     buildFacets(data);
     syncForm();
@@ -350,6 +364,7 @@ async function init() {
   // ชื่อหัวข้อใช้ชื่อหมวด/แบรนด์ได้หลังโหลดตัวกรอง
   const title = titleFor(state.filters);
   els.title.textContent = title;
+  renderCategoryHead(state.filters);
   document.title = `${title} — Dexsin Sneaker`;
   renderChips();
 }

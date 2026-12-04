@@ -10,6 +10,8 @@
  * ขั้น 8.3: จอง → ยืนยัน → พร้อมให้ลอง → รับสินค้า (คำสั่งซื้อรับที่ร้าน + markPaid) · ยกเลิกการจองคืนสต็อก
  *           คืนสต็อก/sold_count ของ SKU ที่ใช้ และลบคำสั่งซื้อ/ไฟล์สลิป/คะแนนของสมาชิกทดสอบเมื่อจบ
  * ขั้น 9.1–9.2: รายงานยอดขาย / สินค้าขายดี / คำสั่งซื้อ / การจอง / สมาชิก — ตัวเลขเทียบกับ SQL ตรง · CSV · สิทธิ์
+ * ขั้น 8.7: ลบสินค้าที่ไม่เคยขาย (CASCADE ครบ + ไฟล์รูป) · สินค้าที่มีคำสั่งซื้อ → เก็บเข้าคลัง แล้วคืนสถานะเดิม
+ * ขั้น 8.8: รูปหมวดหมู่ อัปโหลด/เปลี่ยน/ลบ (ไฟล์จริง · คืนรูปเดิมของร้านตอนจบ)
  * ขั้น 11.2–11.4: คืนเงินคำสั่งซื้อที่ชำระแล้ว · คะแนนหมดอายุ · ให้/ถอนสิทธิ์ผู้ดูแล
  */
 
@@ -397,6 +399,135 @@ test('8.4 แคตตาล็อก: สินค้า → สี → ไซ�
     await db.query("DELETE FROM media_files WHERE uploaded_by = ? AND context IN ('product','banner')", [ids.admin]);
   }
 });
+// ---------------------------------------------------------------- 8.7
+test('8.7 ลบสินค้า: ไม่เคยขาย → ลบถาวร (CASCADE บน MySQL ครบ) · มีคำสั่งซื้อ → เก็บเข้าคลัง ประวัติคงเดิม', async () => {
+  const admin = await login(accounts.admin);
+  const member = await login(accounts.member);
+  const slug = `it87-${stamp}`;
+  const name = `IT87 Delete ${stamp}`;
+  let productId = null;
+  let archived = null;
+  const files = [];
+  try {
+    // ---- สินค้าใหม่: สี + ไซซ์ + รูป + ในตะกร้า/รายการโปรดของสมาชิก + เงื่อนไขโปรโมชั่น
+    const p = await admin('POST', '/api/v1/admin/products', { name, slug, brandId: 1, categoryId: 1, model: 'IT87', basePrice: 2000, status: 'active' });
+    assert.equal(p.status, 201, JSON.stringify(p.body));
+    productId = p.body.data.product.id;
+    const c = await admin('POST', `/api/v1/admin/products/${productId}/colors`, { name: 'IT87 Black', code: 'IT87B', hex: '#111111', family: 'black' });
+    const color = c.body.data.colors[0];
+    const v = await admin('POST', `/api/v1/admin/colors/${color.id}/variants`, { sizeIds: c.body.data.options.sizes.slice(5, 7).map((s) => s.id), initialStock: 2 });
+    const variantId = v.body.data.colors[0].variants[0].id;
+    const form = new FormData();
+    form.append('images', new Blob([PNG], { type: 'image/png' }), 'it87.png');
+    form.append('colorId', String(color.id));
+    const up = await admin('POST', `/api/v1/admin/products/${productId}/images`, undefined, { form });
+    assert.equal(up.status, 201, JSON.stringify(up.body));
+    const imageFile = decodeURIComponent(up.body.data.colors[0].images[0].url.replace('/uploads/', ''));
+    files.push(imageFile);
+    assert.equal((await member('POST', '/api/v1/cart/items', { variantId, quantity: 1 })).status, 201);
+    assert.equal((await member('POST', '/api/v1/account/wishlist', { productId })).status < 300, true);
+    const promo = await db.queryOne('SELECT id FROM promotions ORDER BY id LIMIT 1');
+    if (promo) await db.query('INSERT INTO promotion_targets (promotion_id, product_id) VALUES (?, ?)', [promo.id, productId]);
+
+    const impact = await admin('GET', `/api/v1/admin/products/${productId}/deletion-impact`);
+    assert.equal(impact.status, 200, JSON.stringify(impact.body));
+    assert.equal(impact.body.data.action, 'delete');
+    assert.equal(impact.body.data.impact.carts, 1);
+    assert.equal((await member('GET', `/api/v1/admin/products/${productId}/deletion-impact`)).status, 403, 'สมาชิกห้ามเรียก');
+    assert.equal((await member('DELETE', `/api/v1/admin/products/${productId}`, {})).status, 403);
+    assert.equal((await admin('DELETE', `/api/v1/admin/products/${productId}`, { confirmName: 'ผิด' })).status, 422);
+
+    const del = await admin('DELETE', `/api/v1/admin/products/${productId}`, { confirmName: name });
+    assert.equal(del.status, 200, JSON.stringify(del.body));
+    assert.equal(del.body.data.result, 'deleted');
+    for (const [table, col] of [['products', 'id'], ['product_colors', 'product_id'], ['product_variants', 'product_id'], ['product_images', 'product_id'], ['wishlists', 'product_id'], ['promotion_targets', 'product_id']]) {
+      assert.equal((await db.queryOne(`SELECT COUNT(*) AS n FROM ${table} WHERE ${col} = ?`, [productId])).n, 0, `${table} ยังเหลือ`);
+    }
+    for (const table of ['cart_items', 'inventory', 'inventory_movements']) {
+      assert.equal((await db.queryOne(`SELECT COUNT(*) AS n FROM ${table} WHERE variant_id = ?`, [variantId])).n, 0, `${table} ยังเหลือ`);
+    }
+    assert.equal((await fetch(`${base}/uploads/${imageFile}`)).status, 404, 'ไฟล์รูปต้องถูกลบ');
+    assert.equal((await fetch(`${base}/api/v1/products/${slug}`)).status, 404);
+    assert.equal((await admin('GET', `/api/v1/admin/products/${productId}`)).status, 404);
+    productId = null;
+
+    // ---- สินค้าที่มีคำสั่งซื้อ → เก็บเข้าคลัง (คืนสถานะเดิมตอนจบ)
+    const row = await db.queryOne(
+      "SELECT oi.product_id, p.status, p.slug FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE p.status = 'active' ORDER BY oi.id LIMIT 1");
+    if (!row) return; // ฐานข้อมูลไม่มีคำสั่งซื้อเลย (ไม่ได้ติดตั้ง demo) — ส่วนลบถาวรทดสอบแล้ว
+    archived = row;
+    const before = await db.queryOne('SELECT COUNT(*) AS n, COALESCE(SUM(line_total), 0) AS s FROM order_items WHERE product_id = ?', [row.product_id]);
+    const ar = await admin('DELETE', `/api/v1/admin/products/${row.product_id}`, {});
+    assert.equal(ar.status, 200, JSON.stringify(ar.body));
+    assert.equal(ar.body.data.result, 'archived');
+    assert.deepEqual(await db.queryOne('SELECT COUNT(*) AS n, COALESCE(SUM(line_total), 0) AS s FROM order_items WHERE product_id = ?', [row.product_id]), before, 'ประวัติคำสั่งซื้อต้องเหมือนเดิม');
+    assert.equal((await fetch(`${base}/api/v1/products/${row.slug}`)).status, 404);
+    const list = await (await fetch(`${base}/api/v1/products?pageSize=48`)).json();
+    assert.ok(!list.data.some((x) => x.id === row.product_id));
+    const rs = await admin('POST', `/api/v1/admin/products/${row.product_id}/restore`);
+    assert.equal(rs.status, 200);
+    assert.equal(rs.body.data.product.status, 'draft');
+  } finally {
+    if (productId) await db.query('DELETE FROM products WHERE id = ?', [productId]);
+    if (archived) await db.query('UPDATE products SET status = ? WHERE id = ?', [archived.status, archived.product_id]);
+    const { removeStoredFile } = require('../../server/middleware/upload');
+    for (const rel of files) await removeStoredFile(rel, 'public').catch(() => {});
+    await db.query("DELETE FROM media_files WHERE uploaded_by = ? AND context = 'product'", [ids.admin]);
+  }
+});
+
+// ---------------------------------------------------------------- 8.8
+test('8.8 รูปหมวดหมู่: อัปโหลด PNG (ไฟล์จริง) → หน้าร้านเห็น · GIF 415 · เปลี่ยนรูปแล้วไฟล์เก่าหาย · ลบรูป', async () => {
+  const admin = await login(accounts.admin);
+  const member = await login(accounts.member);
+  const cat = await db.queryOne('SELECT id, slug, image_media_id FROM categories WHERE is_active = 1 ORDER BY sort_order, id LIMIT 1');
+  const original = cat.image_media_id; // ร้านอาจมีรูปจริงอยู่แล้ว → คืนค่าเดิมตอนจบ
+  const files = [];
+  const upload = (buf, type, name) => {
+    const form = new FormData();
+    form.append('image', new Blob([buf], { type }), name);
+    return admin('POST', `/api/v1/admin/categories/${cat.id}/image`, undefined, { form });
+  };
+  const GIF = Buffer.from('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==', 'base64');
+  try {
+    if (original) await db.query('UPDATE categories SET image_media_id = NULL WHERE id = ?', [cat.id]); // กันไม่ให้ test ลบไฟล์จริงของร้าน
+    assert.equal((await member('POST', `/api/v1/admin/categories/${cat.id}/image`)).status, 403);
+    const gif = await upload(GIF, 'image/gif', 'c.gif');
+    assert.equal(gif.status, 415, JSON.stringify(gif.body));
+
+    const up = await upload(PNG, 'image/png', 'cat.png');
+    assert.equal(up.status, 200, JSON.stringify(up.body));
+    const url1 = up.body.data.find((c) => c.id === cat.id).image.url;
+    files.push(decodeURIComponent(url1.replace('/uploads/', '')));
+    assert.equal((await fetch(`${base}${url1}`)).status, 200);
+    const store = await (await fetch(`${base}/api/v1/categories`)).json();
+    assert.equal(store.data.find((c) => c.id === cat.id).image.url, url1, 'หน้าร้านต้องได้รูปจริง');
+    assert.equal((await db.queryOne("SELECT context, visibility FROM media_files mf JOIN categories c ON c.image_media_id = mf.id WHERE c.id = ?", [cat.id])).context, 'category');
+
+    const up2 = await upload(PNG, 'image/png', 'cat2.png');
+    const url2 = up2.body.data.find((c) => c.id === cat.id).image.url;
+    files.push(decodeURIComponent(url2.replace('/uploads/', '')));
+    assert.notEqual(url2, url1);
+    assert.equal((await fetch(`${base}${url1}`)).status, 404, 'ไฟล์เก่าต้องถูกลบ');
+
+    const del = await admin('DELETE', `/api/v1/admin/categories/${cat.id}/image`);
+    assert.equal(del.status, 200);
+    assert.equal(del.body.data.find((c) => c.id === cat.id).image, null);
+    assert.equal((await fetch(`${base}${url2}`)).status, 404);
+    assert.equal((await admin('DELETE', `/api/v1/admin/categories/${cat.id}/image`)).status, 404);
+  } finally {
+    const cur = await db.queryOne('SELECT image_media_id FROM categories WHERE id = ?', [cat.id]);
+    if (cur.image_media_id && cur.image_media_id !== original) {
+      await db.query('UPDATE categories SET image_media_id = NULL WHERE id = ?', [cat.id]);
+      await db.query('DELETE FROM media_files WHERE id = ?', [cur.image_media_id]);
+    }
+    if (original) await db.query('UPDATE categories SET image_media_id = ? WHERE id = ?', [original, cat.id]);
+    const { removeStoredFile } = require('../../server/middleware/upload');
+    for (const rel of files) await removeStoredFile(rel, 'public').catch(() => {});
+    await db.query("DELETE FROM media_files WHERE uploaded_by = ? AND context = 'category'", [ids.admin]);
+  }
+});
+
 // ---------------------------------------------------------------- 8.5
 test('8.5 สมาชิก (ระงับ = เข้าระบบไม่ได้ทันที · ปรับคะแนน) · โปรโมชั่นมีผลกับ checkout · ยกเลิกการแลกคืนคะแนน · ข้อความติดต่อ', async () => {
   const admin = await login(accounts.admin);

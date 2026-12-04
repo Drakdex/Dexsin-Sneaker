@@ -39,7 +39,7 @@
         <div>
           <p class="ed-meta">แผงผู้ดูแล</p>
           <h1 class="adm-title">สินค้า</h1>
-          <p class="ed-caption">เพิ่ม/แก้ไขสินค้า สี ไซซ์ (SKU) สต็อก และรูปภาพ — "ลบ" สินค้าคือเปลี่ยนสถานะเป็นเก็บถาวร (ประวัติคำสั่งซื้อยังอยู่)</p>
+          <p class="ed-caption">เพิ่ม/แก้ไขสินค้า สี ไซซ์ (SKU) สต็อก และรูปภาพ — ลบได้ถาวรเฉพาะสินค้าที่ไม่เคยมีคำสั่งซื้อหรือการจอง · ถ้าเคยมีจะเก็บเข้าคลังแทน (ซ่อนจากหน้าร้าน ประวัติคำสั่งซื้อยังอยู่)</p>
         </div>
         <a class="ed-btn ed-btn--sm" href="/admin/product?id=new">เพิ่มสินค้าใหม่</a>
       </header>
@@ -64,7 +64,7 @@
             <option value="">ทั้งหมด</option>
             <option value="active">เปิดขาย</option>
             <option value="draft">ฉบับร่าง</option>
-            <option value="archived">เก็บถาวร</option>
+            <option value="archived">เก็บเข้าคลัง</option>
           </select>
         </div>
         <div class="ed-field">
@@ -87,8 +87,8 @@
         <div class="dx-table-wrap">
           <table class="dx-table adm-table adm-table--stack adm-products">
             <caption class="ed-sr">สินค้า ใหม่สุดก่อน</caption>
-            <thead><tr><th scope="col">ภาพ</th><th scope="col">สินค้า</th><th scope="col">สถานะ</th><th scope="col" class="is-num">ราคา</th><th scope="col">สต็อก</th></tr></thead>
-            <tbody data-pr-rows><tr><td colspan="5" class="adm-empty">กำลังโหลด…</td></tr></tbody>
+            <thead><tr><th scope="col">ภาพ</th><th scope="col">สินค้า</th><th scope="col">สถานะ</th><th scope="col" class="is-num">ราคา</th><th scope="col">สต็อก</th><th scope="col"><span class="ed-sr">จัดการ</span></th></tr></thead>
+            <tbody data-pr-rows><tr><td colspan="6" class="adm-empty">กำลังโหลด…</td></tr></tbody>
           </table>
         </div>
         <div class="adm-pager" data-pr-pager></div>

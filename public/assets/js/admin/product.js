@@ -14,8 +14,9 @@ import { validateForm, enableLiveValidation } from '../core/forms.js';
 import { initAdmin, handleApiError } from './shell.js';
 import { field, readValues, openFormDialog, apiErrorToForm } from './form-ui.js';
 import { restockDialog, adjustDialog, variantDialog, movementsDialog } from './stock-ui.js';
+import { deleteProduct, restoreProduct, deletedToast } from './product-delete.js';
 
-const STATUS = [['draft', 'ฉบับร่าง (ยังไม่แสดงหน้าร้าน)'], ['active', 'เปิดขาย'], ['archived', 'เก็บถาวร (เลิกขาย)']];
+const STATUS = [['draft', 'ฉบับร่าง (ยังไม่แสดงหน้าร้าน)'], ['active', 'เปิดขาย'], ['archived', 'เก็บเข้าคลัง (ซ่อนจากหน้าร้าน)']];
 const GENDER = [['unisex', 'Unisex'], ['men', 'ผู้ชาย'], ['women', 'ผู้หญิง'], ['kids', 'เด็ก']];
 const FAMILY = [['black', 'ดำ'], ['white', 'ขาว'], ['grey', 'เทา'], ['brown', 'น้ำตาล'], ['beige', 'เบจ'], ['red', 'แดง'], ['pink', 'ชมพู'], ['orange', 'ส้ม'],
   ['yellow', 'เหลือง'], ['green', 'เขียว'], ['blue', 'น้ำเงิน'], ['purple', 'ม่วง'], ['multi', 'หลายสี']];
@@ -269,6 +270,8 @@ function draw(data) {
   const shop = qs('[data-pd-shop]');
   shop.href = `/product?${new URLSearchParams({ slug: p.slug })}`;
   shop.hidden = p.status !== 'active';
+  qs('[data-pd-delete]').hidden = false; // 8.7 server ตัดสินว่าลบถาวรได้หรือต้องเก็บเข้าคลัง
+  qs('[data-pd-restore]').hidden = p.status !== 'archived';
   drawForm(p, data.options);
   drawColors();
   drawImages();
@@ -303,6 +306,26 @@ if (await initAdmin('product')) {
   enableLiveValidation(form);
   form.addEventListener('submit', submitProduct);
   qs('[data-pd-add-color]').addEventListener('click', async () => { const d = await colorDialog(); if (d) { draw(d); apiOk('เพิ่มสีแล้ว — เพิ่มไซซ์ต่อได้เลย'); } });
+  // 8.7 ลบ / เก็บเข้าคลัง / นำกลับ
+  qs('[data-pd-delete]').addEventListener('click', async (e) => {
+    if (!state || !state.product) return;
+    const btn = e.currentTarget;
+    setBusy(btn, true);
+    const r = await deleteProduct(state.product.id).finally(() => setBusy(btn, false));
+    if (!r) return;
+    deletedToast(r);
+    if (r.result === 'archived') { draw((await api.get(`/api/v1/admin/products/${state.product.id}`)).data); return; }
+    // ลบถาวรแล้ว: ปิดฟอร์มทั้งหมด เหลือทางกลับหน้ารายการ
+    for (const el of document.querySelectorAll('main .adm-section, .adm-head__actions')) el.hidden = true;
+    qs('[data-pd-meta]').textContent = `สินค้า #${r.product.id} · ลบถาวรแล้ว`;
+    render(qs('[data-pd-error]'), `ลบ ${r.product.name} ถาวรแล้ว — `, h('a', { class: 'ed-link', href: '/admin/products' }, 'กลับไปหน้ารายการสินค้า'));
+    qs('[data-pd-error]').hidden = false;
+  });
+  qs('[data-pd-restore]').addEventListener('click', async () => {
+    if (!state || !state.product) return;
+    const r = await restoreProduct(state.product);
+    if (r) { draw(r); apiOk('นำกลับจากคลังแล้ว — สถานะเป็นฉบับร่าง เปลี่ยนเป็นเปิดขายเมื่อพร้อม'); }
+  });
   qs('[data-pd-upload]').addEventListener('click', async () => {
     if (!state || !state.product) return;
     const d = await uploadDialog();

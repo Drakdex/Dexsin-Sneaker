@@ -41,7 +41,7 @@ function row(v) {
   const b = (text, fn) => h('button', { class: 'ed-link', type: 'button', on: { click: fn } }, text);
   return h('tr', { class: v.isActive ? null : 'is-off' },
     h('td', {}, h('a', { class: 'ed-link', href: `/admin/product?${new URLSearchParams({ id: v.productId })}` }, v.product),
-      v.productStatus !== 'active' ? h('small', { class: 'adm-muted' }, ` (${v.productStatus === 'draft' ? 'ฉบับร่าง' : 'เก็บถาวร'})`) : null,
+      v.productStatus !== 'active' ? h('small', { class: 'adm-muted' }, ` (${v.productStatus === 'draft' ? 'ฉบับร่าง' : 'เก็บเข้าคลัง'})`) : null,
       h('br'), h('small', { class: 'adm-muted' }, v.sku)),
     h('td', {}, `${v.color} · ${v.size}`, v.isActive ? null : h('small', { class: 'adm-muted' }, ' (ปิดขาย)')),
     h('td', { class: 'is-num' }, formatNumber(v.onHand)),

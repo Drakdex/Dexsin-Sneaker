@@ -1,6 +1,7 @@
 /**
  * public/assets/js/admin/taxonomy.js — /admin/taxonomy แบรนด์และหมวดหมู่ (Phase 8.4)
  *   GET/POST /api/v1/admin/{brands,categories} · PUT/DELETE /api/v1/admin/{brands,categories}/:id
+ *   8.8 รูปหมวด: POST/DELETE /api/v1/admin/categories/:id/image (ตัวอย่างก่อนอัปโหลด · เปลี่ยน · ลบ)
  *   ลบ: ไม่มีการใช้งาน → ลบได้เลย · มีสินค้า/เงื่อนไขโปรโมชั่น → เลือกรายการที่จะย้ายไป (DELETE ?moveTo=) แล้วลบ
  */
 
@@ -92,6 +93,60 @@ async function remove(kind, x, btn) {
   if (res) done(res);
 }
 
+// ---------------------------------------------------------------- 8.8 รูปจริงของหมวดหมู่
+// POST /api/v1/admin/categories/:id/image (multipart ช่อง image) · DELETE /api/v1/admin/categories/:id/image
+const IMG_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const IMG_MAX_BYTES = 5 * 1024 * 1024; // server ตรวจซ้ำ (บน Vercel ไม่เกิน 4 MB)
+
+function categoryImageDialog(x) {
+  const preview = h('img', { class: 'adm-preview', alt: `ตัวอย่างรูปหมวด ${x.name}`, src: x.image ? x.image.url : null, hidden: !x.image });
+  const none = h('p', { class: 'adm-thumb__none adm-cat-preview__none' }, 'ยังไม่มีรูป');
+  none.hidden = !!x.image;
+  const caption = h('p', { class: 'ed-caption' }, x.image ? 'รูปปัจจุบัน' : 'หน้าร้านแสดงภาพวาดแทนพร้อมป้าย "ภาพตัวอย่าง"');
+  let objectUrl = null;
+  const p = openFormDialog({
+    title: `${x.image ? 'เปลี่ยน' : 'เพิ่ม'}รูปหมวด ${x.name}`,
+    intro: 'JPG, PNG หรือ WebP ไม่เกิน 5 MB · แนะนำภาพแนวนอนประมาณ 2:1 พื้นหลังเรียบ หน้าร้านย่อให้เห็นเต็มภาพ (ไม่ตัดขอบ)',
+    fields: [
+      h('div', { class: 'adm-cat-preview is-full' }, preview, none, caption),
+      { name: 'image', label: 'ไฟล์รูป', type: 'file', required: true, accept: IMG_TYPES.join(','), full: true },
+    ],
+    submitText: 'บันทึกรูป',
+    onSubmit: async (v, f) => {
+      const file = f.elements.image.files[0];
+      if (!IMG_TYPES.includes(file.type)) throw new Error('รองรับเฉพาะไฟล์ JPG, PNG หรือ WebP');
+      if (file.size > IMG_MAX_BYTES) throw new Error(`ไฟล์ "${file.name}" ใหญ่เกิน 5 MB`);
+      const fd = new FormData();
+      fd.append('image', file);
+      return (await api.post(`/api/v1/admin/categories/${x.id}/image`, fd, { timeoutMs: 60000 })).data;
+    },
+  });
+  // ตัวอย่างก่อนอัปโหลด (blob: อยู่ใน CSP img-src)
+  const input = document.querySelector('dialog.dx-modal[open] input[name="image"]');
+  input.addEventListener('change', () => {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    const file = input.files[0];
+    if (!file || !IMG_TYPES.includes(file.type)) { caption.textContent = file ? 'ไฟล์นี้ไม่ใช่ JPG, PNG หรือ WebP' : caption.textContent; return; }
+    objectUrl = URL.createObjectURL(file);
+    preview.src = objectUrl;
+    preview.hidden = false;
+    none.hidden = true;
+    caption.textContent = `ตัวอย่างรูปใหม่ · ${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} MB`;
+  });
+  return p.finally(() => { if (objectUrl) URL.revokeObjectURL(objectUrl); });
+}
+
+async function removeCategoryImage(x, btn) {
+  if (!(await confirmModal({ title: `ลบรูปหมวด ${x.name}?`, message: 'ไฟล์รูปจะถูกลบ หน้าร้านจะกลับไปแสดงภาพวาดแทนพร้อมป้าย "ภาพตัวอย่าง"', confirmText: 'ลบรูป', danger: true }))) return;
+  await withBusy(btn, async () => {
+    try {
+      data.categories = (await api.del(`/api/v1/admin/categories/${x.id}/image`)).data;
+      draw('categories');
+      toast({ type: 'success', title: `ลบรูปหมวด ${x.name} แล้ว` });
+    } catch (error) { if (!handleApiError(error)) toast({ type: 'error', title: 'ลบรูปไม่สำเร็จ', message: error.message, timeout: 8000 }); }
+  });
+}
+
 function draw(kind) {
   const k = KIND[kind];
   const rows = k.rows();
@@ -105,11 +160,17 @@ function draw(kind) {
     });
     const del = h('button', { class: 'ed-link adm-danger', type: 'button' }, 'ลบ');
     del.addEventListener('click', () => remove(kind, x, del));
+    const isCat = kind === 'categories';
+    const imgBtn = isCat ? h('button', { class: 'ed-link', type: 'button', 'aria-label': `${x.image ? 'เปลี่ยน' : 'เพิ่ม'}รูปหมวด ${x.name}` }, x.image ? 'เปลี่ยนรูป' : 'เพิ่มรูป') : null;
+    if (imgBtn) imgBtn.addEventListener('click', async () => { const list = await categoryImageDialog(x); if (list) { data.categories = list; draw('categories'); toast({ type: 'success', title: `บันทึกรูปหมวด ${x.name} แล้ว` }); } });
+    const imgDel = isCat && x.image ? h('button', { class: 'ed-link adm-danger', type: 'button', 'aria-label': `ลบรูปหมวด ${x.name}` }, 'ลบรูป') : null;
+    if (imgDel) imgDel.addEventListener('click', () => removeCategoryImage(x, imgDel));
     return h('tr', { class: x.isActive ? null : 'is-off' },
+      isCat ? h('td', { class: 'adm-thumb' }, x.image ? h('img', { src: x.image.url, alt: '', loading: 'lazy', width: 64, height: 48 }) : h('span', { class: 'adm-thumb__none' }, 'ไม่มีรูป')) : null,
       h('td', {}, x.name, h('br'), h('small', { class: 'adm-muted' }, `${x.slug}${x.parentId ? ` · อยู่ใต้ ${name(x.parentId) || '-'}` : ''}`)),
       h('td', { class: 'is-num' }, formatNumber(x.productCount), h('br'), h('small', { class: 'adm-muted' }, `เปิดขาย ${formatNumber(x.activeCount)}`)),
       h('td', {}, h('span', { class: 'cx-status', dataset: { state: x.isActive ? 'confirmed' : 'cancelled' } }, x.isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน')),
-      h('td', {}, h('div', { class: 'adm-row-actions' }, edit, del)));
+      h('td', {}, h('div', { class: 'adm-row-actions' }, edit, imgBtn, imgDel, del)));
   }));
 }
 

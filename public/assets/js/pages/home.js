@@ -8,7 +8,7 @@ import { api } from '../core/api.js';
 import { h, qs, render, formatTHB } from '../core/dom.js';
 import { toast, skeletonCards } from '../core/ui.js';
 import { initSite } from '../core/site.js';
-import { productCard, productUrl, shopUrl, errorState } from '../core/catalog-ui.js';
+import { productCard, productUrl, shopUrl, errorState, categoryArt } from '../core/catalog-ui.js';
 import { sneakerLineSvg, silhouetteFor } from '../core/sneaker-art.js';
 import { initEditorial, initTilt3d } from '../core/editorial-motion.js';
 import { initAura, initSpotlight, startParticles, indexItems } from '../core/aura.js';
@@ -20,7 +20,6 @@ startParticles(qs('[data-particles]'));
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const thDate = new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeZone: 'Asia/Bangkok' });
-const CATEGORY_SILHOUETTE = { lifestyle: 'low', basketball: 'high', running: 'runner', sportstyle: 'runner', streetwear: 'high', 'boots-outdoor': 'boot' };
 
 // ---------------------------------------------------------------- hero: รองเท้าแนะนำ
 // 12.2 (5 ธ.ค. 2026) เดิมสลับรุ่นแล้วสร้าง <img> ใหม่ที่ยังไม่โหลด → กรอบว่าง · transition ของฉากเปิดหน้า (หน่วง 350/700ms)
@@ -218,7 +217,7 @@ function renderCategories(categories) {
       c.description ? h('span', { class: 'ed-index__desc' }, c.description) : h('span'),
       h('span', { class: 'ed-index__count' }, `${c.productCount} รุ่น`),
       h('span', { class: 'ed-index__art', 'aria-hidden': 'true' },
-        c.image ? h('img', { src: c.image.url, alt: '', loading: 'lazy' }) : sneakerLineSvg({ hex: '#8B5CF6', silhouette: CATEGORY_SILHOUETTE[c.slug] || 'low' }))))));
+        categoryArt(c).node)))));
 }
 
 function setupRail(rail) {

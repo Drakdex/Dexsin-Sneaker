@@ -478,3 +478,16 @@ dialog.dx-modal.adm-dialog--wide { width: min(760px, calc(100vw - 32px)); }
   .adm-stat:has(a.adm-stat__num):hover { transform: none; }
   .adm-quick__link[aria-busy="true"] .adm-ico { animation: none; }
 }
+
+/* ---- 8.7 ลบสินค้า / เก็บเข้าคลัง ------------------------------------------------- */
+.adm-head__actions { display: flex; align-items: center; gap: var(--ed-s-4); flex-wrap: wrap; }
+.adm-row-actions { white-space: nowrap; }
+.adm-impact { display: grid; gap: var(--ed-s-2); margin: 0; padding: 0; list-style: none; }
+.adm-impact li { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--ed-s-4); padding: var(--ed-s-2) var(--ed-s-3); border: 1px solid var(--ed-line); border-radius: 4px; }
+.adm-impact strong { font-variant-numeric: tabular-nums; text-align: right; }
+.adm-impact small { grid-column: 1 / -1; }
+
+/* ---- 8.8 รูปหมวดหมู่ -------------------------------------------------------------- */
+.adm-cat-preview { display: grid; justify-items: start; gap: var(--ed-s-2); }
+.adm-cat-preview .adm-preview { width: 100%; aspect-ratio: 2 / 1; max-height: 220px; }
+.adm-cat-preview__none { width: 100%; height: auto; aspect-ratio: 2 / 1; max-height: 220px; font-size: var(--ed-t-sm); }

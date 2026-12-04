@@ -7,7 +7,7 @@
 
 /* ---- Base ------------------------------------------------------------------ */
 *, *::before, *::after { box-sizing: border-box; }
-html.ed { background: var(--ed-carbon); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html.ed { background: var(--ed-carbon); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: rgba(139, 92, 246, 0.22); } /* 12.3: เดิมเป็นฟ้าของเบราว์เซอร์มือถือ (เจ้าของไม่ใช้แสงน้ำเงิน) */
 .ed body {
   margin: 0;
   background: var(--ed-carbon);
@@ -68,7 +68,7 @@ html.ed { background: var(--ed-carbon); scroll-behavior: smooth; -webkit-text-si
   border-bottom: 1px solid transparent;
 }
 /* v3: กระจกฝ้า + เส้นแสงบาง ๆ ใต้ header เมื่อเลื่อน */
-.ed-header.is-solid { background: rgba(8, 7, 14, 0.62); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); border-bottom-color: var(--ed-line); }
+.ed-header.is-solid { background: var(--ed-header-glass); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); border-bottom-color: var(--ed-line); }
 .ed-header::after {
   content: "";
   position: absolute;
@@ -263,8 +263,8 @@ html.ed { background: var(--ed-carbon); scroll-behavior: smooth; -webkit-text-si
 .ed-swatches legend { padding: 0 0 var(--ed-s-3); font-size: var(--ed-t-xs); color: var(--ed-stone); }
 .ed-swatch { position: relative; }
 .ed-swatch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.ed-swatch label { display: block; width: 32px; height: 32px; border-radius: 50%; background: var(--swatch, #777); box-shadow: inset 0 0 0 1px rgba(242, 238, 230, 0.25); cursor: pointer; transition: box-shadow var(--ed-fast); }
-.ed-swatch input:checked + label { box-shadow: inset 0 0 0 1px rgba(242, 238, 230, 0.25), 0 0 0 3px var(--ed-carbon), 0 0 0 4px var(--ed-ivory); }
+.ed-swatch label { display: block; width: 32px; height: 32px; border-radius: 50%; background: var(--swatch, #777); box-shadow: inset 0 0 0 1px rgba(var(--ed-fg-rgb), 0.25); cursor: pointer; transition: box-shadow var(--ed-fast); }
+.ed-swatch input:checked + label { box-shadow: inset 0 0 0 1px rgba(var(--ed-fg-rgb), 0.25), 0 0 0 3px var(--ed-carbon), 0 0 0 4px var(--ed-ivory); }
 .ed-swatch input:focus-visible + label { outline: 1px solid var(--ed-purple); outline-offset: 6px; }
 
 /* ---- ราคา / ป้าย ---------------------------------------------------------------- */
@@ -298,7 +298,9 @@ html.ed { background: var(--ed-carbon); scroll-behavior: smooth; -webkit-text-si
   pointer-events: none;
 }
 .ed-plinth__art { position: absolute; inset: 22% 8% 18%; z-index: 1; display: grid; place-items: center; transform-style: preserve-3d; }
-.ed-plinth__art .ed-art, .ed-plinth__art img { width: 100%; height: auto; object-fit: contain; }
+.ed-plinth__art .ed-art { width: 100%; height: auto; }
+/* กรอบเป็นตัวกำหนดขนาด — รูปทุกอัตราส่วนย่อให้พอดี เห็นเต็มชิ้น ไม่บิด (Phase 12.1) */
+.ed-plinth__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; }
 .ed-plinth__note { position: absolute; left: var(--ed-s-4); bottom: var(--ed-s-4); z-index: 2; font-size: 11px; color: var(--ed-stone); }
 .ed-art { overflow: visible; }
 
@@ -376,3 +378,49 @@ html.ed { background: var(--ed-carbon); scroll-behavior: smooth; -webkit-text-si
 
 /* ช่องกรอก: ใช้เส้นใต้สีม่วงเป็นตัวบอก focus แทนกรอบ */
 .ed-input:focus-visible { outline: none; border-bottom-color: var(--ed-purple); }
+
+/* ---- Phase 12.3 · ปุ่มเลือกธีม (js/core/theme.js) ------------------------------ */
+.ed-theme-wrap { position: relative; }
+.ed-theme {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 60;
+  width: 300px;
+  padding: var(--ed-s-4);
+  background: var(--ed-graphite);
+  border: 1px solid var(--ed-line-strong);
+  border-radius: 6px;
+  box-shadow: 0 24px 48px -16px rgba(var(--ed-shadow-rgb), 0.55);
+}
+.ed-theme fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: var(--ed-s-2); }
+.ed-theme__legend { padding: 0 0 var(--ed-s-2); font-size: var(--ed-t-xs); color: var(--ed-stone); }
+.ed-theme__opt { position: relative; display: grid; grid-template-columns: 34px 1fr; gap: var(--ed-s-3); align-items: center; padding: var(--ed-s-2) var(--ed-s-3); border: 1px solid var(--ed-line); border-radius: 4px; cursor: pointer; transition: border-color var(--ed-fast); }
+.ed-theme__opt:hover { border-color: var(--ed-line-strong); }
+.ed-theme__opt input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.ed-theme__opt:has(input:checked) { border-color: var(--ed-purple); box-shadow: inset 0 0 0 1px var(--ed-purple); }
+.ed-theme__opt:has(input:focus-visible) { outline: 1px solid var(--ed-purple); outline-offset: 3px; }
+.ed-theme__swatch { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(var(--ed-fg-rgb), 0.3); }
+.ed-theme__swatch--purple-night { background: linear-gradient(135deg, #050408 52%, #8B5CF6 52%); }
+.ed-theme__swatch--obsidian-luxe { background: linear-gradient(135deg, #09090B 52%, #D6C08F 52%); }
+.ed-theme__swatch--ivory-editorial { background: linear-gradient(135deg, #F6F2EA 52%, #6D28D9 52%); }
+.ed-theme__text { display: grid; line-height: 1.35; }
+.ed-theme__name { font-family: var(--ed-display); font-size: var(--ed-t-sm); font-weight: 500; color: var(--ed-ivory); }
+.ed-theme__desc { font-size: var(--ed-t-xs); color: var(--ed-stone); }
+.ed-theme__note { margin-top: var(--ed-s-3); font-size: var(--ed-t-xs); color: var(--ed-stone); }
+.ed-theme-btn[aria-expanded="true"] { border-color: var(--ed-line-strong); }
+@media (max-width: 599px) {
+  .ed-theme { position: fixed; left: 16px; right: 16px; top: calc(var(--ed-header-h) + 6px); width: auto; }
+}
+@media (max-width: 400px) {
+  .ed-header__tools { gap: 0; }
+  .ed-header__tools .ed-iconbtn { width: 40px; height: 40px; }
+}
+
+/* ---- Phase 12.3 · ส่วนที่ token อย่างเดียวไม่พอ ------------------------------------ */
+/* โลโก้เป็นไฟล์สีขาวโปร่งใส → บนพื้นอ่อนแสดงเป็นสีเข้ม (ไฟล์เดียว ไม่ต้องโหลดใหม่) */
+:root[data-theme="ivory-editorial"] img[src$="/logo-light.png"] { filter: brightness(0); opacity: 0.9; }
+/* ภาพวาดแทนภาพถ่าย: หน้าเว็บส่งสีพื้น/เส้นแบบพื้นมืด → ธีมพื้นอ่อนเปลี่ยนผ่าน data-art (sneaker-art.js) */
+:root[data-theme="ivory-editorial"] .ed-art [data-art~="ink"] { stroke: var(--ed-art-ink); }
+:root[data-theme="ivory-editorial"] .ed-art [data-art~="paper"] { fill: var(--ed-art-paper); }
+:root[data-theme="ivory-editorial"] .ed-art [data-art~="shadow"] { fill: rgba(var(--ed-shadow-rgb), 0.2); }

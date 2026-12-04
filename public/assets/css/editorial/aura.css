@@ -17,7 +17,7 @@
   position: absolute;
   border-radius: 50%;
   filter: blur(var(--aura-blur));
-  mix-blend-mode: screen;
+  mix-blend-mode: var(--ed-light-blend);
   will-change: transform, opacity;
   backface-visibility: hidden;
 }
@@ -51,7 +51,7 @@
   transform: translate3d(calc(var(--mx, -999px) - 50%), calc(var(--my, -999px) - 50%), 0);
   opacity: 0;
   transition: opacity 600ms var(--ed-ease);
-  mix-blend-mode: screen;
+  mix-blend-mode: var(--ed-light-blend);
   pointer-events: none;
   will-change: transform;
 }
@@ -139,7 +139,7 @@
 /* ============================================================== Hero หน้าแรก */
 .ed-hero { background: radial-gradient(70% 60% at 72% 42%, rgba(76, 29, 149, 0.22), transparent 70%), var(--ed-carbon); }
 .ed-hero__word { color: var(--ed-ivory); }
-.ed-hero__word span:last-child { -webkit-text-stroke-color: rgba(196, 181, 253, 0.5); }
+.ed-hero__word span:last-child { -webkit-text-stroke-color: var(--ed-outline); }
 .ed-hero__particles { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 .ed-hero > .ed-spot { --spot-size: 900px; --spot-color: rgba(139, 92, 246, 0.16); z-index: 0; }
 
@@ -154,7 +154,7 @@
 .ed-hero__float--reflect { animation-name: ed-float-down; z-index: 1; }
 @keyframes ed-float { from { transform: translate3d(0, -1.5%, 0); } to { transform: translate3d(0, 2.5%, 0); } }
 @keyframes ed-float-down { from { transform: translate3d(0, 1.5%, 0); } to { transform: translate3d(0, -2.5%, 0); } }
-.ed-hero__shoe .ed-art, .ed-hero__shoe img { filter: drop-shadow(0 30px 34px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 26px rgba(168, 85, 247, 0.28)); }
+.ed-hero__shoe .ed-art, .ed-hero__shoe img { filter: drop-shadow(0 30px 34px rgba(var(--ed-shadow-rgb), 0.85)) drop-shadow(0 0 26px rgba(168, 85, 247, 0.28)); }
 .ed-hero__reflect {
   position: absolute;
   left: 0;
@@ -167,10 +167,10 @@
   transition: opacity 700ms var(--ed-ease);
 }
 .ed-hero__mirror { position: absolute; inset: 0; transform: rotate(9deg) scaleY(-1); transform-origin: 60% 30%; }
-.ed-hero__mirror .ed-art, .ed-hero__mirror img { width: 100%; height: auto; }
-.ed-hero:not(.is-ready) .ed-hero__reflect, .ed-hero.is-swapping .ed-hero__reflect { opacity: 0; transition-duration: 300ms; }
+.ed-hero__mirror .ed-art { width: 100%; height: auto; }
+.ed-hero__mirror img { width: 100%; height: 100%; object-fit: contain; object-position: center; } /* ตรงกับ .ed-hero__shoe img (12.1) */
+.ed-hero:not(.is-ready) .ed-hero__reflect { opacity: 0; transition-duration: 300ms; }
 .ed-hero.is-ready .ed-hero__reflect { transition-delay: 900ms; }
-.ed-hero.is-arriving .ed-hero__reflect { transition-delay: 450ms; }
 /* พื้นมันวาว: เส้นขอบฟ้าแสง + แอ่งแสงใต้รองเท้า */
 .ed-hero__floor {
   left: 4%;
@@ -201,11 +201,11 @@
   overflow: hidden;
   padding-block: 0.08em;
   margin-block: -0.08em;
-  background-image: linear-gradient(100deg, #FFFFFF 0%, #EDE9FE 30%, #C4B5FD 62%, #D8B4FE 88%, #F3E8FF 100%), linear-gradient(#000, #000);
+  background-image: var(--ed-headline-grad), linear-gradient(var(--ed-headline-box), var(--ed-headline-box));
   -webkit-background-clip: text, border-box;
   background-clip: text, border-box;
   color: transparent;
-  mix-blend-mode: screen;
+  mix-blend-mode: var(--ed-headline-blend);
 }
 /* ข้อความใน hero ไม่อยู่ใน stacking context แยก เพื่อให้หัวข้อ blend กับฉากได้ */
 .ed-hero__grid { z-index: auto; }
@@ -232,12 +232,12 @@
   content: "";
   position: absolute;
   inset: -18% -22% -18% -30%;
-  background: radial-gradient(closest-side, rgba(5, 5, 7, 0.82), rgba(5, 5, 7, 0.55) 60%, transparent);
+  background: radial-gradient(closest-side, rgba(var(--ed-scrim-rgb), 0.82), rgba(var(--ed-scrim-rgb), 0.55) 60%, transparent);
   pointer-events: none;
 }
 
 /* ============================================================== การ์ดสินค้า */
-.ed-tile .ed-plinth { background: radial-gradient(70% 55% at 50% 0%, rgba(139, 92, 246, 0.09), transparent 70%), var(--ed-charcoal); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+.ed-tile .ed-plinth { background: radial-gradient(70% 55% at 50% 0%, rgba(139, 92, 246, 0.09), transparent 70%), var(--ed-charcoal); box-shadow: inset 0 0 0 1px rgba(var(--ed-fg-rgb), 0.05); }
 /* aura สีรองเท้า (--tile-aura ตั้งจาก catalog-ui.js) — ตอนปกติไม่เห็น */
 .ed-tile__aura {
   position: absolute;
@@ -340,7 +340,7 @@
 .ed-aura-motion [data-seq].is-seq-done [data-seq-items] > * { transition-delay: 0ms; }
 
 /* ============================================================== หน้าสินค้า: แท่นแสง */
-.pd__stage { background: radial-gradient(60% 55% at 50% 42%, rgba(76, 29, 149, 0.28), transparent 72%), linear-gradient(180deg, #0B0A10, #07070B); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); isolation: isolate; }
+.pd__stage { background: radial-gradient(60% 55% at 50% 42%, rgba(76, 29, 149, 0.28), transparent 72%), var(--ed-stage-grad); box-shadow: inset 0 0 0 1px rgba(var(--ed-fg-rgb), 0.06); isolation: isolate; }
 .pd__stage .ed-aura { inset: -10% -10% 0; }
 .pd__aura-color {
   left: 18%;
@@ -395,7 +395,7 @@
 .pd__shoe { z-index: 2; }
 .pd__shoe > .ed-plinth__note { bottom: -31%; }
 .pd__shoe .ed-showcase__scene { filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.22)); }
-.pd__colors .ed-swatch input:checked + label { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 0 3px var(--ed-carbon), 0 0 0 4px var(--ed-ivory), 0 0 18px 4px var(--swatch-glow, rgba(168, 85, 247, 0.45)); }
+.pd__colors .ed-swatch input:checked + label { box-shadow: inset 0 0 0 1px rgba(var(--ed-fg-rgb), 0.25), 0 0 0 3px var(--ed-carbon), 0 0 0 4px var(--ed-ivory), 0 0 18px 4px var(--swatch-glow, rgba(168, 85, 247, 0.45)); }
 
 /* ============================================================== หน้าอื่น ๆ: แสงม่วงด้านบนหลังหัวข้อหน้า
    markup: <div class="ed-aura ed-aura--page" data-aura aria-hidden="true"> + orb a, b (2 ชั้น) วางก่อน <main> */
@@ -419,9 +419,9 @@
 @keyframes ed-aura-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ed-rise-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 /* หัวข้อหน้าใหญ่: ตัวอักษรขาวอมม่วง */
-.ed-aura--page ~ main :is(.ed-poster, .ed-display) { color: #F7F3FF; }
+.ed-aura--page ~ main :is(.ed-poster, .ed-display) { color: var(--ed-ivory); }
 /* กล่องสรุปยอด (ตะกร้า/ชำระเงิน): ผิวกระจกม่วง + เส้นแสงบนขอบบน */
-.cx-summary { background: linear-gradient(180deg, rgba(124, 58, 237, 0.08), transparent 40%), var(--ed-charcoal); box-shadow: inset 0 0 0 1px rgba(233, 213, 255, 0.07); }
+.cx-summary { background: linear-gradient(180deg, rgba(124, 58, 237, 0.08), transparent 40%), var(--ed-charcoal); box-shadow: inset 0 0 0 1px rgba(var(--ed-fg-rgb), 0.07); }
 .cx-summary::before {
   content: "";
   position: absolute;
@@ -446,9 +446,9 @@
   background: radial-gradient(closest-side, rgba(168, 85, 247, 0.4), rgba(109, 40, 217, 0.16) 55%, transparent);
   pointer-events: none;
 }
-.auth__art .ed-art { filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 22px rgba(168, 85, 247, 0.3)); }
+.auth__art .ed-art { filter: drop-shadow(0 26px 30px rgba(var(--ed-shadow-rgb), 0.8)) drop-shadow(0 0 22px rgba(168, 85, 247, 0.3)); }
 /* 404: ตัวเลขเส้นขอบเรืองม่วง */
-.err__code { -webkit-text-stroke: 1px rgba(196, 181, 253, 0.55); }
+.err__code { -webkit-text-stroke: 1px var(--ed-outline); }
 
 @media (max-width: 720px) {
   .ed-aura--page { height: 560px; }

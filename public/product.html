@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050408">
+  <script src="/assets/js/core/theme-boot.js"></script>
   <meta name="description" content="รายละเอียดสินค้า สี ไซซ์ และสต็อกของ Dexsin Sneaker">
   <title>สินค้า — Dexsin Sneaker</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
@@ -69,6 +70,10 @@
 
     <div class="ed-wrap pd__layout">
       <section class="pd__gallery" aria-label="ภาพสินค้า">
+        <div class="pd__view" role="group" aria-label="มุมมองสินค้า" data-view-switch hidden>
+          <button class="pd__view-btn" type="button" data-view="2d" aria-pressed="true">ภาพ 2D</button>
+          <button class="pd__view-btn" type="button" data-view="3d" aria-pressed="false" aria-controls="pd-3d">ดูสินค้าแบบ 3D</button>
+        </div>
         <div class="pd__stage" data-stage data-aura data-spotlight>
           <div class="ed-aura" aria-hidden="true">
             <span class="ed-aura__orb pd__aura-color" data-aura-color></span>
@@ -79,6 +84,15 @@
           <span class="pd__pedestal" aria-hidden="true"></span>
           <span class="pd__floor" aria-hidden="true"></span>
           <div class="pd__shoe" data-shoe></div>
+          <div class="pd-3d" id="pd-3d" data-viewer hidden>
+            <p class="pd-3d__badge">โมเดล 3D ตัวอย่าง · ไม่ใช่รูปทรงจริงของรุ่นนี้</p>
+            <p class="pd-3d__status" data-viewer-status role="status" aria-live="polite"></p>
+            <div class="pd-3d__tools" role="group" aria-label="ควบคุมมุมมอง 3D">
+              <button class="ed-iconbtn pd-3d__btn" type="button" data-viewer-zoom="out" aria-label="ซูมออก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              <button class="ed-iconbtn pd-3d__btn" type="button" data-viewer-zoom="in" aria-label="ซูมเข้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+              <button class="ed-iconbtn pd-3d__btn" type="button" data-viewer-reset aria-label="รีเซ็ตมุมมอง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+            </div>
+          </div>
         </div>
         <p class="ed-caption pd__hint" data-stage-hint>เลื่อนเมาส์หรือลากบนภาพเพื่อเอียงดู · ภาพวาดซ้อนชั้น ไม่ใช่โมเดล 3D และไม่ใช่ภาพถ่ายจริง</p>
         <div class="pd__thumbs" data-thumbs hidden></div>

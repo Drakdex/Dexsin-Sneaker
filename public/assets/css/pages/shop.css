@@ -37,10 +37,10 @@
 .shop__color { position: relative; }
 .shop__color input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .shop__color label { display: flex; align-items: center; gap: var(--ed-s-3); min-height: 34px; font-size: var(--ed-t-sm); color: var(--ed-bone); cursor: pointer; }
-.shop__color i { width: 14px; height: 14px; border-radius: 50%; background: var(--swatch, #777); box-shadow: inset 0 0 0 1px rgba(236, 231, 221, 0.3); flex-shrink: 0; transition: box-shadow var(--ed-fast); }
+.shop__color i { width: 14px; height: 14px; border-radius: 50%; background: var(--swatch, #777); box-shadow: inset 0 0 0 1px rgba(var(--ed-fg-rgb), 0.3); flex-shrink: 0; transition: box-shadow var(--ed-fast); }
 .shop__color label:hover { color: var(--ed-ivory); }
 .shop__color input:checked + label { color: var(--ed-ivory); }
-.shop__color input:checked + label i { box-shadow: inset 0 0 0 1px rgba(236, 231, 221, 0.3), 0 0 0 2px var(--ed-carbon), 0 0 0 3px var(--ed-ivory); }
+.shop__color input:checked + label i { box-shadow: inset 0 0 0 1px rgba(var(--ed-fg-rgb), 0.3), 0 0 0 2px var(--ed-carbon), 0 0 0 3px var(--ed-ivory); }
 .shop__color input:focus-visible + label { outline: 1px solid var(--ed-purple); outline-offset: 2px; }
 .shop__filters-foot { display: flex; gap: var(--ed-s-3); }
 .shop__filters-foot .ed-btn { flex: 1; }

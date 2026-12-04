@@ -6,6 +6,7 @@
  *   - ช่องค้นหาบน header → /shop?q=…  (ตรวจความยาว 1–80 ตัวอักษร)
  *   - ข้อมูลร้านใน footer จาก /api/v1/settings/public (แสดงเฉพาะค่าที่ตั้งค่าแล้ว)
  *   - ฉากต่อจาก Intro เมื่อมาจากปุ่ม ENTER EXPERIENCE
+ *   - ปุ่มเลือกธีมบน header (js/core/theme.js · Phase 12.3)
  */
 
 import { api } from './api.js';
@@ -13,6 +14,7 @@ import { h, qs, qsa, render, safeUrl } from './dom.js';
 import { initModals } from './ui.js';
 import { ARRIVAL_KEY } from '../pages/intro-logic.js';
 import { updateAccountUi } from './session.js';
+import { initThemeSwitcher } from './theme.js';
 
 let settingsPromise = null;
 
@@ -119,6 +121,7 @@ function playArrival() {
 
 export function initSite() {
   playArrival();
+  initThemeSwitcher(); // 12.3 ปุ่มเลือกธีมบน header
   initMenu();
   initSearch();
   initModals();

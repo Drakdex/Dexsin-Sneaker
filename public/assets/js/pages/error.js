@@ -4,8 +4,10 @@
  */
 
 import { initEditorial } from '../core/editorial-motion.js';
+import { initThemeSwitcher } from '../core/theme.js';
 
 initEditorial();
+initThemeSwitcher(); // 12.3 — หน้านี้ไม่ใช้ initSite() (ไม่เรียก API)
 
 const pathEl = document.querySelector('[data-err-path]');
 if (pathEl) {

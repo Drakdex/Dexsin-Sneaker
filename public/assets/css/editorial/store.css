@@ -30,10 +30,12 @@
 }
 .ed-hero__word { position: absolute; inset: calc(var(--ed-header-h) + 4vh) 0 auto; z-index: 0; display: flex; flex-direction: column; margin: 0; padding-inline: var(--ed-gutter); pointer-events: none; user-select: none; overflow: hidden; }
 .ed-hero__word span { display: block; }
-.ed-hero__word span:last-child { align-self: flex-end; color: transparent; -webkit-text-stroke: 1.5px rgba(236, 231, 221, 0.6); margin-top: -0.06em; }
-.ed-hero__stage { position: absolute; z-index: 1; right: 1vw; top: calc(var(--ed-header-h) + 12vh); width: min(55vw, 1000px); aspect-ratio: 2 / 1; }
+.ed-hero__word span:last-child { align-self: flex-end; color: transparent; -webkit-text-stroke: 1.5px rgba(var(--ed-fg-rgb), 0.6); margin-top: -0.06em; }
+.ed-hero__stage { position: absolute; z-index: 1; right: 3vw; /* 12.1: เดิม 1vw — มุมรองเท้าที่เอียง -9° ล้นขอบจอ */ top: calc(var(--ed-header-h) + 12vh); width: min(55vw, 1000px); aspect-ratio: 2 / 1; }
 .ed-hero__shoe { position: absolute; inset: 0; transform: rotate(-9deg); transform-origin: 60% 60%; transition: transform 900ms var(--ed-ease), opacity 600ms var(--ed-ease); }
-.ed-hero__shoe .ed-art, .ed-hero__shoe img { width: 100%; height: auto; filter: drop-shadow(0 40px 40px rgba(0, 0, 0, 0.9)); }
+.ed-hero__shoe .ed-art, .ed-hero__shoe img { filter: drop-shadow(0 40px 40px rgba(var(--ed-shadow-rgb), 0.9)); }
+.ed-hero__shoe .ed-art { width: 100%; height: auto; }
+.ed-hero__shoe img { width: 100%; height: 100%; object-fit: contain; object-position: center; } /* กรอบเป็นตัวกำหนดขนาด — รูปทุกอัตราส่วนย่อให้พอดี เห็นเต็มชิ้น ไม่บิด (Phase 12.1) */
 .ed-hero__floor { position: absolute; left: 6%; right: 10%; bottom: -2%; height: 14%; background: var(--ed-floor); filter: blur(10px); transform: rotate(-9deg); }
 .ed-hero__grid { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--ed-s-5); align-items: end; padding-bottom: clamp(var(--ed-s-7), 7vh, var(--ed-s-9)); }
 .ed-hero__copy { grid-column: 1 / span 5; display: flex; flex-direction: column; gap: var(--ed-s-5); }
@@ -55,17 +57,21 @@
 .ed-motion .ed-hero.is-ready .ed-hero__shoe { transition-delay: 350ms; transition-duration: 1500ms; }
 .ed-motion .ed-hero:not(.is-ready) .ed-hero__copy > *, .ed-motion .ed-hero:not(.is-ready) .ed-hero__side { opacity: 0; transform: translateY(20px); }
 .ed-motion .ed-hero__copy > *, .ed-motion .ed-hero__side { transition: opacity 1000ms var(--ed-ease), transform 1000ms var(--ed-ease); transition-delay: 700ms; }
-.ed-hero.is-swapping .ed-hero__shoe { opacity: 0; transform: translateX(-14%) rotate(-14deg); transition-duration: 520ms; transition-delay: 0ms; }
-.ed-hero.is-swapping :is(.ed-hero__name, .ed-lead, .ed-hero__brand) { opacity: 0; transform: translateY(-14px); transition: opacity 400ms var(--ed-ease), transform 400ms var(--ed-ease); transition-delay: 0ms; }
-.ed-hero.is-arriving .ed-hero__shoe { animation: ed-shoe-in 900ms var(--ed-ease) both; }
-.ed-hero.is-arriving :is(.ed-hero__name, .ed-lead, .ed-hero__brand) { animation: ed-rise 800ms var(--ed-ease) both; }
-@keyframes ed-shoe-in { from { opacity: 0; transform: translateX(16%) rotate(-4deg); } to { opacity: 1; transform: rotate(-9deg); } }
-@keyframes ed-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+/* 12.2 สลับรุ่น: crossfade 2 ชั้นภายใน .ed-hero__shoe / .ed-hero__mirror — ตัวกรอบไม่ขยับ ชั้นเดิมอยู่จนชั้นใหม่พร้อม (ไม่มีเฟรมว่าง)
+   เดิม: .ed-hero__shoe จางเป็น 0 + สร้างรูปใหม่ที่ยังไม่โหลด + transition ฉากเปิด (delay 350ms/1500ms) ทับ animation → หายแล้วโผล่ */
+.ed-hero__layer { position: absolute; inset: 0; transition: opacity 600ms var(--ed-ease), transform 800ms var(--ed-ease); }
+.ed-hero__layer.is-in { opacity: 0; transform: translateX(12%) rotate(4deg); }
+.ed-hero__layer.is-out { opacity: 0; transform: translateX(-12%) rotate(-5deg); pointer-events: none; }
+/* ข้อความ: หลังกดเปลี่ยนครั้งแรก (is-settled) ไม่ใช้ delay 700ms ของฉากเปิดหน้าอีก */
+.ed-motion .ed-hero.is-settled .ed-hero__copy > * { transition: opacity 380ms var(--ed-ease), transform 380ms var(--ed-ease); }
+.ed-hero.is-swapping :is(.ed-hero__name, .ed-lead, .ed-hero__brand) { opacity: 0; transform: translateY(-10px); transition: opacity 220ms var(--ed-ease), transform 220ms var(--ed-ease); }
+@media (prefers-reduced-motion: reduce) { .ed-hero__layer { transition: none; } }
 
 @media (max-width: 899px) {
   .ed-hero { min-height: auto; }
   .ed-hero__word { position: relative; inset: auto; padding-top: var(--ed-s-6); }
   .ed-hero__stage { position: relative; inset: auto; width: 100vw; margin-top: -20vw; }
+  .ed-hero__stage .ed-hero__float { inset: 0 5%; } /* 12.1: รองเท้าเอียง -9° ต้องไม่ล้นขอบจอ */
   .ed-hero__grid { grid-template-columns: 1fr; row-gap: var(--ed-s-7); padding-top: var(--ed-s-6); }
   .ed-hero__copy, .ed-hero__side { grid-column: 1 / -1; }
   .ed-hero__side { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; }
@@ -121,6 +127,8 @@
 .ed-index__desc { font-size: var(--ed-t-sm); color: var(--ed-stone); justify-self: end; text-align: right; max-width: 26ch; }
 .ed-index__art { position: absolute; right: 18%; top: 50%; width: min(260px, 22vw); opacity: 0; transform: translate(30px, -50%) rotate(-8deg); transition: opacity var(--ed-base) var(--ed-ease), transform var(--ed-slow) var(--ed-ease); pointer-events: none; }
 .ed-index__row:hover .ed-index__name, .ed-index__row:focus-visible .ed-index__name { transform: translateX(var(--ed-s-5)); }
+.ed-index__art:has(img) { aspect-ratio: 2 / 1; }
+.ed-index__art img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .ed-index__row:hover .ed-index__art, .ed-index__row:focus-visible .ed-index__art { opacity: 1; transform: translate(0, -50%) rotate(-8deg); }
 .ed-index__row::before { content: ""; position: absolute; left: 0; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--ed-purple); transform: translate(-12px, -50%); opacity: 0; transition: opacity var(--ed-base), transform var(--ed-base) var(--ed-ease); }
 .ed-index__row:hover::before, .ed-index__row:focus-visible::before { opacity: 1; transform: translate(0, -50%); }
@@ -229,7 +237,7 @@
 .dx-toast.is-leaving { animation: ed-toast-out 260ms var(--ed-ease) both; }
 .dx-toast__icon { display: none; }
 .dx-toast__title { font-family: var(--ed-display); font-weight: 600; font-size: var(--ed-t-sm); }
-.dx-toast__msg { font-size: var(--ed-t-sm); color: #4A4740; }
+.dx-toast__msg { font-size: var(--ed-t-sm); color: var(--ed-toast-muted); }
 .dx-toast--error { border-left: 3px solid #B42318; }
 .dx-toast--warning { border-left: 3px solid #A16207; }
 .dx-toast__close { border: 0; background: none; color: inherit; font-size: 20px; line-height: 1; padding: 0 4px; cursor: pointer; }
@@ -255,7 +263,7 @@ dialog.dx-modal::backdrop { background: rgba(0, 0, 0, 0.78); }
 .dx-skeleton--stage { aspect-ratio: 4 / 4.4; }
 .dx-skeleton--text { height: 12px; }
 .dx-product-card__body { display: flex; flex-direction: column; gap: var(--ed-s-2); }
-.dx-skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(236, 231, 221, 0.04), transparent); transform: translateX(-100%); animation: ed-shimmer 1.6s infinite; }
+.dx-skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(var(--ed-fg-rgb), 0.04), transparent); transform: translateX(-100%); animation: ed-shimmer 1.6s infinite; }
 @keyframes ed-shimmer { to { transform: translateX(100%); } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -271,7 +279,7 @@ dialog.dx-modal::backdrop { background: rgba(0, 0, 0, 0.78); }
 .ed-showcase__layer { display: grid; place-items: center; transform: translateZ(var(--z, 0px)); }
 .ed-showcase__layer .ed-art { width: 100%; }
 .ed-showcase__photo { display: grid; place-items: center; transform: translateZ(30px); }
-.ed-showcase__photo img { max-height: 100%; object-fit: contain; filter: drop-shadow(0 30px 30px rgba(0, 0, 0, 0.8)); }
+.ed-showcase__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 30px 30px rgba(var(--ed-shadow-rgb), 0.8)); } /* กรอบเป็นตัวกำหนดขนาด — รูปทุกอัตราส่วนย่อให้พอดี เห็นเต็มชิ้น ไม่บิด (Phase 12.1) */
 .ed-showcase > .ed-plinth__note { z-index: 3; }
 .ed-showcase__scene.is-entering { animation: ed-showcase-in 900ms var(--ed-ease) both; }
 @keyframes ed-showcase-in { from { opacity: 0; transform: translateX(12%) rotateY(-30deg); } to { opacity: 1; transform: rotateX(var(--rx)) rotateY(var(--ry)); } }

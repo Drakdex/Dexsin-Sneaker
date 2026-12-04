@@ -89,6 +89,93 @@
   /* ---- แสงบนเวทีสินค้า ---- */
   --ed-spot: radial-gradient(46% 50% at 50% 38%, rgba(139, 92, 246, 0.12), transparent 72%);
   --ed-floor: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.9), transparent 70%);
+
+  /* ---- Phase 12.3: ค่าที่เปลี่ยนตามธีม (เดิมเขียนสีตรงในไฟล์ component) ---- */
+  --ed-fg-rgb: 236, 231, 221;      /* เส้นขอบ/ประกายสีตัวอักษรแบบโปร่ง: rgba(var(--ed-fg-rgb), a) */
+  --ed-shadow-rgb: 0, 0, 0;        /* เงาใต้รองเท้า */
+  --ed-scrim-rgb: 5, 5, 7;         /* ฉากรองหลังข้อความบนแสง (ให้อ่านได้ ≥ 4.5:1) */
+  --ed-header-glass: rgba(8, 7, 14, 0.62);
+  --ed-headline-grad: linear-gradient(100deg, #FFFFFF 0%, #EDE9FE 30%, #C4B5FD 62%, #D8B4FE 88%, #F3E8FF 100%);
+  --ed-headline-box: #000;         /* กล่องหลังหัวข้อ hero ที่หายไปเมื่อ blend */
+  --ed-headline-blend: screen;
+  --ed-stage-grad: linear-gradient(180deg, #0B0A10, #07070B);
+  --ed-outline: rgba(196, 181, 253, 0.5);
+  --ed-light-blend: screen;        /* ชั้นแสง aura/spotlight — พื้นอ่อนใช้ multiply */
+  --ed-toast-muted: #4A4740;       /* ข้อความรองใน toast (พื้นกลับสี) */
+  --ed-theme-color: #050408;
+}
+
+/* =============================================================================
+   Phase 12.3 — ธีม (ตั้งที่ <html data-theme="…"> ด้วย js/core/theme-boot.js ก่อนวาดหน้า)
+   purple-night = ค่าใน :root ด้านบน (ธีมเดิม) · หลังร้าน (admin) ไม่โหลด theme-boot จึงเป็นธีมเดิมเสมอ
+   ทุกธีมอยู่ในตระกูลม่วง/ดำ ไม่มีแสงน้ำเงิน/ฟ้า (tests/unit/admin-shell + themes.test.js)
+   ============================================================================= */
+
+/* Obsidian Luxe — ดำนิล ตัวอักษรเทาเงิน เส้นทองหม่นบาง แสงม่วงจาง */
+:root[data-theme="obsidian-luxe"] {
+  --ed-carbon: #09090B;
+  --ed-charcoal: #111114;
+  --ed-graphite: #1A1A1F;
+  --ed-ash: #2E2C31;
+  --ed-ivory: #F4F3F1;
+  --ed-bone: #D9D6D0;
+  --ed-stone: #A9A49C;
+  --ed-purple-ink: #D6C08F;   /* ทองหม่น — ตัวอักษรเน้นเล็ก ๆ */
+  --ed-line: rgba(214, 192, 143, 0.14);
+  --ed-line-strong: rgba(214, 192, 143, 0.32);
+  --ed-lilac: #EDE3CC;
+  --aura-1: rgba(139, 92, 246, 0.3);
+  --aura-2: rgba(91, 33, 182, 0.28);
+  --aura-3: rgba(214, 192, 143, 0.1);
+  --ed-spot: radial-gradient(46% 50% at 50% 38%, rgba(139, 92, 246, 0.07), transparent 72%);
+  --ed-fg-rgb: 244, 243, 241;
+  --ed-scrim-rgb: 9, 9, 11;
+  --ed-header-glass: rgba(9, 9, 11, 0.7);
+  --ed-headline-grad: linear-gradient(100deg, #FFFFFF 0%, #F1EEE8 35%, #D6C08F 72%, #EDE3CC 100%);
+  --ed-stage-grad: linear-gradient(180deg, #121215, #0A0A0C);
+  --ed-outline: rgba(214, 192, 143, 0.45);
+  --ed-theme-color: #09090B;
+}
+
+/* Ivory Editorial — พื้นงาช้าง ตัวอักษรดำอมม่วง เส้นบาง แสงม่วงอ่อนใต้รองเท้า */
+:root[data-theme="ivory-editorial"] {
+  color-scheme: light;
+  --ed-carbon: #F6F2EA;       /* ชื่อเดิม = "พื้นหลัก" (ในธีมนี้เป็นสีอ่อน) */
+  --ed-charcoal: #EEE8DE;
+  --ed-graphite: #E5DDD0;
+  --ed-ash: #CEC4B5;
+  --ed-ivory: #1B1422;        /* ชื่อเดิม = "ตัวอักษรหลัก" (ในธีมนี้เป็นสีเข้ม) */
+  --ed-bone: #3B3244;
+  --ed-stone: #5F5668;
+  --ed-purple: #6D28D9;
+  --ed-purple-ink: #5B21B6;
+  --ed-line: rgba(27, 20, 34, 0.12);
+  --ed-line-strong: rgba(27, 20, 34, 0.3);
+  --ed-danger: #B42318;
+  --ed-ok: #166534;
+  --ed-warn: #92400E;
+  --ed-neon: #9333EA;
+  --ed-violet: #6D28D9;
+  --ed-lilac: #A78BFA;
+  --aura-1: rgba(168, 85, 247, 0.2);
+  --aura-2: rgba(124, 58, 237, 0.14);
+  --aura-3: rgba(232, 121, 249, 0.1);
+  --ed-spot: radial-gradient(46% 50% at 50% 38%, rgba(109, 40, 217, 0.08), transparent 72%);
+  --ed-floor: radial-gradient(50% 50% at 50% 50%, rgba(40, 24, 48, 0.28), transparent 70%);
+  --ed-fg-rgb: 27, 20, 34;
+  --ed-shadow-rgb: 40, 24, 48;
+  --ed-scrim-rgb: 246, 242, 234;
+  --ed-header-glass: rgba(246, 242, 234, 0.82);
+  --ed-headline-grad: linear-gradient(100deg, #1B1422 0%, #3B0764 45%, #6D28D9 80%, #9333EA 100%);
+  --ed-headline-box: #FFF;
+  --ed-headline-blend: multiply;
+  --ed-light-blend: multiply;
+  --ed-toast-muted: #D9D3CB;
+  --ed-stage-grad: linear-gradient(180deg, #F1EBE1, #E8E0D3);
+  --ed-outline: rgba(91, 33, 182, 0.4);
+  --ed-art-ink: #2A1F33;      /* ภาพวาดแทนภาพถ่าย: เส้นเข้มบนพื้นอ่อน */
+  --ed-art-paper: #FBF8F2;
+  --ed-theme-color: #F6F2EA;
 }
 
 @media (max-width: 720px) {

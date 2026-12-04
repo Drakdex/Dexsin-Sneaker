@@ -86,7 +86,9 @@ describe('ค่าเชื่อมต่อฐานข้อมูล: MySQL
     fs.writeFileSync(path.join(dir, '.env.tidb'), 'DB_ENGINE=tidb\nDB_HOST=x.example\n');
     const env = { ...process.env, DX_ENV_FILE: path.join(dir, '.env.tidb'), JWT_SECRET: 'x'.repeat(40) };
     for (const k of ['DB_HOST', 'DB_ENGINE', 'DB_SSL']) delete env[k]; // loadEnvFile ไม่ทับค่าที่มีอยู่แล้ว
-    r = spawnSync(process.execPath, ['-e', "const c=require('./server/config/env');console.log(c.db.engine,c.db.ssl,c.db.host)"], {
+    delete env.FORCE_COLOR; // node --test บน terminal จริงตั้ง FORCE_COLOR → console.log(true) มีรหัสสีติดมา
+    // แปลงเป็นข้อความเองด้วย [].join — ไม่ให้ console.log ใส่สีให้ boolean ไม่ว่า terminal จะเป็นแบบไหน
+    r = spawnSync(process.execPath, ['-e', "const c=require('./server/config/env');process.stdout.write([c.db.engine,c.db.ssl,c.db.host].join(' ')+'\\n')"], {
       cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', env,
     });
     assert.equal(r.stdout.trim(), 'tidb true x.example', r.stderr);

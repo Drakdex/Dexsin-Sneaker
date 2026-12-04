@@ -19,6 +19,7 @@ import {
   productCard, priceBlock, badgeList, shopUrl, errorState, GENDER_LABELS, STOCK_LABELS,
 } from '../core/catalog-ui.js';
 import { createShowcase } from '../core/showcase.js';
+import { silhouetteFor } from '../core/sneaker-art.js';
 import { getSession, loginUrl } from '../core/session.js';
 import { loadPublicSettings } from '../core/site.js';
 import { toast, toastError, setBusy, openModal, closeModal } from '../core/ui.js';
@@ -306,6 +307,90 @@ function renderThumbs() {
   box.hidden = false;
 }
 
+// ---------------------------------------------------------------- 12.4 มุมมอง 2D / 3D
+// โหมด 3D โหลด three.js + viewer3d.js ด้วย import() เมื่อกดเท่านั้น · ยังไม่มีไฟล์โมเดลจริงของรุ่น →
+// สร้างรองเท้า 3D ตัวอย่างตามประเภท + สีที่เลือก และติดป้าย "ไม่ใช่รูปทรงจริงของรุ่นนี้" เสมอ (CLAUDE.md ข้อ 4)
+const HINT_3D = 'ลากเพื่อหมุน 360° · ล้อเมาส์ สองนิ้ว หรือปุ่ม + − เพื่อซูม · โมเดล 3D ตัวอย่างสร้างจากประเภทรองเท้าและสีที่เลือก ไม่ใช่รูปทรงจริงของรุ่นนี้';
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const view = { mode: '2d', viewer: null, loading: false, hint2d: '' };
+
+function viewerStatus(text) {
+  const el = qs('[data-viewer-status]');
+  el.textContent = text;
+  el.hidden = !text;
+}
+
+function show2dHint() {
+  const hint = qs('[data-stage-hint]');
+  hint.textContent = view.hint2d;
+  hint.hidden = !!(state.color && state.color.images && state.color.images.length);
+}
+
+async function setView(mode) {
+  if (mode === view.mode || (mode === '3d' && view.loading)) return;
+  const box = qs('[data-viewer]');
+  const hint = qs('[data-stage-hint]');
+  view.mode = mode;
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === mode));
+  qs('[data-stage]').classList.toggle('is-3d', mode === '3d');
+  if (mode === '2d') {
+    if (view.viewer) { view.viewer.dispose(); view.viewer = null; }
+    box.hidden = true;
+    box.classList.remove('is-error');
+    delete box.dataset.ready;
+    qs('[data-shoe]').hidden = false;
+    show2dHint();
+    if (state.color) renderThumbs();
+    return;
+  }
+  qs('[data-shoe]').hidden = true;
+  qs('[data-thumbs]').hidden = true;
+  box.hidden = false;
+  hint.textContent = HINT_3D;
+  hint.hidden = false;
+  viewerStatus('กำลังโหลดโมเดล 3D…');
+  const btn = qs('[data-view="3d"]');
+  btn.setAttribute('aria-busy', 'true');
+  view.loading = true;
+  try {
+    const { createSneakerViewer } = await import('../core/viewer3d.js');
+    if (view.mode !== '3d') return; // กลับไป 2D ระหว่างโหลด
+    const p = state.product;
+    view.viewer = createSneakerViewer(box, {
+      silhouette: silhouetteFor(p),
+      hex: state.color && state.color.hex,
+      label: `โมเดล 3D ตัวอย่างของ ${p.name} (รูปทรงทั่วไป ไม่ใช่รูปทรงจริงของรุ่นนี้)`,
+      reducedMotion,
+    });
+    viewerStatus('');
+    box.dataset.ready = 'true';
+  } catch (error) {
+    box.classList.add('is-error');
+    viewerStatus(error && error.code === 'NO_WEBGL'
+      ? 'เปิดมุมมอง 3D ไม่ได้ — อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับ WebGL · กด "ภาพ 2D" เพื่อดูภาพสินค้า'
+      : 'โหลดมุมมอง 3D ไม่สำเร็จ — ตรวจการเชื่อมต่อแล้วกด "ดูสินค้าแบบ 3D" อีกครั้ง');
+    view.mode = 'error';
+    for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === '3d'));
+  } finally {
+    view.loading = false;
+    btn.removeAttribute('aria-busy');
+  }
+}
+
+function initViewSwitch() {
+  view.hint2d = qs('[data-stage-hint]').textContent;
+  for (const b of document.querySelectorAll('[data-view]')) {
+    b.addEventListener('click', () => {
+      if (view.mode === 'error' && b.dataset.view === '3d') { view.mode = '2d'; setView('3d'); return; } // ลองใหม่
+      setView(b.dataset.view === '3d' ? '3d' : '2d');
+    });
+  }
+  qs('[data-viewer-zoom="in"]').addEventListener('click', () => view.viewer?.zoomBy(1.25));
+  qs('[data-viewer-zoom="out"]').addEventListener('click', () => view.viewer?.zoomBy(0.8));
+  qs('[data-viewer-reset]').addEventListener('click', () => view.viewer?.reset());
+  qs('[data-view-switch]').hidden = false;
+}
+
 function selectColor(color, { updateUrl = true } = {}) {
   state.color = color;
   state.imageIndex = 0;
@@ -318,8 +403,8 @@ function selectColor(color, { updateUrl = true } = {}) {
   qs('[data-color-name]').textContent = color.name;
   setStageAura(qs('[data-stage]'), color.hex);
   state.showcase.show(state.product, color);
-  qs('[data-stage-hint]').hidden = !!(color.images && color.images.length);
-  renderThumbs();
+  if (view.viewer) view.viewer.setColor(color.hex); // 12.4 โมเดล 3D เปลี่ยนสีตาม
+  if (view.mode === '2d') { qs('[data-stage-hint]').hidden = !!(color.images && color.images.length); renderThumbs(); }
   renderSizes();
   if (updateUrl) {
     const url = new URLSearchParams({ slug: state.product.slug });
@@ -402,6 +487,7 @@ function renderProduct(p) {
   renderSizeChart(p);
 
   state.showcase = createShowcase(qs('[data-shoe]'), { keyboard: true });
+  initViewSwitch();
   const wanted = (params.get('color') || '').toUpperCase();
   const initial = p.colors.find((c) => c.code === wanted)
     || p.colors.find((c) => c.stockStatus !== 'out_of_stock')

@@ -152,18 +152,18 @@ export function lineShapes(silhouette = 'low', { hex = '#8B5CF6', ink = '#ECE7DD
   const floor = silhouette === 'runner' ? 160 : silhouette === 'boot' ? 166 : 170;
   const seams = [
     // ตะเข็บแผงข้าง (quarter) และแผงหน้าเท้า (vamp)
-    ['path', { d: `M${x1 + 6} ${y1 + 14} C${x1 - 8} ${y1 + 44} ${x1 - 22} ${floor - 26} ${x1 - 32} ${floor}`, fill: 'none', stroke: ink, 'stroke-width': 1, 'stroke-opacity': 0.55 }, 'detail'],
-    ['path', { d: `M${x2 - 4} ${y2 + 10} C${x2 + 4} ${y2 + 22} ${x2 + 10} ${floor - 14} ${x2 + 16} ${floor}`, fill: 'none', stroke: ink, 'stroke-width': 1, 'stroke-opacity': 0.55 }, 'detail'],
+    ['path', { d: `M${x1 + 6} ${y1 + 14} C${x1 - 8} ${y1 + 44} ${x1 - 22} ${floor - 26} ${x1 - 32} ${floor}`, fill: 'none', stroke: ink, 'stroke-width': 1, 'stroke-opacity': 0.55, 'data-art': 'ink' }, 'detail'],
+    ['path', { d: `M${x2 - 4} ${y2 + 10} C${x2 + 4} ${y2 + 22} ${x2 + 10} ${floor - 14} ${x2 + 16} ${floor}`, fill: 'none', stroke: ink, 'stroke-width': 1, 'stroke-opacity': 0.55, 'data-art': 'ink' }, 'detail'],
   ];
   const drawn = base.map(([tag, attrs, layer], i) => {
     const a = { ...attrs };
-    if (layer === 'shadow') return [tag, { ...a, fill: 'rgba(0,0,0,0.6)' }, layer];
+    if (layer === 'shadow') return [tag, { ...a, fill: 'rgba(0,0,0,0.6)', 'data-art': 'shadow' }, layer];
     if (tag === 'circle') return [tag, a.fill === 'none' ? { ...a, stroke: accent, 'stroke-width': 1.4 } : { ...a, fill: accent }, layer];
     if (a.stroke && a.fill !== undefined && a.fill === 'none' && a['stroke-width'] >= 7) {
-      return [tag, { ...a, stroke: ink, 'stroke-width': 1.1, fill: 'none', 'stroke-opacity': 0.9 }, layer]; // collar / eyestay → เส้นคู่
+      return [tag, { ...a, stroke: ink, 'stroke-width': 1.1, fill: 'none', 'stroke-opacity': 0.9, 'data-art': 'ink' }, layer]; // collar / eyestay → เส้นคู่
     }
-    if (a['stroke-dasharray']) return [tag, { ...a, stroke: ink, 'stroke-opacity': 0.45, 'stroke-width': 0.9, 'stroke-dasharray': '3 4' }, layer];
-    if (a.stroke && !a.fill) return [tag, { ...a, stroke: ink, 'stroke-width': 1.3 }, layer]; // laces
+    if (a['stroke-dasharray']) return [tag, { ...a, stroke: ink, 'stroke-opacity': 0.45, 'stroke-width': 0.9, 'stroke-dasharray': '3 4', 'data-art': 'ink' }, layer];
+    if (a.stroke && !a.fill) return [tag, { ...a, stroke: ink, 'stroke-width': 1.3, 'data-art': 'ink' }, layer]; // laces
     const isOverlay = layer === 'upper' && i > 3;
     return [tag, {
       d: a.d,
@@ -172,6 +172,7 @@ export function lineShapes(silhouette = 'low', { hex = '#8B5CF6', ink = '#ECE7DD
       stroke: ink,
       'stroke-width': layer === 'sole' ? 1.2 : 1.5,
       'stroke-linejoin': 'round',
+      'data-art': isOverlay ? 'ink' : 'paper ink', // 12.3: ธีมพื้นอ่อนเปลี่ยนสีผ่าน CSS (editorial.css)
     }, layer];
   });
   return [...drawn, ...seams];

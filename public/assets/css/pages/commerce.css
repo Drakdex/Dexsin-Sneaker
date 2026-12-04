@@ -15,7 +15,8 @@
 
 /* ---- ภาพย่อ ---- */
 .cx-thumb { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; background: var(--ed-charcoal); overflow: hidden; }
-.cx-thumb img, .cx-thumb svg { width: 88%; height: auto; object-fit: contain; }
+.cx-thumb svg { width: 88%; height: auto; }
+.cx-thumb img { position: absolute; left: 6%; top: 6%; width: 88%; height: 88%; object-fit: contain; object-position: center; } /* กรอบเป็นตัวกำหนดขนาด — รูปทุกอัตราส่วนย่อให้พอดี เห็นเต็มชิ้น ไม่บิด (Phase 12.1) */
 .cx-thumb .ed-plinth__note { position: absolute; left: 6px; bottom: 6px; font-size: 9px; }
 
 /* ---- รายการในตะกร้า / คำสั่งซื้อ ---- */

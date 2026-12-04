@@ -23,17 +23,71 @@ const thDate = new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeZone:
 const CATEGORY_SILHOUETTE = { lifestyle: 'low', basketball: 'high', running: 'runner', sportstyle: 'runner', streetwear: 'high', 'boots-outdoor': 'boot' };
 
 // ---------------------------------------------------------------- hero: รองเท้าแนะนำ
-const hero = { root: qs('[data-hero]'), items: [], index: 0, busy: false };
+// 12.2 (5 ธ.ค. 2026) เดิมสลับรุ่นแล้วสร้าง <img> ใหม่ที่ยังไม่โหลด → กรอบว่าง · transition ของฉากเปิดหน้า (หน่วง 350/700ms)
+// ทับ animation ตอนสลับ → รองเท้า/ข้อความหายแล้วโผล่ · คลิกระหว่างสลับถูกทิ้ง
+// ตอนนี้: โหลด + decode รูปก่อนเสมอ · crossfade 2 ชั้น (ชั้นเดิมอยู่จนชั้นใหม่พร้อม) · กดรัวได้ แสดงรุ่นล่าสุดที่กด
+const hero = { root: qs('[data-hero]'), items: [], index: 0, token: 0, textTimer: 0 };
+const SWAP_MS = 800;          // ตรงกับ transition ของ .ed-hero__layer (store.css)
+const TEXT_OUT_MS = 220;      // ตรงกับ .ed-hero.is-swapping (store.css)
+const FIRST_IMAGE_WAIT = 1500; // ฉากแรกรอรูปได้ไม่เกินนี้ แล้วแสดงต่อ (เน็ตช้ามาก)
+// url → { main, mirror, ready } — เก็บตัว <img> ที่ถอดรหัสแล้วไว้ใช้ซ้ำ (ตัวรองเท้า + เงาสะท้อน)
+// ห้ามสร้าง <img> ใหม่ตอนสลับ: server ส่ง no-cache → เบราว์เซอร์โหลดซ้ำและว่างหลายเฟรม (วัดจริง 5 ธ.ค.)
+const imageCache = new Map();
+const failedImages = new Set();
+
+/** โหลดและถอดรหัสรูปล่วงหน้า — true เมื่อพร้อมวาดทันที (ไม่มีเฟรมว่าง) */
+function preloadImage(url) {
+  if (!imageCache.has(url)) {
+    const make = () => { const img = new Image(); img.decoding = 'async'; img.src = url; return img; };
+    const ok = (img) => img.decode().then(() => true, () => img.complete && img.naturalWidth > 0);
+    const main = make();
+    const mirror = make();
+    imageCache.set(url, { main, mirror, ready: Promise.all([ok(main), ok(mirror)]).then(([a, b]) => a && b) });
+  }
+  return imageCache.get(url).ready;
+}
+
+async function prepareHero(p) {
+  if (p.image && !(await preloadImage(p.image.url))) failedImages.add(p.image.url);
+}
+
+const hasPhoto = (p) => !!(p.image && !failedImages.has(p.image.url)); // รูปเสีย → ใช้ภาพวาดพร้อมป้าย "ภาพตัวอย่าง"
 
 function heroArt(p, { mirror = false } = {}) {
-  if (p.image) return h('img', { src: p.image.url, alt: mirror ? '' : p.name, decoding: 'async' });
+  if (hasPhoto(p)) {
+    // ตัวเดิมยังอยู่ในชั้นที่กำลังจางออก (กดกลับมารุ่นเดิมเร็ว ๆ) → ย้ายมาชั้นใหม่ได้เลย ชั้นเก่ากำลังหายอยู่แล้ว
+    const cached = imageCache.get(p.image.url);
+    const img = cached ? cached[mirror ? 'mirror' : 'main'] : h('img', { src: p.image.url });
+    img.alt = mirror ? '' : p.name;
+    return img;
+  }
   const c = p.colors[0] || {};
   return sneakerLineSvg({ hex: c.hex, silhouette: silhouetteFor(p), paper: '#0E0D14', title: mirror ? '' : `ภาพวาดแทนภาพถ่าย: ${p.name}` });
 }
 
-function applyHero(p) {
-  render(qs('[data-hero-shoe]'), heroArt(p));
-  render(qs('[data-hero-reflect]'), heroArt(p, { mirror: true })); // เงาสะท้อนบนพื้นมันวาว (aria-hidden)
+/** ใส่ชั้นใหม่ซ้อนบนชั้นเดิม แล้ว crossfade — ลบชั้นเดิมหลังจางหายแล้วเท่านั้น */
+function swapLayer(container, node, animate) {
+  const layer = h('div', { class: 'ed-hero__layer' }, node);
+  if (!animate) { container.replaceChildren(layer); return; }
+  const old = [...container.children];
+  layer.classList.add('is-in');
+  container.append(layer);
+  void layer.offsetWidth; // ให้เบราว์เซอร์เห็นสถานะเริ่มก่อน แล้วค่อยเลื่อนเข้า
+  layer.classList.remove('is-in');
+  for (const o of old) {
+    o.classList.add('is-out');
+    o.setAttribute('aria-hidden', 'true');
+    setTimeout(() => o.remove(), SWAP_MS);
+  }
+}
+
+function showArt(p, animate) {
+  swapLayer(qs('[data-hero-shoe]'), heroArt(p), animate);
+  swapLayer(qs('[data-hero-reflect]'), heroArt(p, { mirror: true }), animate); // เงาสะท้อนบนพื้นมันวาว (aria-hidden)
+  qs('[data-hero-note]').hidden = hasPhoto(p);
+}
+
+function setHeroText(p) {
   qs('[data-hero-brand]').textContent = p.brand.name;
   qs('[data-hero-name]').textContent = p.name;
   qs('[data-hero-lead]').textContent = p.shortDescription || '';
@@ -43,22 +97,37 @@ function applyHero(p) {
   const link = qs('[data-hero-link]');
   link.href = productUrl(p.slug);
   link.setAttribute('aria-label', `ดูรายละเอียด ${p.name}`);
-  qs('[data-hero-note]').hidden = !!p.image;
 }
 
-function selectHero(i) {
-  if (hero.busy || !hero.items.length) return;
-  hero.index = (i + hero.items.length) % hero.items.length;
-  const p = hero.items[hero.index];
-  if (reduced) { applyHero(p); return; }
-  hero.busy = true;
+/** ข้อความจางออกสั้น ๆ → เปลี่ยน → จางเข้า (กดรัว = เลื่อนเวลาเปลี่ยนไปที่รุ่นล่าสุด) */
+function swapText(p) {
+  if (reduced) { setHeroText(p); return; }
+  clearTimeout(hero.textTimer);
   hero.root.classList.add('is-swapping');
-  setTimeout(() => {
-    applyHero(p);
+  hero.textTimer = setTimeout(() => {
+    setHeroText(p);
     hero.root.classList.remove('is-swapping');
-    hero.root.classList.add('is-arriving');
-    setTimeout(() => { hero.root.classList.remove('is-arriving'); hero.busy = false; }, 900);
-  }, 520);
+  }, TEXT_OUT_MS);
+}
+
+async function selectHero(i) {
+  if (!hero.items.length) return;
+  hero.index = (i + hero.items.length) % hero.items.length;
+  const token = ++hero.token;
+  const p = hero.items[hero.index];
+  hero.root.classList.add('is-settled'); // จบฉากเปิดหน้าแล้ว → ใช้ transition สั้นไม่มี delay
+  qs('[data-hero-index]').textContent = String(hero.index + 1).padStart(2, '0'); // ตอบสนองทันทีแม้รูปยังโหลด
+  await prepareHero(p);
+  if (token !== hero.token) return; // มีการกดใหม่ระหว่างรอรูป → แสดงเฉพาะรุ่นล่าสุด
+  showArt(p, !reduced);
+  swapText(p);
+}
+
+async function revealFirst(p) {
+  await Promise.race([prepareHero(p), new Promise((resolve) => setTimeout(resolve, FIRST_IMAGE_WAIT))]);
+  if (hero.token === 0) showArt(p, false); // ผู้ใช้ยังไม่ได้กดเปลี่ยน
+  requestAnimationFrame(() => hero.root.classList.add('is-ready'));
+  hero.items.slice(1).forEach((item) => { prepareHero(item); }); // โหลดรุ่นถัดไปไว้ก่อน → สลับได้ทันที
 }
 
 function renderHero(data) {
@@ -77,8 +146,8 @@ function renderHero(data) {
   qs('[data-hero-controls]').hidden = hero.items.length < 2;
   qs('[data-hero-prev]').addEventListener('click', () => selectHero(hero.index - 1));
   qs('[data-hero-next]').addEventListener('click', () => selectHero(hero.index + 1));
-  applyHero(hero.items[0]);
-  requestAnimationFrame(() => hero.root.classList.add('is-ready'));
+  setHeroText(hero.items[0]);
+  revealFirst(hero.items[0]).catch(() => hero.root.classList.add('is-ready'));
 }
 
 // ---------------------------------------------------------------- banners & promotions

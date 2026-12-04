@@ -7,7 +7,8 @@ def head(title, desc, page_css, js):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060607">
+  <meta name="theme-color" content="#050408">
+  <script src="/assets/js/core/theme-boot.js"></script>
   <meta name="description" content="{desc}">
   <title>{title}</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">

@@ -28,7 +28,7 @@ node tools/preview/preview-server.js  # หน้าเว็บ + API จริ
 1. ห้ามเริ่มโปรเจกต์ใหม่ ห้ามลบไฟล์/ระบบเดิม ห้ามทำให้ระบบที่เสร็จแล้วเสีย · แก้ไฟล์ core ของ backend เฉพาะเมื่อจำเป็น
 2. ทำตาม Phase ทีละขั้น ห้ามข้ามขั้น · ก่อนเริ่มแต่ละ Phase วางแผนสั้น ๆ · จบแล้ว **ทดสอบจริงก่อนไปต่อ**
 3. ทุกปุ่มต้องทำงานจริง (ห้ามมีปุ่มที่ไม่มีฟังก์ชัน) · ทุกฟอร์มต้อง validate ทั้งหน้าเว็บและ server · มี loading / error state
-4. **ห้ามสร้างข้อมูลแล้วอ้างว่าเป็นของจริง** — ข้อมูลตัวอย่างต้องติดป้าย, ภาพแทนต้องมีป้าย "ภาพตัวอย่าง", ระบบจำลองต้องบอกว่าจำลอง (เช่น `payment.demo_mode`) · ไม่มีโมเดล 3D จริง → ใช้ Layered Visual และห้ามเรียกว่าโมเดล 3D
+4. **ห้ามสร้างข้อมูลแล้วอ้างว่าเป็นของจริง** — ข้อมูลตัวอย่างต้องติดป้าย, ภาพแทนต้องมีป้าย "ภาพตัวอย่าง", ระบบจำลองต้องบอกว่าจำลอง (เช่น `payment.demo_mode`) · ไม่มีโมเดล 3D จริง → ใช้ Layered Visual และห้ามเรียกว่าโมเดล 3D · โหมด "ดูสินค้าแบบ 3D" หน้าสินค้า (Phase 12.4, เจ้าของเลือก 5 ธ.ค. 2026) เป็นรองเท้า 3D ที่สร้างจากโค้ดตามประเภท + สี (`js/core/viewer3d.js`) ต้องติดป้าย "โมเดล 3D ตัวอย่าง · ไม่ใช่รูปทรงจริงของรุ่นนี้" เสมอ
 5. ความปลอดภัย: parameterized SQL เท่านั้น, ไม่ใช้ innerHTML (ใช้ `h()` จาก `public/assets/js/core/dom.js`), CSP ไม่มี inline script/style attribute (ตั้ง style ผ่าน CSSOM), ตรวจสิทธิ์ทุก route, ห้ามมี secret/credential ในฝั่งหน้าเว็บ, user id มาจาก session เท่านั้น
 6. การรายงานผล: สั้น เป็นภาษาไทย — ไฟล์ที่สร้าง/แก้ (พร้อม path), ผลทดสอบ, งานที่เหลือ · ข้อมูล/ไฟล์ที่ขาดให้บอกตรง ๆ
 
@@ -49,6 +49,7 @@ node tools/preview/preview-server.js  # หน้าเว็บ + API จริ
 ## Design System v3 (Aura) — `docs/DESIGN_SYSTEM_V3.md` (คำสั่งเจ้าของ: `docs/context/DESIGN_DIRECTION_V3_AURA.md`)
 แนวคิด "รองเท้าบนแท่นแสง" — พื้นดำลึก สินค้าเป็นพระเอก แสง aura ม่วง → น้ำเงินไฟฟ้าเรืองจากหลัง/ใต้รองเท้า · ตัวอักษร เส้น ช่องว่างยังเรียบและคม (โครง layout ต่อยอดจาก v2 Editorial — `docs/DESIGN_SYSTEM_V2.md`)
 - สี **โทนม่วงดำ** (เจ้าของขอเพิ่มรอบที่ 2 — ไม่ใช้แสงน้ำเงิน/ฟ้า): void `#050408`, พื้นรอง `#0C0912`, ผิว `#15111D`, ตัวอักษร `#F5F3FF` / รอง `#A1A1AA`, ม่วง `#8B5CF6` / นีออน `#A855F7` / ไฟฟ้า `--ed-violet #7C3AED` / ลึก `--ed-plum #3B0764` / ประกาย `--ed-lilac #E9D5FF`, `--aura-1/2/3`
+- **ธีม 3 แบบ (Phase 12.3)**: `<html data-theme="purple-night|obsidian-luxe|ivory-editorial">` ตั้งโดย `js/core/theme-boot.js` ใน `<head>` ทุกหน้าร้าน (ไม่ใช่ admin/Intro) · CSS ใหม่ใช้ token เท่านั้น (`--ed-carbon` = พื้น, `--ed-ivory` = ตัวอักษร, `rgba(var(--ed-fg-rgb), a)`) — รายละเอียด `docs/DESIGN_SYSTEM_V3.md` หัวข้อ "ธีมสี 3 แบบ"
 - ปุ่มหลักทุกปุ่ม (`.ed-btn` ที่ไม่ใช่ `--line`) ในหน้าที่โหลด `aura.css` เป็นปุ่มแสงม่วงอัตโนมัติ · หน้าอื่นใส่ `.ed-aura--page` ก่อน `<main>` · โหลด `aura.css` เป็นไฟล์ CSS สุดท้าย
 - สัญลักษณ์รองเท้า: `images/brand/mark-shoe.svg` (เวกเตอร์ — ใช้แทน PNG ใน Intro และม่านเปลี่ยนหน้า)
 - แสงอยู่ใน `css/editorial/aura.css` + `js/core/aura.js` (`initAura`, `initSpotlight`, `startParticles`, `setStageAura`, `flash`, `auraRgba`) · ใช้ gradient/glow ได้ แต่ต้องอยู่หลังหรือใต้สินค้า ไม่ทำให้รก

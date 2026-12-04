@@ -1,7 +1,7 @@
 # DEXSIN SNEAKER — Development Roadmap
 
-อัปเดต: 18 พ.ย. 2026 · เวอร์ชัน **0.8.0** · ย้ายจาก Claude (เว็บ) มาพัฒนาต่อด้วย Claude Code
-Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้าน + Intro (`docs/DESIGN_SYSTEM_V3.md`) — เจ้าของอนุมัติรอบที่ 1 แล้ว · หลังร้านแบบ "การ์ดม่วงดำ" (18 พ.ย.) · unit **430/430 ผ่าน** (18 พ.ย.) · **Phase 1–11 เสร็จครบ** · งานค้างที่เหลือ = ของจากเจ้าของร้าน
+อัปเดต: 5 ธ.ค. 2026 · เวอร์ชัน **0.8.0** · ย้ายจาก Claude (เว็บ) มาพัฒนาต่อด้วย Claude Code
+Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้าน + Intro (`docs/DESIGN_SYSTEM_V3.md`) — เจ้าของอนุมัติรอบที่ 1 แล้ว · หลังร้านแบบ "การ์ดม่วงดำ" (18 พ.ย.) · unit **467/467 ผ่าน** (19 พ.ย. หลัง V3) · **Phase 1–11 เสร็จครบ** · ขึ้นออนไลน์ V1–V4 แล้ว (19 พ.ย.) · **Phase 12 เสร็จ 12.1–12.4 (5 ธ.ค.) — รอเจ้าของดูหน้าจริง**
 ข้อกำหนดต้นฉบับ: `docs/context/` · แนวทางโค้ด: `CLAUDE.md`
 
 ## สถานะ Phase
@@ -19,6 +19,8 @@ Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้�
 | 9 | Analytics + Reports | ✅ เสร็จ (โค้ด + unit + ทดสอบเบราว์เซอร์) — 9.1 ยอดขาย/รายได้ · 9.2 สินค้าขายดี/คำสั่งซื้อ/การจอง/สมาชิก (+ CSV ทุกรายงาน) | ✅ 9.1–9.2 ยืนยันบน MySQL (48/48, 17 พ.ย.) |
 | 11 | งานค้างหลัง Phase 8 | ✅ เสร็จ (โค้ด + unit) — 11.1 อีเมล SMTP · 11.2 คืนเงินคำสั่งซื้อที่ชำระแล้ว · 11.3 ตัดคะแนนหมดอายุอัตโนมัติ · 11.4 หน้าจัดการผู้ดูแล | ✅ `npm install` + integration ผ่านทั้งหมดบนเครื่องเจ้าของ (18 พ.ย.) |
 | 10 | Integration & Testing | ✅ เสร็จ — 10.1 ตรวจความปลอดภัย · 10.2 คำขอพร้อมกัน (แก้ 3 จุด) · 10.3 accessibility (axe 0 ปัญหา) · 10.4 คู่มือ `docs/INSTALL.md` + `docs/MANUAL.md` | ✅ 10.1 `npm test` 390/390 บนเครื่องเจ้าของ (17 พ.ย.) · ✅ 10.2 integration 53/53 บน MySQL (17 พ.ย.) |
+| V | ขึ้นออนไลน์ Vercel + TiDB + Blob (กรณีศึกษา) | ✅ V1–V4 เสร็จ (19 พ.ย.) — รายละเอียดหัวข้อ "ขึ้นออนไลน์" | ✅ integration 57/57 บน TiDB + Blob |
+| 12 | Visual Experience & Product Interaction — 12.1 กรอบรูปสินค้า · 12.2 Hero ไม่กระพริบ · 12.3 Theme 3 แบบ · 12.4 มุมมอง 2D/3D | ✅ 12.1–12.4 เสร็จ (5 ธ.ค., unit 493/493) — รอเจ้าของดูหน้าจริง | — (หน้าเว็บล้วน ไม่ต้องรัน integration) |
 
 ผลทดสอบบนเครื่องเจ้าของ (Windows + XAMPP): `npm run test:integration` **40/40 ผ่าน** (16 พ.ย. 2026 หลัง Phase 8.1) · **47/47 ผ่าน** (17 พ.ย. 2026 หลัง Phase 9.1 — ยืนยัน 8.2–8.6 + 9.1 บน MySQL) · **48/48 ผ่าน** (17 พ.ย. 2026 หลัง Phase 9.2 — ยืนยัน 9.2 บน MySQL) · **53/53 ผ่าน** (17 พ.ย. 2026 หลัง Phase 10.2 — คำขอพร้อมกันจริง 5 กรณี) · **ผ่านทั้งหมด** (18 พ.ย. 2026 หลัง Phase 11 — คืนเงิน คะแนนหมดอายุ ผู้ดูแลระบบ บน MySQL) · `npm start` เปิดได้
 ผลทดสอบในสภาพแวดล้อมพัฒนา (SQLite): unit 245 tests — ผ่าน 238, ล้ม 0, ข้าม 7 (ข้ามเพราะยังไม่ได้ `npm install`) · schema 132/132 · ทดสอบหน้าเว็บด้วย Playwright ทุก flow ของ Phase 5–7
@@ -126,7 +128,7 @@ Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้�
 - [x] เดิมปุ่ม "ลบ" ถูกปิดเมื่อมีสินค้า (ทุกแบรนด์/หมวดใน seed มีสินค้า → กดไม่ได้เลย) · ตอนนี้กดได้ทุกแถว: ไม่มีการใช้งาน → ยืนยันแล้วลบ · มีสินค้า/เงื่อนไขโปรโมชั่น → dialog เลือกรายการที่จะย้ายไป แล้วลบ
 - [x] server: `DELETE /admin/{brands,categories}/:id?moveTo=` — ย้าย `products` + `promotion_targets` (ตัดแถวซ้ำของโปรโมชั่นที่อ้างทั้งสองรายการ) แล้วลบใน transaction เดียว · ไม่ส่ง moveTo ยังได้ 409 เหมือนเดิม · บันทึกการทำงานเก็บปลายทางและจำนวนที่ย้าย · list เพิ่ม `promotionCount`
 - [x] ช่อง select ที่ยังไม่เลือกขึ้น "กรุณาเลือก…" (เดิม "กรุณากรอก…") — `js/core/forms.js`
-- ทดสอบ: unit **432/432** (+2 ใน `tests/unit/admin-catalog.test.js`) · เบราว์เซอร์ 10/10 (ลบแบรนด์ว่าง · ลบแบรนด์ที่มีสินค้าพร้อมย้าย · ไม่เลือกปลายทาง → error · สินค้าอยู่ครบ · dialog axe 0) · integration เพิ่มใน `tests/integration/admin.test.js` — **รอเจ้าของรัน `npm run test:integration` บน XAMPP**
+- ทดสอบ: unit **432/432** (+2 ใน `tests/unit/admin-catalog.test.js`) · เบราว์เซอร์ 10/10 (ลบแบรนด์ว่าง · ลบแบรนด์ที่มีสินค้าพร้อมย้าย · ไม่เลือกปลายทาง → error · สินค้าอยู่ครบ · dialog axe 0) · integration เพิ่มใน `tests/integration/admin.test.js` — ✅ ผ่านบน XAMPP (57/57, 19 พ.ย. — ดู V1)
 
 ### เพลง Intro (คำขอเจ้าของ · 18 พ.ย. 2026) — ไม่ต้อง migration
 - [x] หลังร้าน → ตั้งค่าร้าน → หมวดใหม่ **"Intro และเพลง"** (ย้าย "เปิด Cinematic Intro" มาไว้ที่นี่): อัปโหลด/เปลี่ยน/ลบไฟล์เพลง + ฟังตัวอย่าง · เปิด/ปิดเพลง · ความดัง 5–100%
@@ -147,7 +149,72 @@ Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้�
 - [x] **V3 ตัวเริ่มต้นสำหรับ Vercel + Cron** — `index.js` (Vercel ตรวจเจอ Express, export app) · `vercel.json` สร้างด้วย `npm run vercel:config` (header ความปลอดภัย 12 ตัวจาก helmet ให้หน้าใน public/ ที่ส่งจาก CDN · cleanUrls · cron `0 19 * * *` = 02:00 ไทย → `GET /api/v1/internal/cron/daily` ต้องมี Bearer `CRON_SECRET`) · บน Vercel อัตโนมัติ: APP_URL = โดเมน production, รับ origin ของ preview, trust proxy, blob, ไฟล์ 4 MB · หน้า 404 path คงที่ (Vercel รวมไฟล์ให้) · `.vercelignore` · unit 467/467 (+8 `tests/unit/vercel-config.test.js`) · จำลอง Vercel บนเครื่องกับ TiDB + Blob จริง: หน้าเว็บจาก CDN มี CSP/HSTS · API/uploads/404/cron (401) ผ่าน function ถูกต้อง
 - [x] **V4 ขึ้น Vercel จริง** (19 พ.ย. 2026) — https://dexsin-sneaker.vercel.app · production · TiDB ต่อได้ · หน้าเว็บมี CSP/HSTS · login ผ่าน origin guard (same-host) · origin เว็บอื่น 403 · cron ไม่มี secret 401 · env ที่ใช้: DB_ENGINE/DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME, JWT_SECRET, CRON_SECRET, BLOB_READ_WRITE_TOKEN (Connect Project)
 
+### Phase 12 — DEXSIN Visual Experience & Product Interaction (คำขอเจ้าของ · 5 ธ.ค. 2026 · เจ้าของอนุมัติแผน · แบ่งขั้นย่อย หยุดรายงานทุกขั้น)
+กติการ่วม: คง HTML/CSS/Vanilla JS (ES modules) + Express · CSP เดิม (`server/app.js` — ไม่มี inline script/style, ตั้ง style ผ่าน CSSOM) · ไม่แตะ logic ตะกร้า/Wishlist/Admin · ทุกขั้นทดสอบ preview + Edge ที่ 1360/1024/768/390/320px, axe 0, ไม่มี console error, ไม่ล้นแนวนอน
+
+ลำดับและ dependency: **12.1 → 12.2 → 12.3 → 12.4** (ทำครบตามลำดับ 5 ธ.ค. 2026)
+- 12.1 ก่อน: กรอบรูปคงที่เป็นฐานของ crossfade ใน 12.2 (กัน layout shift) และของ 3D Viewer
+- 12.3 หลังแก้บั๊ก: CSS ใหม่ของ 12.1–12.2 เขียนด้วย token ตั้งแต่ต้น ไม่ต้องแปลงซ้ำ
+- 12.4 สุดท้าย: viewer ใช้ token ของ theme (แผนเดิมมี migration + admin upload — เจ้าของตัดออก ดูหัวข้อ 12.4)
+
+#### 12.1 กรอบรูปสินค้าสม่ำเสมอ เห็นรองเท้าเต็มชิ้น (ภาพที่ 2 · Timberland ถูกตัดล่าง)
+- สาเหตุที่พบจากโค้ด (ต้องยืนยันในเบราว์เซอร์): `.ed-plinth__art img { width:100%; height:auto }` ใน `css/editorial/editorial.css:301` — รูปทรงสูง (บูท) สูงเกินกรอบ `inset: 22% 8% 18%` แล้วโดน `overflow:hidden` ของ `.ed-plinth` ตัด · `.ed-showcase__photo img` มี `max-height:100%` แต่ความกว้างมาจาก attribute `width=1600` · `.ed-hero__shoe img` / `.cx-thumb img` ใช้ `height:auto` แบบเดียวกัน
+- แก้: รูปในกรอบทุกจุดใช้ `width:100%; height:100%; object-fit:contain; object-position:center` (กรอบกำหนดขนาด ไม่ใช่รูป) · ตรวจกรอบรูปแนวตั้ง/แนวนอน/จัตุรัส · เปลี่ยนสีสินค้าแล้วกรอบไม่ขยับ
+- ไฟล์: `css/editorial/editorial.css` (plinth), `css/editorial/store.css` (showcase, hero, tile), `css/pages/product.css` (thumbs), `css/pages/commerce.css` (`.cx-thumb` ตะกร้า/checkout/wishlist), `js/core/showcase.js` (ไม่ส่ง width/height ที่ผิดสัดส่วน)
+- ทดสอบ: รูปสูง 3:4, กว้าง 16:9, จัตุรัส, รูป seed ของทุกแบรนด์ (รวม Timberland) — วัด bounding box ของ `<img>` ต้องอยู่ในกรอบครบ · unit กันถอยหลัง (CSS ของกรอบรูปต้องมี `object-fit: contain`)
+- [x] **เสร็จ 5 ธ.ค. 2026** — ยืนยันสาเหตุในเบราว์เซอร์ก่อนแก้ (รูปทดสอบ 3:4 / 1:2 / 16:9 / 1:1 + `New Balance 550.png` ของร้าน): หน้า Product Detail รูปทรงสูงแสดงสูง 1,200px ในกรอบ 266px (`max-height:100%` ใน grid ไม่มีผล) → ถูกตัดเกือบทั้งรูป · การ์ดสินค้าล้นกรอบ 24–156px ถูกตัดล่าง · Hero ยืดรูป (`object-fit: fill`) และมุมรองเท้าที่เอียง −9° ล้นขอบจอ 5–30px
+  - แก้ (CSS ล้วน ไม่แตะ JS/server/ฐานข้อมูล): `.ed-plinth__art img`, `.ed-showcase__photo img`, `.cx-thumb img` วางเต็มกรอบแบบ absolute + `object-fit: contain` · `.ed-hero__shoe img` + `.ed-hero__mirror img` สูงเต็มกรอบ + contain · Hero `right: 1vw → 3vw` และมือถือ `.ed-hero__float` เว้นข้าง 5% · รูปหมวดหมู่ (`.ed-index__art`) กรอบ 2:1 — ไฟล์ `css/editorial/editorial.css`, `css/editorial/store.css`, `css/editorial/aura.css`, `css/pages/commerce.css`
+  - ทดสอบ: เบราว์เซอร์ preview + Edge วัดมุมเนื้อภาพจริง (คิดการหมุนแล้ว) เทียบกรอบที่ตัด — /home /shop /product ×3 รุ่น /cart /checkout × 1920/1360/1024/768/390/320px: **0 ภาพถูกตัด/บิด** (ก่อนแก้ 105) · ไม่มี JS error · ไม่ล้นแนวนอน · unit **475/475** (+8 `tests/unit/product-image-fit.test.js`)
+  - แก้ test เดิมที่ล้มเพราะเดือน: `tests/unit/commerce-service.test.js` ล็อกนาฬิกาไว้ 16 พ.ย. แต่ seed ตั้งวันเกิด `birthday@` = วันติดตั้งจริง → ผ่านเฉพาะเดือน พ.ย. (ธ.ค. ล้ม 4 test) · ตอนนี้ setup ตั้งวันเกิดตามนาฬิกาจำลอง (แก้เฉพาะ test)
+  - พบในไฟล์ของร้าน: `รุปสินค้า/New Balance 550.png` เป็น RGB ไม่มีพื้นโปร่งใส — ลายตารางหมากรุกถูกวาดฝังในรูป จึงเห็นลายนี้บนหน้าเว็บ · ต้องใช้ไฟล์ PNG/WebP ที่โปร่งใสจริง (ไฟล์ Nike AF1 โปร่งใสจริง)
+  - ยังไม่ได้ทำ: ทดสอบกับรูป Timberland จริงของร้าน (ภาพที่ 2 ยังไม่ได้แนบมา)
+  - ผลบนเครื่องเจ้าของ (5 ธ.ค., cmd): unit 474/475 — ล้ม `db-bundle.test.js` เพราะ node --test บน terminal จริงตั้ง FORCE_COLOR แล้ว console.log(true) มีรหัสสีติดมา (โค้ดจริงอ่านค่าถูก) → test เขียนผลเป็นข้อความเองและลบ FORCE_COLOR · ตรวจซ้ำด้วย FORCE_COLOR=1 ผ่าน · unit 475/475
+
+#### 12.2 Hero หน้าแรกไม่กระพริบ (ภาพที่ 1)
+- สาเหตุที่น่าจะเป็น (ต้องยืนยันด้วย Playwright จับเฟรม/ Performance ก่อนแก้): `selectHero()` ใน `js/pages/home.js:49` เฟดออก 520ms แล้ว `render()` **สร้าง `<img>` ใหม่ทั้งตัวรองเท้าและเงาสะท้อน** → รูปที่ยังไม่โหลด/ถอดรหัสทำให้กรอบว่างระหว่างโหลด แล้วจึงเล่น `ed-shoe-in` อีกรอบ · ระหว่าง `busy` คลิกซ้ำถูกทิ้ง · ตรวจเพิ่ม: ปุ่ม/ลิงก์ `data-cinematic` และ `data-magnetic` ใน hero, `data-parallax` บน stage, animation `ed-float` ต่อเนื่อง, การคลิกที่ตัวรองเท้าเองมี handler อื่นหรือไม่
+- แก้: preload + `img.decode()` รูปทุกชิ้นใน hero ตอนโหลดข้อมูล · ใช้ 2 ชั้นภาพซ้อน (ปัจจุบัน/ถัดไป) แล้ว crossfade ด้วย opacity/transform เท่านั้น — ไม่ลบรูปเดิมจนรูปใหม่พร้อม · กดต่อเนื่อง: จำเป้าหมายล่าสุดแล้วข้ามไปทันที (ไม่ทิ้งคลิก) · กรอบ hero ขนาดคงที่จาก 12.1 · reduced-motion = สลับทันทีไม่มี animation
+- ไฟล์: `js/pages/home.js`, `public/home.html` (ชั้นภาพที่สอง), `css/editorial/store.css` + `css/editorial/aura.css` (state `is-swapping`/`is-arriving`)
+- ทดสอบ: จำลองเน็ตช้า (throttle) แล้วจับภาพทุก 16ms ระหว่างสลับ — ต้องไม่มีเฟรมที่กรอบว่าง · กดถัดไป 5 ครั้งเร็ว ๆ → ลงที่รายการถูกต้อง · CLS = 0 · ไม่มี console error
+- [x] **เสร็จ 5 ธ.ค. 2026** — วัดทุกเฟรม (requestAnimationFrame + MutationObserver) ก่อนแก้: **คลิกที่ตัวรองเท้าเองไม่มีอาการ** — อาการเกิดตอนเปลี่ยนรุ่น · ก่อนแก้กดถัดไป 1 ครั้งว่าง 206 เฟรม จาก 3 สาเหตุ:
+  1. 540–1,140ms กรอบว่าง: `selectHero()` สร้าง `<img>` ใหม่ทุกครั้ง — แม้ใช้ server จริงก็โหลดซ้ำ (ส่ง no-cache)
+  2. 1,440–1,870ms **รองเท้าหายแล้วเด้งกลับ**: transition ของฉากเปิดหน้า (`.is-ready` delay 350ms / 1,500ms) ทับ animation ตอนสลับ — ข้อความเป็นแบบเดียวกัน (delay 700ms)
+  3. กดรัว 4 ครั้งไปได้ 1 ครั้ง (`busy` ทิ้งคลิก)
+  - แก้: `js/pages/home.js` โหลด + `decode()` รูปทุกรุ่นล่วงหน้า (ฉากแรกรอได้ไม่เกิน 1.5 วินาที) แล้วใช้ตัว `<img>` ที่ถอดรหัสแล้วซ้ำ (ตัวรองเท้า + เงาสะท้อน) · crossfade 2 ชั้น `.ed-hero__layer` (ชั้นเดิมอยู่จนชั้นใหม่พร้อม ลบหลังจางหาย 800ms) · กดรัว = ตัวเลขเปลี่ยนทันที แสดงรุ่นล่าสุดที่กด · ข้อความจางออก 220ms แล้วเข้า 380ms ไม่ใช้ delay ของฉากเปิด (`is-settled`) · รูปโหลดไม่ได้ → ภาพวาดพร้อมป้าย "ภาพตัวอย่าง" · `css/editorial/store.css` + `aura.css` ลบกฎซ่อนตัวกรอบตอนสลับ + keyframes ที่ไม่ใช้แล้ว
+  - ทดสอบเบราว์เซอร์ (preview + Edge): คลิกรองเท้า / กดถัดไป / กดรัว 4 ครั้ง × ปกติ, เน็ตช้า 2.5 วินาที/รูป, มือถือ 390px แบบสัมผัส, reduced-motion — **0 เฟรมว่างทุกกรณี** · กดรัวลงรุ่นถูกต้อง · ไม่มี request รูปซ้ำตอนสลับ · CLS 0 · ชั้นเก่าถูกลบครบ (เหลือ 1 ชั้น) · สินค้าไม่มีรูป → ภาพวาด + ป้าย · ไม่มี JS error · 12.1 ยังผ่าน (0 ภาพถูกตัด) · unit **480/480** (+5 `tests/unit/hero-swap.test.js`, ผ่านทั้งแบบ FORCE_COLOR)
+  - ไม่ต้องรัน integration (ไม่แตะ server/ฐานข้อมูล)
+
+#### 12.3 Theme Switching — Purple Night (ปัจจุบัน) / Obsidian Luxe / Ivory Editorial
+- ทิศทาง (รออนุมัติโทน): **Purple Night** = v3 Aura เดิม · **Obsidian Luxe** = ดำนิล + เทาเงิน/ทองหม่น แสง aura ม่วงจาง · **Ivory Editorial** = พื้นงาช้าง ตัวอักษรดำอมม่วง เส้นบาง แสงม่วงอ่อนใต้รองเท้า · ทุกธีมอยู่ในตระกูลม่วง/ดำ/ไม่มีแสงน้ำเงิน-ฟ้า (unit test เดิมยังใช้)
+- โครง: `html[data-theme="…"]` + CSS Variables · ย้ายสีที่ hard-code (~47 จุดใน `aura.css`, ~10 `store.css`, ~11 `editorial.css`, ~6 `commerce.css`) มาเป็น token ใน `css/editorial/tokens.css` · ภาพวาดแทนภาพถ่ายที่กำหนด `paper` ใน JS (`home.js`, `auth.js`, `design-system.js`) อ่านค่าจาก token
+- กันจอกระพริบตอนโหลด: สคริปต์ภายนอกเล็ก `js/core/theme-boot.js` (classic, ไม่ใช่ module, โหลดใน `<head>` ก่อน CSS) อ่าน `localStorage` แล้วตั้ง `data-theme` — ไม่ใช้ inline script · ค่าเสีย/ไม่มี localStorage → Purple Night
+- ปุ่มเปลี่ยนธีม: ไอคอนบน header ข้างตะกร้า (desktop) + ในเมนู drawer (มือถือ) · เป็นเมนู 3 ตัวเลือก `role="radiogroup"` ใช้คีย์บอร์ดได้ · ทุกหน้าใช้โครง header เดียวกัน → แก้ `tools/page-shell.py` + หน้า HTML ที่มีอยู่
+- ขอบเขตที่เสนอ: หน้าร้าน + หน้าสมาชิก + Intro · **หลังร้าน (admin) คง "การ์ดม่วงดำ"** (รอเจ้าของยืนยัน)
+- ไฟล์: `css/editorial/tokens.css`, `aura.css`, `store.css`, `editorial.css`, `css/pages/*.css` ที่มีสีตรง, `js/core/site.js` (ปุ่ม), `js/core/theme-boot.js` (ใหม่), `public/*.html` (ใส่ script ใน head), `tools/page-shell.py`, `docs/DESIGN_SYSTEM_V3.md`
+- ทดสอบ: เลือกธีม → reload → ยังเป็นธีมเดิม · ทุกธีม × ทุกหน้าร้าน: axe color-contrast 0 (ข้อความ ≥ 4.5:1), ภาพหน้าจอ 3 ขนาด · ไม่มีจอกระพริบสีตอนโหลด (จับเฟรมแรก) · unit: token ครบทุกธีม, ไม่มีสีน้ำเงิน, ไม่มี inline script
+- [x] **เสร็จ 5 ธ.ค. 2026** (เจ้าของสั่ง "ต่อเลย" = ใช้โทนที่เสนอ + หลังร้านคงการ์ดม่วงดำ)
+  - token 3 ธีมใน `css/editorial/tokens.css` (`:root` = Purple Night เดิม · `:root[data-theme="obsidian-luxe"]` · `:root[data-theme="ivory-editorial"]`) + token ใหม่สำหรับค่าที่เคยเขียนตรง (`--ed-fg-rgb`, `--ed-shadow-rgb`, `--ed-scrim-rgb`, `--ed-header-glass`, `--ed-headline-grad/box/blend`, `--ed-stage-grad`, `--ed-outline`, `--ed-light-blend`, `--ed-toast-muted`, `--ed-theme-color`) · แทนสีตรง 25 จุดใน `aura.css`, `store.css`, `editorial.css`, `pages/shop.css`, `pages/auth.css`
+  - จุดที่ token ไม่พอ: ชื่อรุ่นใน Hero (blend screen กับกล่องดำ → Ivory ใช้ multiply กับกล่องขาว) · หัวข้อหน้าย่อยเขียน `#F7F3FF` ตรง → token · โลโก้สีขาว → `filter: brightness(0)` บนพื้นอ่อน · ภาพวาดรองเท้า: `js/core/sneaker-art.js` ติด `data-art` ให้ CSS เปลี่ยนเส้น/พื้น (ไม่ใช้ style attribute ตาม CSP) · สีไฮไลต์ตอนแตะบนมือถือเดิมเป็นฟ้าของเบราว์เซอร์ทุกปุ่ม → ม่วงอ่อน
+  - `js/core/theme-boot.js` (ใหม่ · classic script ใน `<head>` ก่อน CSS ของ 14 หน้าร้าน + `tools/page-shell.py`) ตั้ง `data-theme` + `meta theme-color` ก่อนมี `<body>` · ค่าเสีย/storage ถูกปิด → Purple Night · `js/core/theme.js` (ใหม่) ปุ่มบน header ข้างปุ่มค้นหา → เมนู radio 3 ตัวเลือก (เมาส์/แตะเลือกแล้วปิด · ลูกศรเปลี่ยนทันที · Enter/Esc ปิดและโฟกัสกลับปุ่ม · คลิกนอกเมนูปิด · เปลี่ยนในแท็บอื่นตามด้วย) · เรียกจาก `initSite()` และหน้า 404 (`js/pages/error.js`) · จอ < 400px ปุ่มบน header 40px ไม่ล้น · มือถือเมนูเต็มความกว้าง
+  - ไม่เปลี่ยนตามธีม: หลังร้าน (ไม่โหลด theme-boot) · Intro · การ์ด QR พร้อมเพย์ (พื้นขาวเพื่อสแกน)
+  - เอกสาร: `docs/DESIGN_SYSTEM_V3.md` หัวข้อ "ธีมสี 3 แบบ" · `docs/MANUAL.md` คำถามที่พบบ่อย · `CLAUDE.md`
+  - ทดสอบเบราว์เซอร์ (preview + Edge): 3 ธีม × 12 หน้า (หน้าแรก, shop, สินค้า, login, register, about, contact, ตะกร้า, บัญชี, checkout, ลืมรหัส, 404) × 1360/768/390/320px = 144 รอบ — **axe 0 ปัญหา (รวม color-contrast)** · ไม่ล้นแนวนอน · ไม่มี JS/CSP error · ใช้งานปุ่มจริงแบบ CSP เต็ม **29/29**: เลือกด้วยเมาส์/แตะ/คีย์บอร์ด · จำค่าหลัง reload และเปลี่ยนหน้า · ตั้งธีมก่อนมี `<body>` (ไม่กระพริบสี) · ค่าเสีย → ธีมหลัก · admin + Intro ไม่เปลี่ยน · เมนูอยู่ในจอที่ 320/390px · axe เมนูเปิด 0 ทั้ง 3 ธีม · 12.1 (0 ภาพถูกตัด) และ 12.2 (0 เฟรมว่าง) ยังผ่าน
+  - unit **487/487** (+7 `tests/unit/themes.test.js`: รายชื่อธีมตรงกัน 3 ไฟล์, token ครบ, contrast ≥ 4.5:1 คำนวณจากค่าสี, ไม่มีน้ำเงิน/ฟ้า, ทุกหน้าร้านโหลด boot ก่อน CSS, admin/Intro ไม่โหลด) · ผ่านทั้งแบบ FORCE_COLOR · ไม่ต้องรัน integration (ไม่แตะ server/ฐานข้อมูล)
+
+#### 12.4 ดูสินค้าแบบ 2D / 3D (ปรับขอบเขตตามเจ้าของ 5 ธ.ค. 2026)
+- เจ้าของ: "ไม่จำเป็นต้องเป็นไฟล์ .glb ให้มีให้ปรับ 2D 3D" → เลือก **สร้างรองเท้า 3D ด้วยโค้ด** และ **ยังไม่ต้องอัปโหลด .glb** → ตัด migration `003_product_models` / API / หน้า admin ออกจากแผน (ไม่แตะฐานข้อมูล ไม่ต้องรัน integration) · ต่อยอดไฟล์ .glb ภายหลังได้ที่ `buildModel()` ใน `viewer3d.js` ที่เดียว
+- [x] **เสร็จ 5 ธ.ค. 2026**
+  - หน้าสินค้ามีปุ่มสลับ **"ภาพ 2D" / "ดูสินค้าแบบ 3D"** เหนือกรอบภาพ (`aria-pressed`) · โหมด 3D แสดงในกรอบเดิม (ไม่ใช่ modal) แทนภาพ 2D · กลับ 2D = ปิดตัวดูและคืนหน่วยความจำ GPU
+  - `js/core/viewer3d.js` (ใหม่) + three.js r170 เก็บในโปรเจกต์ `public/assets/vendor/three/` (ไฟล์เดียว ไม่ต้องใช้ import map ซึ่งเป็น inline script ที่ CSP ห้าม · 676 KB โหลดด้วย `import()` **เฉพาะเมื่อกด 3D**) · ตัวควบคุมเขียนเอง (ไม่ใช้ OrbitControls)
+  - รองเท้าสร้างจาก cross-section ตามประเภทจาก `silhouetteFor()` — low / high / runner / boot (พื้นนอก, พื้นกลาง, upper, หัว, หุ้มส้น, ช่องใส่เท้า, เชือก, ลิ้น, หูดึง) · สีตามสีที่เลือกและเปลี่ยนตามทันที · แสงม่วงด้านหลัง (ไม่มีน้ำเงิน) · เงาบนพื้นแบบ texture (ไม่ใช้ shadow map)
+  - หมุน 360° (ลากเมาส์/นิ้ว, ลูกศร) · ซูม 0.65–2.2× (ล้อเมาส์, สองนิ้ว, ปุ่ม − +, คีย์ + −) · รีเซ็ต (ปุ่ม, คีย์ 0) · หมุนเองช้า ๆ จนผู้ใช้แตะ (reduced-motion = ไม่หมุน) · วาดเฉพาะเมื่อมีการเปลี่ยน หยุดเมื่อพ้นจอ/แท็บซ่อน
+  - **ป้ายชัดเจนทุกจุด** (CLAUDE.md ข้อ 4): บนภาพ "โมเดล 3D ตัวอย่าง · ไม่ใช่รูปทรงจริงของรุ่นนี้" · คำอธิบายใต้ภาพ · aria-label ของตัวดู · ไม่มี WebGL → ข้อความแจ้ง (ไม่เอาภาพ 2D มาแสดงแทนในโหมด 3D) · โหลดไม่สำเร็จ → ข้อความ + กดลองใหม่ได้
+  - ไฟล์: `public/product.html`, `js/pages/product.js`, `js/core/viewer3d.js` (ใหม่), `css/pages/product.css`, `public/assets/vendor/three/` (ใหม่ + LICENSE MIT)
+  - ทดสอบเบราว์เซอร์ (preview + Edge, CSP เต็ม) **39/39**: ไม่โหลด three.js จนกดปุ่ม · โหลดเสร็จ ~0.4 วินาที · ภาพ 3D ไม่ว่าง · ลากหมุนได้เกิน 360° · ล้อเมาส์/ปุ่ม/คีย์บอร์ดซูม + ขีดต่ำสุด/สูงสุด · รีเซ็ต · เปลี่ยนสีระหว่าง 3D · กลับ 2D ลบ canvas · เปิดซ้ำได้ · ทั้ง 4 ประเภท × 3 ธีม · มือถือ 390/320px ลากนิ้วหมุน + สองนิ้วซูม (CDP touch) ปุ่มอยู่ในกรอบ ไม่ล้น · axe โหมด 3D 0 ทั้ง 3 ธีม · ไม่มี WebGL → ข้อความแจ้งและกลับ 2D ได้ · ไม่มี console/CSP error · ตรวจซ้ำ: เพิ่มลงตะกร้า/รายการโปรดระหว่างโหมด 3D ได้ · 2D เอียงดูได้เหมือนเดิม · 12.1 (0 ภาพถูกตัด) · 12.3 ธีมหน้าสินค้า axe 0
+  - unit **493/493** (+6 `tests/unit/viewer3d.test.js`: three.js อยู่ในโปรเจกต์ + LICENSE, โหลดแบบ dynamic import เท่านั้น, ป้ายโมเดลตัวอย่าง, ครบ 4 ประเภทของ `silhouetteFor`, ตัวควบคุมครบ, ไม่มี innerHTML/style attribute/eval และ CSP เดิม) · ผ่านทั้งแบบ FORCE_COLOR
+  - ข้อจำกัด: รูปทรงเป็นแบบทั่วไปตามประเภท ไม่เหมือนรุ่นจริง (จึงติดป้าย) · ต้องมี WebGL (เบราว์เซอร์ปัจจุบันเกือบทั้งหมดรองรับ)
+
 ## สิ่งที่รอจากเจ้าของร้าน
+- **Phase 12**: ดูหน้าจริงของธีม Obsidian Luxe / Ivory Editorial และโหมด 3D หน้าสินค้า · ส่งภาพที่ 1 และ 2 (ยังไม่ได้แนบมา) · ไฟล์ .glb ของรุ่นจริง (ถ้าต้องการให้ 3D เป็นรูปทรงจริงในอนาคต — ตอนนี้ไม่จำเป็น)
 - รูปสินค้าจริง (ตอนนี้เป็นภาพวาดแทน ติดป้าย "ภาพตัวอย่าง")
 - โลโก้ไฟล์ vector ที่สะกดถูก (ไฟล์ปัจจุบันอ่านว่า "Snoaker")
 - ข้อมูลร้าน: ที่อยู่ เบอร์ อีเมล แผนที่ social media, เนื้อหา About Us, ทีมงาน, ภาพร้าน

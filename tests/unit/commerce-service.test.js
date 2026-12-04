@@ -21,6 +21,8 @@ function setup({ at = '2026-11-16T03:00:00Z' } = {}) {
   const clock = { now: new Date(at) };
   const now = () => clock.now;
   const { engine, db } = createSqliteDb({ demo: false });
+  // seed ตั้งวันเกิดของ birthday@ = วันที่ติดตั้งจริง → ต้องย้ายให้ตรงกับนาฬิกาจำลองของ test (เดิมผ่านเฉพาะเมื่อรันในเดือน พ.ย.)
+  engine.db.prepare('UPDATE users SET birth_date = ? WHERE id = 3').run(`1999-${at.slice(5, 10)}`);
   const settings = createSettings(db);
   const cart = createCartService({ db, settings });
   const checkout = createCheckoutService({ db, settings, cart, now });

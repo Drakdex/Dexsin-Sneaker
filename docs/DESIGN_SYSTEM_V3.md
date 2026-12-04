@@ -91,6 +91,17 @@
 - แสงพื้นหลัง `.adm-main::before` (radial ม่วง/plum นิ่ง ไม่ animate) · header โปร่งเบลอ
 - ค้นหาด่วนบน header (กด `/`): เลข `DX…` → หน้าคำสั่งซื้อ · `BK…` → การจอง · คำอื่น → ลิงก์ค้นในแต่ละหน้า (`?q=`) + เมนูที่ชื่อตรง · มือถือ (≤ 959px) header 2 แถว `--adm-header-h: 112px`
 
+## มุมมอง 2D / 3D หน้าสินค้า (Phase 12.4 · 5 ธ.ค. 2026)
+ปุ่มแคปซูล `.pd__view` ("ภาพ 2D" / "ดูสินค้าแบบ 3D") เหนือ `.pd__stage` · โหมด 3D = `.pd-3d` เต็มกรอบเวทีเดิม (canvas โปร่งใส ฉากหลังมาจากธีม) · ป้าย `.pd-3d__badge` มุมซ้ายบน (ห้ามเอาออก) · ปุ่ม − + รีเซ็ต `.pd-3d__tools` มุมขวาล่าง · ตัวดูโหลดด้วย `import()` เมื่อกดเท่านั้น · แสงในฉาก 3D: ขาว + rim ม่วง `#A855F7` (ไม่มีน้ำเงิน) · รูปทรงตาม `SHAPES` ใน `js/core/viewer3d.js` (low / high / runner / boot)
+
+## ธีมสี 3 แบบ (Phase 12.3 · 5 ธ.ค. 2026)
+ลูกค้าเลือกจากปุ่มบน header (ข้างปุ่มค้นหา) · จำใน `localStorage['dx_theme']` · ตั้งที่ `<html data-theme>` โดย `js/core/theme-boot.js` (classic script ใน `<head>` ก่อน CSS → ไม่กระพริบสีตอนโหลด) · เมนู/ปุ่มอยู่ใน `js/core/theme.js` (เรียกจาก `initSite()`)
+- **Purple Night** (`purple-night`, ค่าใน `:root` เดิม) · **Obsidian Luxe** (ดำนิล `#09090B`, ตัวอักษรเงิน `#F4F3F1`, ตัวเน้น/เส้นทองหม่น `#D6C08F`, แสงม่วงจาง) · **Ivory Editorial** (พื้นงาช้าง `#F6F2EA`, ตัวอักษรดำอมม่วง `#1B1422`, ม่วง `#6D28D9`, แสง aura ใช้ `multiply`)
+- ชื่อตัวแปรเดิมคงไว้แต่เป็น "บทบาท": `--ed-carbon` = พื้นหลัก · `--ed-ivory` = ตัวอักษรหลัก (ใน Ivory สองค่านี้สลับเป็นอ่อน/เข้ม) — **CSS ใหม่ห้ามเขียนสีพื้น/ตัวอักษรตรง ๆ** ใช้ token หรือ `rgba(var(--ed-fg-rgb), a)` · เงา `rgba(var(--ed-shadow-rgb), a)` · ฉากรองข้อความ `rgba(var(--ed-scrim-rgb), a)` · `--ed-header-glass`, `--ed-headline-grad/box/blend`, `--ed-stage-grad`, `--ed-outline`, `--ed-light-blend`, `--ed-toast-muted`
+- ส่วนที่ token ไม่พอ (ท้าย `editorial.css`): โลโก้สีขาว → `filter: brightness(0)` ในธีมพื้นอ่อน · ภาพวาดรองเท้าใช้ `data-art="ink|paper|shadow"` (sneaker-art.js) ให้ CSS เปลี่ยนเส้น/พื้น
+- ไม่เปลี่ยนตามธีม: หลังร้าน (ไม่โหลด theme-boot) · Intro · การ์ด QR พร้อมเพย์ (พื้นขาวเสมอเพื่อให้สแกนได้)
+- หน้าร้านใหม่: ใส่ `<script src="/assets/js/core/theme-boot.js"></script>` ต่อจาก `<meta name="theme-color">` (มีใน `tools/page-shell.py` แล้ว) · เพิ่มธีม = แก้ 3 ที่ให้ตรงกัน: tokens.css, theme-boot.js, theme.js (`tests/unit/themes.test.js` ตรวจ + คำนวณ contrast ≥ 4.5:1)
+
 ## สถานะการนำไปใช้
 - **รอบที่ 1 (17 พ.ย. 2026):** tokens, aura module, หน้าแรก, หน้าสินค้า, การ์ดสินค้า, header, ม่านเปลี่ยนหน้า — เจ้าของอนุมัติแล้ว
 - **รอบที่ 2 (17 พ.ย. 2026):** โทนม่วงดำ, `/shop`, ตะกร้า, ชำระเงิน, คำสั่งซื้อ, บัญชี, login/register/ลืม/ตั้งรหัสผ่าน, About, Contact, 404, Intro

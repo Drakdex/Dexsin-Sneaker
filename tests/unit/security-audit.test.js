@@ -38,6 +38,8 @@ const PUBLIC = new Set([
   'GET /pages/about', 'POST /contacts',
   'POST /auth/register', 'POST /auth/login', 'POST /auth/logout', 'GET /auth/me', 'POST /auth/forgot-password', 'POST /auth/reset-password',
   'GET /cart/count',
+  // Live Chat (Phase 13): Guest ใช้ได้ — ห้องมาจาก session หรือ cookie dx_chat เท่านั้น (ตรวจใน tests/unit/chat.test.js)
+  'GET /chat/status', 'GET /chat/conversation', 'POST /chat/conversations', 'POST /chat/messages', 'POST /chat/read',
 ]);
 
 /** ไล่ route ทั้งหมดใต้ /api/v1 จาก router จริง → [{ method, path }] */

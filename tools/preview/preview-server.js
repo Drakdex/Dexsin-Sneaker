@@ -170,6 +170,17 @@ adminApp.use('/api/v1/admin', createAdminRouter({
 }));
 adminApp.use('/api', apiNotFound);
 adminApp.use(expressErrors);
+// ---- Live Chat (Phase 13, preview): router จริงบน SQLite — ผู้ใช้จาก cookie แบบ preview
+const chatApp = express();
+chatApp.use(express.json({ limit: '16kb' }));
+chatApp.use(require('cookie-parser')());
+chatApp.use('/api/v1', require(P+'/server/routes/chat.routes').createChatRouter({
+  chat: require(P+'/server/services/chat.service').createChatService({ db: sdb }),
+  cookieSecure: false,
+  auth: async (rq, rs, next) => { try { rq.user = await whoami(rq); next(); } catch (err) { next(err); } },
+}));
+chatApp.use('/api', apiNotFound);
+chatApp.use(expressErrors);
 const routes = [
  [/^\/api\/v1\/catalog\/home$/, [c.home]],
  [/^\/api\/v1\/catalog\/filters$/, [c.filters]],
@@ -181,7 +192,7 @@ const routes = [
 const CSP = "default-src 'self';base-uri 'self';font-src 'self' https://fonts.gstatic.com data:;form-action 'self';frame-ancestors 'none';img-src 'self' data: blob:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https://fonts.googleapis.com;connect-src 'self';frame-src https://www.google.com";
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.svg':'image/svg+xml' };
 const DELAY = Number(process.env.API_DELAY||0);
-http.createServer(async (req, res) => {
+const previewServer = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   res.setHeader('Content-Security-Policy', CSP);
   if (url.pathname.startsWith('/api/')) {
@@ -190,6 +201,7 @@ http.createServer(async (req, res) => {
     if (process.env.API_FAIL && new RegExp(process.env.API_FAIL).test(url.pathname)) return send(500,{success:false,error:{code:'INTERNAL',message:'ระบบขัดข้องชั่วคราว กรุณาลองใหม่อีกครั้ง'}});
     if (url.pathname==='/api/v1/health') return send(200,{success:true,data:{status:'ok',database:{connected:true,schema:{current:'002'}}}});
     if (url.pathname.startsWith('/api/v1/admin')) { res.setHeader('Cache-Control', 'no-store'); return adminApp(req, res); }
+    if (url.pathname.startsWith('/api/v1/chat/')) { res.setHeader('Cache-Control', 'no-store'); return chatApp(req, res); }
     const all = [...routes.map(([re, chain, names]) => ['GET', re, chain, names]), ...authRoutes];
     const chunks = []; for await (const chunk of req) chunks.push(chunk); const rawBuf = Buffer.concat(chunks); const raw = /multipart/.test(req.headers['content-type']||'') ? '' : rawBuf.toString('utf8');
     for (const [method, re, chain, names] of all) {
@@ -228,3 +240,10 @@ http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' });
   fs.createReadStream(p).pipe(res);
 }).listen(PREVIEW_PORT, () => console.log('preview on', PREVIEW_PORT));
+// Live Chat real-time (Phase 13.4) — socket จริงบน SQLite · NO_SOCKET=1 จำลอง Vercel (polling อย่างเดียว)
+if (!process.env.NO_SOCKET) {
+  require(P+'/server/realtime/chat-socket').attachChatSocket(previewServer, {
+    chat: require(P+'/server/services/chat.service').createChatService({ db: sdb }),
+    resolveUser: async (rq) => ({ user: await whoami(rq) }),
+  });
+}

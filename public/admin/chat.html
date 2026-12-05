@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="th" class="ed adm-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Live Chat — Dexsin Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;family=Prompt:wght@300;400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/css/editorial/tokens.css">
+  <link rel="stylesheet" href="/assets/css/editorial/editorial.css">
+  <link rel="stylesheet" href="/assets/css/editorial/store.css">
+  <link rel="stylesheet" href="/assets/css/pages/commerce.css">
+  <link rel="stylesheet" href="/assets/css/pages/admin.css">
+  <script type="module" src="/assets/js/admin/chat.js"></script>
+</head>
+<body class="adm">
+  <a class="ed-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <header class="adm-header">
+    <a class="adm-header__logo" href="/admin/">
+      <img src="/assets/images/brand/logo-light.png" width="1200" height="405" alt="Dexsin Sneaker — แผงผู้ดูแล">
+      <span class="adm-header__tag">Admin</span>
+    </a>
+    <div class="adm-header__tools">
+      <a class="ed-link" href="/home">ไปหน้าร้าน</a>
+      <span class="adm-header__user" data-admin-user></span>
+      <button class="ed-link" type="button" data-admin-logout>ออกจากระบบ</button>
+      <button class="ed-iconbtn adm-menu-btn" type="button" data-admin-menu aria-controls="adm-nav" aria-expanded="false" aria-label="เปิดเมนูผู้ดูแล"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </header>
+  <div class="adm-layout">
+    <nav class="adm-nav" id="adm-nav" aria-label="เมนูผู้ดูแล" data-admin-nav></nav>
+    <p class="adm-gate" data-admin-gate role="status">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</p>
+    <main id="main" class="adm-main" data-admin-main hidden>
+      <header class="adm-head">
+        <div>
+          <p class="ed-meta">แผงผู้ดูแล</p>
+          <h1 class="adm-title">Live Chat</h1>
+          <p class="ed-caption">แชทสดกับลูกค้าหน้าร้าน · ลูกค้าเห็นผู้ตอบเป็น "DEXSIN Support" · ขณะเปิดหน้านี้ ลูกค้าจะเห็นว่าร้านออนไลน์</p>
+        </div>
+      </header>
+      <div class="adm-chat" data-chat>
+        <section class="adm-chat__list" aria-labelledby="chat-list-title">
+          <h2 class="ed-sr" id="chat-list-title">รายการแชท</h2>
+          <nav class="adm-tabs" aria-label="สถานะแชท" data-chat-tabs></nav>
+          <form class="adm-chat__search" data-chat-search role="search" novalidate>
+            <label class="ed-sr" for="chat-q">ค้นหาชื่อ อีเมล หรือข้อความ</label>
+            <input class="ed-input" id="chat-q" type="search" name="q" maxlength="80" autocomplete="off" placeholder="ค้นหาชื่อ อีเมล ข้อความ">
+            <button class="ed-btn ed-btn--sm" type="submit">ค้นหา</button>
+          </form>
+          <ul class="adm-chat__rooms" data-chat-rooms aria-live="polite"><li class="adm-empty">กำลังโหลด…</li></ul>
+          <div class="adm-pager" data-chat-pager></div>
+        </section>
+        <section class="adm-chat__room" data-chat-room aria-label="ห้องแชท">
+          <p class="adm-chat__placeholder adm-muted">เลือกแชทจากรายการ</p>
+        </section>
+      </div>
+    </main>  </div>
+</body>
+</html>

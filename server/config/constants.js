@@ -111,14 +111,14 @@ const EXPECTED_TABLES = freeze([
   'orders', 'order_items', 'order_status_history', 'promotion_usages', 'payments',
   'bookings', 'loyalty_rules', 'loyalty_accounts', 'point_transactions',
   'rewards', 'reward_redemptions', 'birthday_privileges', 'birthday_claims',
-  'contacts', 'store_settings', 'team_members', 'page_sections', 'admin_activity_logs',
+  'contacts', 'chat_conversations', 'chat_messages', 'chat_admin_presence', 'store_settings', 'team_members', 'page_sections', 'admin_activity_logs',
   'schema_migrations',
 ]);
 
 const EXPECTED_VIEWS = freeze(['v_product_stock', 'v_variant_stock', 'v_product_catalog', 'v_sales_daily']);
 
 /** เวอร์ชัน migration ล่าสุดที่โค้ดชุดนี้ต้องการ */
-const REQUIRED_SCHEMA_VERSION = '002';
+const REQUIRED_SCHEMA_VERSION = '003';
 
 const PAGINATION = freeze({ DEFAULT_LIMIT: 12, MAX_LIMIT: 60 });
 

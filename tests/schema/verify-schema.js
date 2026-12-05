@@ -214,6 +214,7 @@ const pre = {
 const MIG = process.env.MIG_DIR || path.join(PROJECT, 'migrations');
 if (migOk) migOk = step('B migrate', '001_color_variants.up.sql', () => mig.runFile(path.join(MIG, '001_color_variants.up.sql')));
 if (migOk) migOk = step('B migrate', '002_catalog_taxonomy.up.sql', () => mig.runFile(path.join(MIG, '002_catalog_taxonomy.up.sql')));
+if (migOk) migOk = step('B migrate', '003_live_chat.up.sql', () => mig.runFile(path.join(MIG, '003_live_chat.up.sql')));
 if (migOk) {
   const d = diff(structure(mig), structure(fresh));
   record('B migrate', 'migrated structure == fresh schema.sql v2 (columns, PK, indexes, FKs, CHECKs, views)', d.length === 0, d.slice(0, 12).join('\n'));
@@ -228,7 +229,7 @@ if (migOk) {
   record('B migrate', 'data: bookings → same variant ids', JSON.stringify(mig.q('SELECT id, variant_id v FROM bookings ORDER BY id')) === JSON.stringify(pre.bookings));
   record('B migrate', 'data: inventory_movements preserved', mig.one('SELECT COUNT(*) c FROM inventory_movements').c === pre.movements);
   const others = diff(
-    Object.fromEntries(Object.entries(mig.dump()).filter(([k]) => !['products', 'product_variants', 'product_colors', 'inventory', 'inventory_movements', 'cart_items', 'order_items', 'bookings', 'product_images', 'brands', 'categories'].includes(k)).map(([k, v]) => [k, JSON.stringify(v)])),
+    Object.fromEntries(Object.entries(mig.dump()).filter(([k]) => !k.startsWith('chat_') && !['products', 'product_variants', 'product_colors', 'inventory', 'inventory_movements', 'cart_items', 'order_items', 'bookings', 'product_images', 'brands', 'categories'].includes(k)).map(([k, v]) => [k, JSON.stringify(v)])),
     Object.fromEntries(Object.entries(v1Data).filter(([k]) => !['products', 'product_sizes', 'inventory', 'inventory_movements', 'cart_items', 'order_items', 'bookings', 'product_images', 'brands', 'categories'].includes(k)).map(([k, v]) => [k, JSON.stringify(v)])),
   );
   record('B migrate', 'data: all other 24 tables byte-identical after migration', others.length === 0, others.slice(0, 3).join('\n'));
@@ -240,7 +241,9 @@ if (migOk) {
   stockAtomicityTest(mig, 'B migrate');
 
   // --- C. Rollback
-  let downOk = step('C rollback', '002_catalog_taxonomy.down.sql', () => mig.runFile(path.join(MIG, '002_catalog_taxonomy.down.sql')));
+  record('B migrate', '003: chat tables created empty', ['chat_conversations', 'chat_messages', 'chat_admin_presence'].every((t) => mig.tables[t] && mig.one(`SELECT COUNT(*) c FROM ${t}`).c === 0));
+  let downOk = step('C rollback', '003_live_chat.down.sql', () => mig.runFile(path.join(MIG, '003_live_chat.down.sql')));
+  if (downOk) downOk = step('C rollback', '002_catalog_taxonomy.down.sql', () => mig.runFile(path.join(MIG, '002_catalog_taxonomy.down.sql')));
   if (downOk) downOk = step('C rollback', '001_color_variants.down.sql', () => mig.runFile(path.join(MIG, '001_color_variants.down.sql')));
   if (downOk) {
     const sd = diff(structure(mig), v1Structure);
@@ -309,6 +312,11 @@ step('D guards', '002 is a no-op on a fresh v2 database (taxonomy already presen
   if (e.one('SELECT COUNT(*) c FROM brands').c !== b || e.one('SELECT COUNT(*) c FROM categories').c !== c) throw new Error('duplicated rows');
   e.runFile(path.join(MIG, '002_catalog_taxonomy.down.sql'));
   if (e.one('SELECT COUNT(*) c FROM brands').c !== b) throw new Error('down removed pre-existing brand');
+});
+step('D guards', '003 refuses to run twice (precondition @forbid-table)', () => {
+  let refused = false;
+  try { fresh.runFile(path.join(MIG, '003_live_chat.up.sql')); } catch (err) { refused = /precondition/.test(err.message); }
+  if (!refused) throw new Error('not refused');
 });
 step('D guards', '001 refuses to run twice (precondition @forbid-table)', () => {
   let refused = false;

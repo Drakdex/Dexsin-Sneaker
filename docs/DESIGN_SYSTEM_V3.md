@@ -102,6 +102,11 @@
 - ไม่เปลี่ยนตามธีม: หลังร้าน (ไม่โหลด theme-boot) · Intro · การ์ด QR พร้อมเพย์ (พื้นขาวเสมอเพื่อให้สแกนได้)
 - หน้าร้านใหม่: ใส่ `<script src="/assets/js/core/theme-boot.js"></script>` ต่อจาก `<meta name="theme-color">` (มีใน `tools/page-shell.py` แล้ว) · เพิ่มธีม = แก้ 3 ที่ให้ตรงกัน: tokens.css, theme-boot.js, theme.js (`tests/unit/themes.test.js` ตรวจ + คำนวณ contrast ≥ 4.5:1)
 
+## Live Chat (Phase 13 · 5 ธ.ค. 2026)
+- **หน้าร้าน**: `js/core/chat-widget.js` + `css/editorial/chat-widget.css` (โหลดจาก JS ผ่าน `initSite()` — ไม่ต้องใส่ใน HTML) · ปุ่มกลม 56px (มือถือ 50px) มุมขวาล่าง gradient นีออน → ม่วงไฟฟ้า → plum · หน้าต่าง 380×560 การ์ด `--ed-charcoal` ขอบ `--ed-line-strong` แสงม่วงจางรอบนอก · มือถือ ≤ 560px เปิดเต็มจอ · ข้อความของลูกค้า = ฟองม่วง ตัวอักษรขาว · ของร้าน = `--ed-graphite` · ลิงก์ใช้ `--ed-ivory` + ขีดเส้นใต้ (ผ่าน contrast ทั้ง 3 ธีม) · ไม่แสดงที่ `/checkout`, Intro, หลังร้าน
+- **หลังร้าน**: `/admin/chat` สองคอลัมน์ (รายการ | ห้อง) ตามแบบ "การ์ดม่วงดำ" · ≤ 860px สลับทีละส่วนพร้อมปุ่ม "‹ รายการ" · CSS ท้าย `admin.css` (`.adm-chat*`)
+- Accessibility: `role="dialog"`, `role="log"` + `aria-live`, Esc ปิดแล้ว focus กลับปุ่ม, badge มี `aria-label` · axe 0 ทั้ง 3 ธีม
+
 ## สถานะการนำไปใช้
 - **รอบที่ 1 (17 พ.ย. 2026):** tokens, aura module, หน้าแรก, หน้าสินค้า, การ์ดสินค้า, header, ม่านเปลี่ยนหน้า — เจ้าของอนุมัติแล้ว
 - **รอบที่ 2 (17 พ.ย. 2026):** โทนม่วงดำ, `/shop`, ตะกร้า, ชำระเงิน, คำสั่งซื้อ, บัญชี, login/register/ลืม/ตั้งรหัสผ่าน, About, Contact, 404, Intro

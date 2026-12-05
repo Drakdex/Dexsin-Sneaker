@@ -93,6 +93,14 @@ async function runCommerceJobs() {
     out.errors.push(`points: ${error.message}`);
     console.error('[jobs] points expiry failed:', error.message);
   }
+  try {
+    // Phase 13: ลบห้องแชท Guest ที่ไม่มีความเคลื่อนไหวเกิน 90 วัน (PDPA)
+    const { createChatService } = require('../services/chat.service');
+    out.chatGuests = await createChatService({ db, timezone }).purgeGuests();
+  } catch (error) {
+    out.errors.push(`chat: ${error.message}`);
+    console.error('[jobs] chat purge failed:', error.message);
+  }
   return out;
 }
 

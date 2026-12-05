@@ -36,6 +36,7 @@ export const PAGES = Object.freeze([
   { key: 'bookings', path: '/admin/bookings', label: 'การจองลองที่ร้าน', group: 'sales' },
   { key: 'redemptions', path: '/admin/redemptions', label: 'รายการแลกของรางวัล', group: 'sales' },
   { key: 'contacts', path: '/admin/contacts', label: 'ข้อความติดต่อ', group: 'sales' },
+  { key: 'chat', path: '/admin/chat', label: 'Live Chat', group: 'sales' },
   { key: 'products', path: '/admin/products', label: 'สินค้า', group: 'catalog' },
   { key: 'product', path: '/admin/product', label: 'แก้ไขสินค้า', nav: false, parent: 'products' },
   { key: 'stock', path: '/admin/stock', label: 'สต็อก', group: 'catalog' },
@@ -68,6 +69,7 @@ export function pendingCounts(data) {
 /** อัปเดตตัวเลขบนเมนู (หน้าภาพรวมเรียกซ้ำหลังรีเฟรช — ไม่ต้องโหลดอีกรอบ) */
 export function setNavBadges(counts) {
   for (const a of document.querySelectorAll('[data-admin-nav] a[data-key]')) {
+    if (!(a.dataset.key in counts)) continue; // อัปเดตเฉพาะเมนูที่ส่งมา (Live Chat อัปเดตแยก)
     const n = Number(counts[a.dataset.key]) || 0;
     const old = a.querySelector('.adm-nav__badge');
     if (old) old.remove();
@@ -84,6 +86,15 @@ async function loadNavBadges() {
     const { data } = await api.get('/api/v1/admin/overview');
     setNavBadges(pendingCounts(data));
   } catch { /* ตัวเลขบนเมนูเป็นตัวช่วย — ล้มแล้วไม่แสดง ไม่กระทบหน้า */ }
+  loadChatBadge();
+}
+
+/** Phase 13: แชทที่ยังไม่ตอบ (หน้า Live Chat อัปเดตเองทุกครั้งที่โหลดรายการ) */
+export async function loadChatBadge() {
+  try {
+    const { data } = await api.get('/api/v1/admin/chat/summary');
+    setNavBadges({ chat: data.counts.unanswered });
+  } catch { /* ไม่กระทบหน้า */ }
 }
 
 // ---- ค้นหาด่วน (header ทุกหน้า) ------------------------------------------------
@@ -392,5 +403,6 @@ export async function initAdmin(current) {
   qs('[data-admin-gate]').hidden = true;
   qs('[data-admin-main]').hidden = false;
   if (current !== 'overview') loadNavBadges(); // หน้าภาพรวมโหลดข้อมูลชุดเดียวกันอยู่แล้ว → setNavBadges เอง
+  else loadChatBadge();
   return user;
 }

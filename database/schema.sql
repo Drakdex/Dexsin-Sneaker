@@ -6,7 +6,7 @@
 --  Engine   : InnoDB (รองรับ Transaction + Foreign Key)
 --
 --  ลำดับการสร้างตารางเรียงตาม dependency (ตารางแม่ก่อนตารางลูก)
---  Version  : 2 (รวม migration 001_color_variants แล้ว)
+--  Version  : 2 (รวม migration 001_color_variants และ 003_live_chat แล้ว)
 --
 --  ไฟล์นี้ใช้ "ติดตั้งใหม่" เท่านั้น — DROP แล้วสร้างใหม่ทั้งหมด
 --  ฐานข้อมูลเดิมที่มีข้อมูลอยู่แล้ว ให้ใช้  npm run db:migrate  (database/migrations/)
@@ -28,6 +28,9 @@ DROP TABLE IF EXISTS admin_activity_logs;
 DROP TABLE IF EXISTS page_sections;
 DROP TABLE IF EXISTS team_members;
 DROP TABLE IF EXISTS store_settings;
+DROP TABLE IF EXISTS chat_admin_presence;
+DROP TABLE IF EXISTS chat_messages;
+DROP TABLE IF EXISTS chat_conversations;
 DROP TABLE IF EXISTS contacts;
 DROP TABLE IF EXISTS birthday_claims;
 DROP TABLE IF EXISTS birthday_privileges;
@@ -807,6 +810,55 @@ CREATE TABLE contacts (
   CONSTRAINT fk_contacts_replier FOREIGN KEY (replied_by) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- แชทกับร้าน (Phase 13 Live Chat) — ลูกค้า 1 คน = 1 ห้อง (สมาชิกผูก user_id · Guest ผูก hash ของ token ใน cookie dx_chat)
+-- สถานะ: unanswered (รอร้านตอบ) → active (ร้านตอบแล้ว) → closed (ปิดเรื่อง) · ลูกค้าพิมพ์หลังปิด = unanswered อีกครั้ง
+-- อ่านแล้ว: เก็บ id ข้อความล่าสุดที่แต่ละฝั่งอ่าน · จำนวนยังไม่อ่านคิดจากข้อความที่ id มากกว่านั้น
+CREATE TABLE chat_conversations (
+  id                    INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  user_id               INT UNSIGNED    NULL COMMENT 'NULL = Guest',
+  guest_name            VARCHAR(150)    NULL,
+  guest_email           VARCHAR(191)    NULL,
+  guest_token_hash      CHAR(64)        NULL COMMENT 'SHA-256 ของ token ใน cookie dx_chat (ไม่เก็บ token จริง)',
+  status                ENUM('unanswered','active','closed') NOT NULL DEFAULT 'unanswered',
+  customer_last_read_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  admin_last_read_id    BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  last_message_at       DATETIME        NULL,
+  closed_by             INT UNSIGNED    NULL,
+  closed_at             DATETIME        NULL,
+  ip_address            VARCHAR(45)     NULL,
+  created_at            DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at            DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_chat_conv_user (user_id),
+  UNIQUE KEY uq_chat_conv_guest (guest_token_hash),
+  KEY idx_chat_conv_status (status, last_message_at),
+  CONSTRAINT fk_chat_conv_user   FOREIGN KEY (user_id)   REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_chat_conv_closer FOREIGN KEY (closed_by) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE chat_messages (
+  id               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  conversation_id  INT UNSIGNED    NOT NULL,
+  sender_type      ENUM('customer','admin') NOT NULL,
+  sender_id        INT UNSIGNED    NULL COMMENT 'ผู้ดูแลที่ตอบ (ฝั่งลูกค้าเห็นเป็น DEXSIN Support)',
+  body             VARCHAR(1000)   NOT NULL,
+  client_msg_id    VARCHAR(36)     NULL COMMENT 'กันข้อความซ้ำเมื่อส่งซ้ำตอนเน็ตหลุด',
+  created_at       DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_chat_msg_client (conversation_id, client_msg_id),
+  KEY idx_chat_msg_conv (conversation_id, id),
+  CONSTRAINT fk_chat_msg_conv   FOREIGN KEY (conversation_id) REFERENCES chat_conversations (id) ON DELETE CASCADE,
+  CONSTRAINT fk_chat_msg_sender FOREIGN KEY (sender_id)       REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ผู้ดูแลออนไลน์ = เปิดหน้า Live Chat ภายใน 60 วินาทีล่าสุด (ใช้ได้ทั้งเครื่องที่รันค้างและ Vercel)
+CREATE TABLE chat_admin_presence (
+  admin_id      INT UNSIGNED NOT NULL,
+  last_seen_at  DATETIME     NOT NULL,
+  PRIMARY KEY (admin_id),
+  CONSTRAINT fk_chat_presence_admin FOREIGN KEY (admin_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- =============================================================================
 -- 10) SITE CONTENT & SETTINGS  (About Us / Contact Us / ค่าระบบ)
 -- =============================================================================
@@ -962,9 +1014,10 @@ WHERE o.payment_status = 'paid'
   AND o.paid_at IS NOT NULL
 GROUP BY DATE(o.paid_at);
 
--- schema นี้รวมโครงสร้างของ migration 001 แล้ว (checksum NULL = มาจากการติดตั้งใหม่)
+-- schema นี้รวมโครงสร้างของ migration 001 และ 003 แล้ว (checksum NULL = มาจากการติดตั้งใหม่)
 INSERT INTO schema_migrations (version, name, checksum) VALUES
-('001', 'color_variants', NULL);
+('001', 'color_variants', NULL),
+('003', 'live_chat', NULL);
 
 -- =============================================================================
 -- END OF SCHEMA

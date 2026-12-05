@@ -11,7 +11,7 @@
  * createDefaultAdminRouter() — ต่อสาย production (MySQL + requireAdmin) ใช้ใน server/routes/index.js
  *
  * ขั้นย่อย: 8.1 overview/activity · 8.2 orders/payments · 8.3 bookings · 8.4 catalog · 8.5 members/marketing · 8.6 settings
- *          9 reports · 11.1 notifier (อีเมลแจ้งลูกค้า — null = ไม่ส่ง) · 11.2 refund · 11.4 admins
+ *          9 reports · 11.1 notifier (อีเมลแจ้งลูกค้า — null = ไม่ส่ง) · 11.2 refund · 11.4 admins · 13 Live Chat
  */
 
 const express = require('express');
@@ -40,6 +40,10 @@ const { createReportsService } = require('../../services/admin/reports.service')
 const { createReportsController, REPORTS } = require('../../controllers/admin/reports.controller');
 const { createAdminAdminsService } = require('../../services/admin/admins.service');
 const { createAdminAdminsController } = require('../../controllers/admin/admins.controller');
+const { createChatService } = require('../../services/chat.service');
+const { createAdminChatController } = require('../../controllers/admin/chat.controller');
+const { chatEvents } = require('../../realtime/chat-events');
+const VC = require('../../validators/chat');
 const AppError = require('../../utils/AppError');
 const promptpay = require('../../utils/promptpay');
 const { sendQrSvg } = require('../../controllers/commerce.controller');
@@ -52,7 +56,7 @@ const defaultRemove = (rel, visibility) => require('../../middleware/upload').re
 
 function createAdminRouter({
   db, auth, checkout = null, bookings = null, settings = async () => ({}), privateFilePath = null, openPrivateFile = defaultOpenPrivate,
-  uploadImages = defaultUpload, uploadAudio = defaultUploadAudio, removeFile = defaultRemove, timezone = '+07:00', notifier = null,
+  uploadImages = defaultUpload, uploadAudio = defaultUploadAudio, removeFile = defaultRemove, timezone = '+07:00', notifier = null, chatEvents: events = chatEvents,
 }) {
   if (!auth) throw new Error('createAdminRouter: ต้องระบุ auth (requireAdmin)');
   const router = express.Router();
@@ -171,6 +175,16 @@ function createAdminRouter({
   router.post('/redemptions/:id', withBody(V.redemptionActionBody), h(mk.redemptionAction));
   router.get('/contacts', validate({ query: V.contactListQuery }), h(mk.contacts));
   router.patch('/contacts/:id', withBody(V.contactUpdateBody), h(mk.updateContact));
+
+  // 13 Live Chat
+  const chat = createAdminChatController({ chat: createChatService({ db, audit, timezone }), events });
+  const chatId = { params: V.idParams };
+  router.get('/chat/summary', h(chat.summary));
+  router.get('/chat/conversations', validate({ query: VC.adminListQuery }), h(chat.list));
+  router.get('/chat/conversations/:id/messages', validate({ ...chatId, query: VC.messagesQuery }), h(chat.messages));
+  router.post('/chat/conversations/:id/messages', validate({ ...chatId, body: VC.messageBody }), h(chat.send));
+  router.post('/chat/conversations/:id/read', validate({ ...chatId, body: VC.readBody }), h(chat.read));
+  router.patch('/chat/conversations/:id', validate({ ...chatId, body: VC.adminStatusBody }), h(chat.setStatus));
 
   // 8.6 ตั้งค่าร้าน · เนื้อหา About (ข้อความ ทีมงาน ภาพบรรยากาศ)
   const ct = createAdminContentController({

@@ -105,10 +105,28 @@ const contactLimiter = createRateLimiter({
   message: 'ส่งข้อความบ่อยเกินไป กรุณาลองใหม่ภายหลัง',
 });
 
+// Live Chat (Phase 13) — เปิดห้อง Guest ต่อ IP · ส่งข้อความต่อคน (สมาชิก = user id, Guest = IP)
+const chatStartLimiter = createRateLimiter({
+  name: 'chat-start',
+  windowMs: 60 * 60_000,
+  max: 3,
+  message: 'เริ่มแชทบ่อยเกินไป กรุณาลองใหม่ภายหลัง',
+});
+
+const chatMessageLimiter = createRateLimiter({
+  name: 'chat-msg',
+  windowMs: 60_000,
+  max: 12,
+  keyGenerator: (req) => (req.user ? `u${req.user.id}` : `ip${req.ip}`),
+  message: 'ส่งข้อความถี่เกินไป กรุณารอสักครู่',
+});
+
 module.exports = {
   createRateLimiter,
   apiLimiter,
   authLimiter,
   passwordResetLimiter,
   contactLimiter,
+  chatStartLimiter,
+  chatMessageLimiter,
 };

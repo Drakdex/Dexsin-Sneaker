@@ -15,6 +15,7 @@
  *             /bookings, /bookings/slots, /rewards/:id/redeem, /account/{coupons,redemptions,birthday}
  *   Phase 8 : /admin/* (requireAdmin)
  *   Phase 9 : /admin/reports/*
+ *   Phase 13: /chat/{status,conversation,conversations,messages,read}, /admin/chat/*
  */
 
 const express = require('express');
@@ -23,6 +24,7 @@ const catalogRoutes = require('./catalog.routes');
 const authRoutes = require('./auth.routes');
 const commerceRoutes = require('./commerce.routes');
 const contentRoutes = require('./content.routes');
+const { createChatRouter } = require('./chat.routes');
 const { createDefaultAdminRouter } = require('./admin');
 
 const router = express.Router();
@@ -32,6 +34,7 @@ router.use(catalogRoutes);
 router.use(authRoutes);
 router.use(commerceRoutes);
 router.use(contentRoutes);
+router.use(createChatRouter()); // Phase 13 Live Chat
 router.use('/admin', createDefaultAdminRouter()); // requireAdmin ทุก route
 router.use(require('./cron.routes').createCronRouter()); // Vercel Cron — ต้องมี Bearer CRON_SECRET
 

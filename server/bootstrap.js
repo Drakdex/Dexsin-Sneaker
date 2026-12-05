@@ -36,6 +36,7 @@ async function startServer({
   port = config.app.port,
   host,
   quiet = false,
+  realtime = true,
   getDatabaseStatus = require('./services/systemStatus').getDatabaseStatus,
 } = {}) {
   const log = quiet ? () => {} : (...a) => console.log(...a);
@@ -80,6 +81,21 @@ async function startServer({
   server.keepAliveTimeout = 65_000;
   server.headersTimeout = 66_000;
   server.requestTimeout = 30_000;
+
+  // Phase 13.4 Live Chat แบบ real-time (Socket.IO) — ล้มแล้วหน้าเว็บยัง polling ได้ จึงไม่หยุด server
+  if (realtime) {
+    try {
+      const { attachChatSocket } = require('./realtime/chat-socket');
+      const { createChatService } = require('./services/chat.service');
+      server.chatSocket = attachChatSocket(server, {
+        chat: createChatService({ db: require('./config/database'), timezone: config.db.timezone }),
+        resolveUser: require('./middleware/auth').resolveUser,
+      });
+      log('[chat] Socket.IO พร้อม (Live Chat แบบ real-time)');
+    } catch (error) {
+      warn(`[chat] ⚠ เปิด Socket.IO ไม่ได้ (${error.code || error.message}) — แชทใช้ polling แทน · ติดตั้งด้วย npm install`);
+    }
+  }
   return server;
 }
 
@@ -89,6 +105,7 @@ async function startServer({
  * @param {{ timeoutMs?: number, closePool?: boolean }} [options]
  */
 async function stopServer(server, { timeoutMs = 10_000, closePool = true } = {}) {
+  if (server && server.chatSocket) { await server.chatSocket.close(); server.chatSocket = null; }
   if (server && server.listening) {
     await new Promise((resolve) => {
       const timer = setTimeout(() => {

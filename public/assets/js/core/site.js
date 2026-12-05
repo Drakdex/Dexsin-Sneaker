@@ -15,6 +15,7 @@ import { initModals } from './ui.js';
 import { ARRIVAL_KEY } from '../pages/intro-logic.js';
 import { updateAccountUi } from './session.js';
 import { initThemeSwitcher } from './theme.js';
+import { initChatWidget } from './chat-widget.js';
 
 let settingsPromise = null;
 
@@ -128,6 +129,7 @@ export function initSite() {
   fillFooter();
   fillFooterCategories();
   if (document.querySelector('[data-account-link]')) updateAccountUi();
+  initChatWidget().catch(() => {}); // Phase 13 Live Chat — แชทล้มต้องไม่ทำให้หน้าเว็บเสีย
   const year = qs('[data-year]');
   if (year) year.textContent = String(new Date().getFullYear());
 }

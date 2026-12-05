@@ -59,7 +59,7 @@ test('GET /api/v1/health → 200, database connected, schema v002, Bangkok time 
   assert.equal(body.data.database.connected, true);
   assert.equal(body.data.database.name, config.db.database);
   assert.equal(body.data.database.timeZone, config.db.timezone);
-  assert.deepEqual([body.data.database.schema.ok, body.data.database.schema.current], [true, '002']);
+  assert.deepEqual([body.data.database.schema.ok, body.data.database.schema.current], [true, require('../../server/config/constants').REQUIRED_SCHEMA_VERSION]);
   assert.equal(res.headers.get('cache-control'), 'no-store');
 });
 

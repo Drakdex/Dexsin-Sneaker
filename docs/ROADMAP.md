@@ -1,7 +1,7 @@
 # DEXSIN SNEAKER — Development Roadmap
 
 อัปเดต: 5 ธ.ค. 2026 · เวอร์ชัน **0.8.0** · ย้ายจาก Claude (เว็บ) มาพัฒนาต่อด้วย Claude Code
-Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้าน + Intro (`docs/DESIGN_SYSTEM_V3.md`) — เจ้าของอนุมัติรอบที่ 1 แล้ว · หลังร้านแบบ "การ์ดม่วงดำ" (18 พ.ย.) · unit **467/467 ผ่าน** (19 พ.ย. หลัง V3) · **Phase 1–11 เสร็จครบ** · ขึ้นออนไลน์ V1–V4 แล้ว (19 พ.ย.) · **Phase 12 เสร็จ 12.1–12.4 (5 ธ.ค.) — รอเจ้าของดูหน้าจริง**
+Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้าน + Intro (`docs/DESIGN_SYSTEM_V3.md`) — เจ้าของอนุมัติรอบที่ 1 แล้ว · หลังร้านแบบ "การ์ดม่วงดำ" (18 พ.ย.) · unit **467/467 ผ่าน** (19 พ.ย. หลัง V3) · **Phase 1–11 เสร็จครบ** · ขึ้นออนไลน์ V1–V4 แล้ว (19 พ.ย.) · **Phase 12 เสร็จ 12.1–12.4 (5 ธ.ค.) — รอเจ้าของดูหน้าจริง** · **Phase 13 Live Chat เสร็จ 13.1–13.5 (5 ธ.ค.) — รอ integration 13.4**
 ข้อกำหนดต้นฉบับ: `docs/context/` · แนวทางโค้ด: `CLAUDE.md`
 
 ## สถานะ Phase
@@ -21,6 +21,7 @@ Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้�
 | 10 | Integration & Testing | ✅ เสร็จ — 10.1 ตรวจความปลอดภัย · 10.2 คำขอพร้อมกัน (แก้ 3 จุด) · 10.3 accessibility (axe 0 ปัญหา) · 10.4 คู่มือ `docs/INSTALL.md` + `docs/MANUAL.md` | ✅ 10.1 `npm test` 390/390 บนเครื่องเจ้าของ (17 พ.ย.) · ✅ 10.2 integration 53/53 บน MySQL (17 พ.ย.) |
 | V | ขึ้นออนไลน์ Vercel + TiDB + Blob (กรณีศึกษา) | ✅ V1–V4 เสร็จ (19 พ.ย.) — รายละเอียดหัวข้อ "ขึ้นออนไลน์" | ✅ integration 57/57 บน TiDB + Blob |
 | 12 | Visual Experience & Product Interaction — 12.1 กรอบรูปสินค้า · 12.2 Hero ไม่กระพริบ · 12.3 Theme 3 แบบ · 12.4 มุมมอง 2D/3D | ✅ 12.1–12.4 เสร็จ (5 ธ.ค., unit 493/493) — รอเจ้าของดูหน้าจริง | — (หน้าเว็บล้วน ไม่ต้องรัน integration) |
+| 13 | Customer Support Live Chat — 13.1 DB+REST · 13.2 Widget ลูกค้า · 13.3 Admin Chat · 13.4 Socket.IO · 13.5 ความปลอดภัย+คู่มือ | ✅ 13.1–13.5 เสร็จ (5 ธ.ค., unit 530/530 · browser 30/30 + 20/20 + 8/8) | ✅ 13.1–13.3 integration **63/63** บน MySQL (5 ธ.ค.) · ⏳ 13.4 รอ `npm install` + integration (64 test) |
 
 ผลทดสอบบนเครื่องเจ้าของ (Windows + XAMPP): `npm run test:integration` **40/40 ผ่าน** (16 พ.ย. 2026 หลัง Phase 8.1) · **47/47 ผ่าน** (17 พ.ย. 2026 หลัง Phase 9.1 — ยืนยัน 8.2–8.6 + 9.1 บน MySQL) · **48/48 ผ่าน** (17 พ.ย. 2026 หลัง Phase 9.2 — ยืนยัน 9.2 บน MySQL) · **53/53 ผ่าน** (17 พ.ย. 2026 หลัง Phase 10.2 — คำขอพร้อมกันจริง 5 กรณี) · **ผ่านทั้งหมด** (18 พ.ย. 2026 หลัง Phase 11 — คืนเงิน คะแนนหมดอายุ ผู้ดูแลระบบ บน MySQL) · `npm start` เปิดได้
 ผลทดสอบในสภาพแวดล้อมพัฒนา (SQLite): unit 245 tests — ผ่าน 238, ล้ม 0, ข้าม 7 (ข้ามเพราะยังไม่ได้ `npm install`) · schema 132/132 · ทดสอบหน้าเว็บด้วย Playwright ทุก flow ของ Phase 5–7
@@ -244,6 +245,77 @@ Design: **v3 Aura โทนม่วงดำ** ทั้งหน้าร้�
   - ทดสอบเบราว์เซอร์ (preview + Edge, CSP เต็ม) **39/39**: ไม่โหลด three.js จนกดปุ่ม · โหลดเสร็จ ~0.4 วินาที · ภาพ 3D ไม่ว่าง · ลากหมุนได้เกิน 360° · ล้อเมาส์/ปุ่ม/คีย์บอร์ดซูม + ขีดต่ำสุด/สูงสุด · รีเซ็ต · เปลี่ยนสีระหว่าง 3D · กลับ 2D ลบ canvas · เปิดซ้ำได้ · ทั้ง 4 ประเภท × 3 ธีม · มือถือ 390/320px ลากนิ้วหมุน + สองนิ้วซูม (CDP touch) ปุ่มอยู่ในกรอบ ไม่ล้น · axe โหมด 3D 0 ทั้ง 3 ธีม · ไม่มี WebGL → ข้อความแจ้งและกลับ 2D ได้ · ไม่มี console/CSP error · ตรวจซ้ำ: เพิ่มลงตะกร้า/รายการโปรดระหว่างโหมด 3D ได้ · 2D เอียงดูได้เหมือนเดิม · 12.1 (0 ภาพถูกตัด) · 12.3 ธีมหน้าสินค้า axe 0
   - unit **493/493** (+6 `tests/unit/viewer3d.test.js`: three.js อยู่ในโปรเจกต์ + LICENSE, โหลดแบบ dynamic import เท่านั้น, ป้ายโมเดลตัวอย่าง, ครบ 4 ประเภทของ `silhouetteFor`, ตัวควบคุมครบ, ไม่มี innerHTML/style attribute/eval และ CSP เดิม) · ผ่านทั้งแบบ FORCE_COLOR
   - ข้อจำกัด: รูปทรงเป็นแบบทั่วไปตามประเภท ไม่เหมือนรุ่นจริง (จึงติดป้าย) · ต้องมี WebGL (เบราว์เซอร์ปัจจุบันเกือบทั้งหมดรองรับ)
+
+### Phase 13 — Customer Support Live Chat (คำขอเจ้าของ · 5 ธ.ค. 2026 · ✅ อนุมัติ "ทำได้เลย ขอแค่ไม่ซับซ้อน" · แบ่งขั้นย่อย หยุดรายงานทุกขั้น)
+**การตัดสินใจ (5 ธ.ค.)**: Vercel ใช้ polling · เปิด Guest Chat · ใช้ `socket.io` ได้ · **ตัดส่วนเสริมเพื่อความเรียบง่าย**: ไม่มีสถานะ "กำลังพิมพ์", ไม่มีเสียงแจ้งเตือน, ไม่แยก socket server · ลูกค้า 1 คน = 1 ห้องตลอด (ปิดแล้วพิมพ์ใหม่ = เปิดห้องเดิม) จึงไม่ต้องมี `public_id` และตัวนับ unread แยก (คิดจาก last_read_id)
+เป้าหมาย: ลูกค้า (สมาชิก + Guest) แชทกับ Admin ในเว็บแบบ real-time · ข้อความเก็บในฐานข้อมูล · Admin มีกล่องแชทในหลังร้าน
+
+**สิ่งที่ตรวจจากระบบเดิม (5 ธ.ค.)**
+- `contacts` (ฟอร์มติดต่อ + `/admin/contacts`) เป็นตั๋ว**ตอบครั้งเดียว** (`admin_reply` คอลัมน์เดียว) — ไม่เหมาะเก็บบทสนทนา → แชทใช้ตารางใหม่ **ไม่คัดลอกข้อมูลข้ามกัน** · เชื่อมแค่: ตัวเลขงานรอใน `shell.js` / ภาพรวม, ลิงก์ "ส่งเป็นข้อความถึงร้าน" ใน widget ตอน Admin ออฟไลน์ไปที่ `/contact` เดิม
+- Auth: JWT cookie `dx_token` + `token_version` (`server/middleware/auth.js` `resolveUser`) → ใช้ตัวเดียวกันตรวจ socket handshake
+- CSP: `connect-src 'self'` (helmet ใน `server/app.js` + `vercel.json`) — WebSocket same-origin ผ่าน `'self'` ในเบราว์เซอร์ปัจจุบัน (CSP3) · client ของ Socket.IO เสิร์ฟจากโดเมนเราเอง (ไม่ใช้ CDN)
+- Rate limit (`server/middleware/rateLimit.js`) เป็น in-memory ต่อ instance
+- ⚠️ **ข้อจำกัดสำคัญ: เว็บออนไลน์อยู่บน Vercel Functions ซึ่งไม่ค้าง connection → Socket.IO ใช้ไม่ได้บน Vercel** · ใช้ได้เมื่อรัน `npm start` (XAMPP/เครื่อง/โฮสต์ที่รันค้าง) → ออกแบบให้ **REST API เป็นทางหลัก** (ส่ง/บันทึก/ตรวจสิทธิ์ที่เดียว) และ Socket.IO เป็นชั้น "push" เสริม · ถ้าเชื่อม socket ไม่ได้ client สลับเป็น polling REST อัตโนมัติ (เปิดหน้าต่างแชท 4 วิ / ปิด 30 วิ / แท็บซ่อน หยุด)
+- DB เจ้าของ MariaDB 10.11 (XAMPP) + TiDB (ออนไลน์) → SQL ต้องรันได้ทั้งคู่ + SQLite (unit) · ไม่ใช้ FULLTEXT (ค้นด้วย LIKE + LIMIT)
+
+**Database — migration `003_live_chat` (up/down ผ่าน `scripts/migrate.js` เดิม · เพิ่มตารางใหม่เท่านั้น ไม่แตะตารางเดิม)**
+- `chat_conversations`: `id`, `public_id CHAR(32) UNIQUE` (สุ่ม ใช้ฝั่งลูกค้าแทน id), `user_id NULL` FK users, `guest_name`, `guest_email`, `guest_token_hash CHAR(64) NULL UNIQUE` (SHA-256 ของ token ใน cookie httpOnly `dx_chat`), `status ENUM('unanswered','active','closed')`, `last_message_id`, `last_message_at`, `last_sender ENUM('customer','admin')`, `customer_last_read_id`, `admin_last_read_id`, `admin_unread INT`, `customer_unread INT`, `closed_by`, `closed_at`, `ip_address`, `created_at`, `updated_at` · index `(status, last_message_at)`, `(user_id, status)`
+- `chat_messages`: `id BIGINT`, `conversation_id` FK (ON DELETE CASCADE), `sender_type ENUM('customer','admin','system')`, `sender_id NULL`, `body VARCHAR(1000)`, `client_msg_id CHAR(36)` + `UNIQUE (conversation_id, client_msg_id)` (ส่งซ้ำตอนเน็ตหลุด = ไม่ซ้ำ), `created_at` · index `(conversation_id, id)`
+- `chat_admin_presence`: `admin_id PK`, `last_seen_at` (สถานะออนไลน์ตอนโหมด polling/Vercel — ออนไลน์ = เห็นภายใน 60 วิ)
+- กติกาสถานะ: ห้องใหม่/ลูกค้าพิมพ์หลังปิด → `unanswered` · Admin ตอบ → `active` · Admin ปิด → `closed` · สมาชิกมีห้องเปิดได้ 1 ห้อง (ใช้ `lockMember` ก่อนสร้าง)
+
+**REST API** (`/api/v1` · validator → controller → service · `AppError` / `ok()`)
+| Method | Path | สิทธิ์ | หน้าที่ |
+|---|---|---|---|
+| POST | `/chat/conversations` | สมาชิก / Guest (ชื่อ+อีเมล) | เปิดหรือกลับเข้าห้องเดิม · Guest ได้ cookie `dx_chat` (30 วัน) |
+| GET | `/chat/conversation?after=&before=` | เจ้าของห้องเท่านั้น | ข้อความ (ทีละ 50) + สถานะอ่าน · ใช้ทั้งโหลดประวัติและ polling |
+| POST | `/chat/messages` | เจ้าของห้อง | ส่ง `{ clientMsgId, body }` |
+| POST | `/chat/read` | เจ้าของห้อง | อ่านถึง `lastId` |
+| GET | `/chat/status` | ทุกคน | Admin ออนไลน์? + จำนวนยังไม่อ่านของฉัน (badge ปุ่มแชท) |
+| GET | `/admin/chat/conversations?status=&q=&page=` | `requireAdmin` | รายการห้อง + ข้อความล่าสุด + unread · ค้นชื่อ/อีเมล/ข้อความ |
+| GET | `/admin/chat/conversations/:id/messages?after=&before=` | admin | ประวัติห้อง |
+| POST | `/admin/chat/conversations/:id/messages` | admin | ตอบ |
+| POST | `/admin/chat/conversations/:id/read` | admin | อ่านแล้ว |
+| PATCH | `/admin/chat/conversations/:id` | admin | ปิด/เปิดใหม่ → `admin_activity_logs` (`chat.close`, `chat.reopen`) |
+| GET | `/admin/chat/summary` | admin | นับแต่ละสถานะ + unread รวม (badge เมนู) |
+
+**Socket.IO** (`npm start` เท่านั้น · path `/socket.io` · namespace `/chat` · ข้อความ**ส่งผ่าน REST เสมอ** แล้ว server emit หลัง commit — ไม่มีทางส่งข้อความทางที่สองที่ข้ามการตรวจ)
+- handshake: อ่าน cookie `dx_token` / `dx_chat` → `resolveUser` เดิม · ไม่ผ่าน = ตัดทันที · server จัด room เอง: ลูกค้า → `conv:<id>` ของตัวเอง, admin → `admins`
+- client → server: `admin:watch {conversationId}` / `admin:unwatch` (ตรวจ role ทุกครั้ง) · `chat:typing` (throttle 1 ครั้ง/3 วิ · ไม่บันทึก)
+- server → client: `chat:message`, `chat:read`, `chat:status` (ปิด/เปิดห้อง), `chat:typing`, `presence:admins {online}` · admin: `inbox:update {conversationId, preview, unread, status}`
+- reconnect: client จำ `lastId` → ต่อติดแล้วเรียก `GET ?after=lastId` เติมช่องว่าง · ทุก 10 นาที/ตอนต่อใหม่ ตรวจ `token_version` ซ้ำ (เปลี่ยนรหัส/ถูกระงับ = ตัด socket) · presence นับ socket ของ admin + `chat_admin_presence`
+
+**Security / Spam**
+- parameterized SQL · หน้าเว็บแสดงข้อความด้วย `h()`/textContent เท่านั้น (ไม่ innerHTML) · ตัด control char, trim, 1–1000 ตัวอักษร
+- ทุก request/emit ตรวจว่าห้องเป็นของผู้ส่ง (user_id ตรง session หรือ hash token ตรง) — id มาจาก session เท่านั้น · Guest token เดาไม่ได้ (32 byte) เก็บแค่ hash
+- ลูกค้าเห็น Admin เป็น "DEXSIN Support" (ไม่ส่งชื่อ/อีเมล Admin) · ลูกค้าไม่เห็นข้อมูลห้องอื่นเลย · Admin เห็นอีเมลลูกค้าเฉพาะใน `/admin/chat`
+- rate limit: เปิดห้อง Guest 3/ชม./IP · ส่งข้อความ 8/30 วิ/ห้อง + 60/ชม./IP · socket ต่อ IP ไม่เกิน 10 · body JSON ≤ 4 KB
+- Guest ห้องที่ปิดแล้วเกิน 180 วัน ลบใน cron รายวันเดิม (PDPA) — ระบุในหน้า privacy เมื่อมี
+
+**ขั้นย่อย** (หยุดรายงานทุกขั้น)
+- **13.1 ฐานข้อมูล + service + REST** ✅ (5 ธ.ค.) — unit **520/520** (+17 `tests/unit/chat.test.js`) · schema 135/136 (ข้อที่ล้ม `reserved = reserve − release − sale` ล้มอยู่ก่อนแล้วโดยไม่เกี่ยวกับ Phase 13) · ทดสอบ API บน preview ผ่าน · integration ใหม่ `tests/integration/chat.test.js` (4 test) รอเจ้าของรัน · `REQUIRED_SCHEMA_VERSION` = 003 → **ต้อง `npm run db:migrate` ทั้ง XAMPP และ TiDB ก่อน deploy** · ไฟล์จริง: `server/routes/chat.routes.js`, `server/validators/chat.js`, `server/realtime/chat-events.js`, limiter ใน `rateLimit.js`, ลบ Guest เงียบ > 90 วันใน `runCommerceJobs` · แผนเดิม: migration 003, `server/services/chat.service.js`, `server/controllers/chat.controller.js`, `server/controllers/admin/chat.controller.js`, `server/routes/chat.routes.js` (+ ผูกใน `routes/index.js`, `routes/admin/index.js`), `server/validators/chat.validator.js`, limiter ใหม่ใน `rateLimit.js`, `database/schema.sql` + `tests/schema` ให้ตรง, cron ลบ Guest เก่า
+- **13.2 Widget ฝั่งลูกค้า (polling)** ✅ (5 ธ.ค.) — `js/core/chat-widget.js` + `css/editorial/chat-widget.css` (โหลด CSS จาก JS ไม่ต้องแก้ HTML) · browser **30/30** (preview + Edge): Guest/สมาชิก ส่ง-รับไม่ reload (~3.4 วิ), อ่านแล้ว, badge, ประวัติหลัง reload, เน็ตหลุด→ลองใหม่ไม่ซ้ำ, XSS เป็นตัวอักษร, cookie httpOnly, Esc/focus, axe 0 ทั้ง 3 ธีม, มือถือ 390/320 เต็มจอ ไม่ทับปุ่มเพิ่มลงตะกร้า, ไม่แสดงหน้า checkout/ผู้ดูแล, ไม่มี console/CSP error · แผนเดิม:
+  - **แก้หลัง integration 61/63 (5 ธ.ค.)**: `tests/integration/server.test.js` ยังคาด schema `002` → ใช้ `REQUIRED_SCHEMA_VERSION` · `chat.service send()` ล็อกแถวห้องด้วย UPDATE ก่อน INSERT ข้อความ (กัน deadlock บน MySQL เมื่อส่งพร้อมกัน)
+  - `public/assets/js/core/chat-widget.js` + `public/assets/css/editorial/chat-widget.css` โหลดจาก `site.js` ทุกหน้าร้าน (ไม่ใช่ admin/Intro/checkout ขั้นชำระ) · ปุ่มลอยมุมขวาล่าง ยกขึ้นเหนือแถบซื้อ sticky บนมือถือด้วยตัวแปร CSS, หน้าต่างเต็มจอบนมือถือ · ฟอร์ม Guest (ชื่อ/อีเมล + ข้อความ PDPA) · เวลา, "ส่งแล้ว/อ่านแล้ว", โหลดประวัติย้อนหลัง, สถานะ Admin ออนไลน์/ออฟไลน์ + ลิงก์ `/contact` · ใช้ token ธีม (ครบ 3 ธีม) · keyboard/ARIA (`role="dialog"`, `aria-live`)
+- **13.3 หน้า Admin Live Chat (polling)** ✅ (5 ธ.ค.) — `public/admin/chat.html`, `js/admin/chat.js`, เมนู + badge ใน `shell.js` (`loadChatBadge`), `images/admin/icons/chat.svg`, CSS ท้าย `admin.css` · รายการ 5 วิ / ห้อง 3 วิ · browser **20/20**: แท็บ+จำนวน, badge เมนู, title, XSS เป็นตัวอักษร, ตอบ/ลูกค้าอ่านแล้ว, ห้องย้ายสถานะ, ปิดแชท, ค้นหาข้อความ, ลูกค้าเห็นร้านออนไลน์, มือถือ 390 รายการ↔ห้อง, สมาชิกเข้าไม่ได้, axe 0, ไม่มี console/CSP error · แก้ test เก่า `db-bundle` ที่ล้มเป็นบางครั้ง (เทียบ created_at ข้ามวินาที) · แผนเดิม: `public/admin/chat.html`, `public/assets/js/admin/chat.js`, เพิ่มใน `PAGES` ของ `shell.js` (group ลูกค้า) + `images/admin/icons/chat.svg` + badge unread · 2 คอลัมน์ (รายการ | ห้อง) มือถือสลับเป็นหน้าเดียว · แท็บ ยังไม่ตอบ/กำลังคุย/ปิดแล้ว · ค้นหา · ปิด/เปิดห้อง · ข้อมูลลูกค้า + ลิงก์ไป `/admin/member?id=` (สมาชิก)
+- **13.4 Real-time Socket.IO** ✅ (5 ธ.ค.) — dependency `socket.io` 4.8 (+ dev `socket.io-client`) · `server/realtime/chat-socket.js` ผูกใน `bootstrap.startServer` (ล้ม = polling ต่อ) · `js/core/realtime.js` · **socket ส่งแค่สัญญาณ ไม่ส่งเนื้อหา** (หน้าเว็บโหลดผ่าน REST เดิม) · ไม่มี event จาก client · ตรวจ Origin, ≤10 การเชื่อมต่อ/IP, ตรวจ session ซ้ำทุก 5 นาที · มี socket = polling ช้าลงเป็น 30 วิ · API บอก `realtime` → Vercel ไม่โหลด client · preview มี socket (`NO_SOCKET=1` จำลอง Vercel) · unit **530/530** (+5 `tests/unit/chat-socket.test.js`) · browser real-time **8/8** (ข้อความถึง ~50 ms ทั้งสองทาง, อ่านแล้ว, badge, เน็ตหลุดแล้วต่อใหม่ได้ข้อความครบไม่ซ้ำ, ไม่มี CSP error) + 13.2/13.3 ซ้ำ 30/30 + 20/20 (ทั้งมีและไม่มี socket) · integration +1 test · แผนเดิม: dependency ใหม่ `socket.io` (เจ้าของต้อง `npm install`) · `server/realtime/chat-socket.js` ผูกใน `server/bootstrap.js` ตอน listen (Vercel ไม่โหลด) · client โหลด `/socket.io/socket.io.js` แบบ dynamic เฉพาะตอนเปิดแชท/หน้า admin chat · ล้มเหลว → polling · แจ้งเตือนใน title แท็บ + เสียง (ปิดเป็นค่าเริ่มต้น)
+- **13.5 ตรวจความปลอดภัย + คู่มือ** ✅ (5 ธ.ค.) — `docs/MANUAL.md` หัวข้อ Live Chat · `docs/INSTALL.md` (อัปเดตเวอร์ชัน: npm install + migration 003 ทั้ง XAMPP/TiDB · ข้อจำกัด: WebSocket หลัง reverse proxy, Vercel = polling) · `docs/DESIGN_SYSTEM_V3.md` หัวข้อ Live Chat · `CLAUDE.md` กติกา Live Chat · test ความปลอดภัยครบตามแผน (unit + browser) · แผนเดิม: ทดสอบทั้งหมดด้านล่าง · `docs/MANUAL.md` (Live Chat), `docs/INSTALL.md` (`npm install`, migration, ข้อจำกัด Vercel), `docs/DESIGN_SYSTEM_V3.md` (widget)
+
+**Test cases**
+- unit (`tests/unit/chat.test.js`, SQLite): สร้าง/กลับเข้าห้อง (สมาชิก 1 ห้องเปิด) · Guest token ถูก/ผิด/หมดอายุ · ลูกค้า A อ่าน/ส่ง/mark read ห้อง B → 404 · member เรียก `/admin/chat/*` → 403 · body ว่าง/ยาว 1001/control char → 400 · `client_msg_id` ซ้ำ → คืนข้อความเดิมไม่เพิ่มแถว · สถานะ unanswered→active→closed→(ลูกค้าพิมพ์)→unanswered · unread นับ/ล้างถูก · ค้นหา `%`/`_`/`'` ไม่พัง · payload ฝั่งลูกค้าไม่มีชื่อ/อีเมล Admin · rate limit 429 · หน้าเว็บไม่มี innerHTML/inline style · CSP เดิมไม่ถูกขยาย
+- socket (unit, `socket.io-client` เป็น devDependency): ไม่มี cookie/cookie ผิด → ถูกตัด · ลูกค้า A ไม่ได้รับ event ห้อง B · member ส่ง `admin:watch` → ถูกปฏิเสธ · ส่ง REST แล้ว admin ได้ `inbox:update` + ลูกค้าได้ `chat:message` · เปลี่ยนรหัสผ่าน → socket ถูกตัด
+- integration (`tests/integration/chat.test.js`, MariaDB/TiDB): migration 003 up/down/up · flow ลูกค้า↔admin ครบ · ส่งพร้อมกัน 20 ข้อความ ลำดับ/จำนวนถูก · สมาชิกเปิดห้องพร้อมกัน 2 request ได้ 1 ห้อง · ลบ Guest เก่าใน cron
+- browser (preview + Edge): ปุ่มลอยทุกหน้าร้าน ไม่บังปุ่มเพิ่มลงตะกร้า/ซื้อ (390/320/1440px) · สมาชิก + Guest ส่ง/รับ 2 แท็บ ไม่ reload · อ่านแล้วขึ้น · reload แล้วประวัติยังอยู่ · ตัดเน็ต (`API_FAIL`/offline) แล้วต่อกลับ ข้อความไม่หายไม่ซ้ำ · ข้อความ `<img src=x onerror=…>` แสดงเป็นตัวอักษร · Admin แท็บสถานะ/ค้นหา/ปิดห้อง · axe 0 ทั้ง 3 ธีม + หลังร้าน · ไม่มี console/CSP error
+
+**Acceptance criteria**
+1. ลูกค้า (สมาชิก/Guest) ส่งข้อความ → Admin เห็นภายใน ≤ 1 วิ (`npm start`, socket) / ≤ 5 วิ (Vercel, polling) โดยไม่ reload และกลับกัน
+2. ข้อความทุกข้อความอยู่ใน DB · ปิด/เปิดเบราว์เซอร์ใหม่แล้วเห็นประวัติเดิม (Guest ผ่าน cookie เดิม)
+3. ลูกค้าเข้าถึงห้องอื่นไม่ได้ทุกช่องทาง (REST + socket) · มีแต่ Admin ที่เปิด `/admin/chat` ได้
+4. เน็ตหลุดแล้วต่อใหม่ ไม่มีข้อความหาย/ซ้ำ · Admin เห็นสถานะ unread/unanswered ถูกต้อง
+5. ไม่มี XSS, SQL เป็น parameterized, rate limit ทำงาน, CSP ไม่ต้องผ่อน
+6. widget ไม่บังปุ่มซื้อ รองรับมือถือ/เดสก์ท็อป ครบ 3 ธีม · ระบบเดิมทั้งหมดผ่าน (unit + integration เดิมไม่ล้ม)
+
+**ต้องให้เจ้าของตัดสินใจก่อนเริ่ม**: (1) ยอมรับ polling บน Vercel หรือจะแยก socket server ไปโฮสต์ฟรีที่รันค้าง (เช่น Render — ต้องตั้ง CORS/cookie ข้ามโดเมน งานเพิ่ม) · (2) เปิด Guest Chat หรือไม่ · (3) อนุมัติ dependency ใหม่ `socket.io` (+ devDependency `socket.io-client` สำหรับทดสอบ)
 
 ## สิ่งที่รอจากเจ้าของร้าน
 - **Phase 12**: ดูหน้าจริงของธีม Obsidian Luxe / Ivory Editorial และโหมด 3D หน้าสินค้า · ส่งภาพที่ 1 และ 2 (ยังไม่ได้แนบมา) · ไฟล์ .glb ของรุ่นจริง (ถ้าต้องการให้ 3D เป็นรูปทรงจริงในอนาคต — ตอนนี้ไม่จำเป็น)

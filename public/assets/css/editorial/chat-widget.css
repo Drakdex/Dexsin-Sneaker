@@ -1,0 +1,82 @@
+/* =============================================================================
+   chat-widget.css — Live Chat ฝั่งลูกค้า (Phase 13.2) · โหลดโดย js/core/chat-widget.js
+   ใช้ token ธีมเท่านั้น (ครบ 3 ธีม) · ปุ่มลอยมุมขวาล่าง · มือถือเปิดเต็มจอ
+   ============================================================================= */
+
+.dx-chat { position: fixed; right: var(--ed-s-4); bottom: var(--ed-s-4); z-index: 110; font-family: inherit; }
+
+.dx-chat__fab {
+  position: relative; display: grid; place-items: center; width: 56px; height: 56px; border: 0; border-radius: 50%;
+  color: #fff; cursor: pointer;
+  background: linear-gradient(135deg, var(--ed-neon), var(--ed-violet) 55%, var(--ed-plum));
+  box-shadow: 0 10px 30px -8px rgba(124, 58, 237, 0.75), inset 0 0 0 1px rgba(233, 213, 255, 0.25);
+  transition: transform 200ms var(--ed-ease), box-shadow 200ms var(--ed-ease);
+}
+.dx-chat__fab:hover { transform: translateY(-2px); box-shadow: 0 14px 36px -8px rgba(168, 85, 247, 0.85), inset 0 0 0 1px rgba(233, 213, 255, 0.4); }
+.dx-chat__fab:focus-visible, .dx-chat button:focus-visible, .dx-chat a:focus-visible, .dx-chat textarea:focus-visible, .dx-chat input:focus-visible {
+  outline: 2px solid var(--ed-lilac); outline-offset: 2px;
+}
+.dx-chat__fab svg { width: 26px; height: 26px; }
+.dx-chat__badge {
+  position: absolute; top: -2px; right: -2px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+  font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; color: #fff; background: #DC2626;
+  box-shadow: 0 0 0 2px var(--ed-carbon);
+}
+.dx-chat__badge[hidden] { display: none; }
+.dx-chat.is-open .dx-chat__fab { display: none; }
+
+.dx-chat__panel {
+  display: flex; flex-direction: column; width: min(380px, calc(100vw - 2 * var(--ed-s-4))); height: min(560px, calc(100dvh - 2 * var(--ed-s-4)));
+  overflow: hidden; color: var(--ed-ivory); background: var(--ed-charcoal);
+  border: 1px solid var(--ed-line-strong); border-radius: 14px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(124, 58, 237, 0.18), 0 0 60px -30px var(--ed-violet);
+}
+.dx-chat__panel[hidden] { display: none; }
+
+.dx-chat__head { display: flex; align-items: center; gap: var(--ed-s-3); padding: var(--ed-s-3) var(--ed-s-4); border-bottom: 1px solid var(--ed-line); background: var(--ed-graphite); }
+.dx-chat__title { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+.dx-chat__presence { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 12px; color: var(--ed-stone); }
+.dx-chat__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ed-stone); }
+.dx-chat__presence.is-online .dx-chat__dot { background: #22C55E; box-shadow: 0 0 8px #22C55E; }
+.dx-chat__close { margin-left: auto; width: 36px; height: 36px; border: 0; border-radius: 50%; font-size: 22px; line-height: 1; color: var(--ed-ivory); background: transparent; cursor: pointer; }
+.dx-chat__close:hover { background: rgba(var(--ed-fg-rgb), 0.08); }
+
+.dx-chat__log { flex: 1; display: flex; flex-direction: column; gap: var(--ed-s-2); padding: var(--ed-s-4); overflow-y: auto; overscroll-behavior: contain; }
+.dx-chat__note { margin: 0; padding: var(--ed-s-2) var(--ed-s-3); font-size: 12px; text-align: center; color: var(--ed-stone); border: 1px dashed var(--ed-line-strong); border-radius: 8px; }
+.dx-chat__note a, .dx-chat__hint a { color: var(--ed-ivory); text-decoration: underline; }
+.dx-chat__more { align-self: center; padding: 4px 12px; font-size: 12px; color: var(--ed-ivory); background: transparent; border: 1px solid var(--ed-line-strong); border-radius: var(--ed-radius-pill); cursor: pointer; }
+
+.dx-chat__msg { max-width: 82%; display: flex; flex-direction: column; gap: 2px; }
+.dx-chat__msg--me { align-self: flex-end; align-items: flex-end; }
+.dx-chat__msg--support { align-self: flex-start; }
+.dx-chat__bubble { margin: 0; padding: 8px 12px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 14px; }
+.dx-chat__msg--me .dx-chat__bubble { color: #fff; background: linear-gradient(135deg, var(--ed-violet), #6D28D9); border-bottom-right-radius: 4px; }
+.dx-chat__msg--support .dx-chat__bubble { color: var(--ed-ivory); background: var(--ed-graphite); border: 1px solid var(--ed-line); border-bottom-left-radius: 4px; }
+.dx-chat__meta { font-size: 11px; color: var(--ed-stone); }
+.dx-chat__meta.is-failed { color: var(--ed-danger); }
+.dx-chat__retry { padding: 0; font: inherit; color: var(--ed-ivory); text-decoration: underline; background: none; border: 0; cursor: pointer; }
+
+.dx-chat__form { display: flex; flex-direction: column; gap: var(--ed-s-2); padding: var(--ed-s-3) var(--ed-s-4) var(--ed-s-4); border-top: 1px solid var(--ed-line); }
+.dx-chat__form label { font-size: 12px; color: var(--ed-stone); }
+.dx-chat__form input, .dx-chat__form textarea {
+  width: 100%; padding: 8px 10px; font: inherit; font-size: 14px; color: var(--ed-ivory); background: var(--ed-carbon);
+  border: 1px solid var(--ed-line-strong); border-radius: 8px;
+}
+.dx-chat__form textarea { resize: none; min-height: 42px; max-height: 120px; }
+.dx-chat__row { display: flex; align-items: flex-end; gap: var(--ed-s-2); }
+.dx-chat__send { flex: none; height: 42px; padding: 0 16px; font: inherit; font-weight: 600; color: #fff; background: var(--ed-violet); border: 0; border-radius: 8px; cursor: pointer; }
+.dx-chat__send:disabled { opacity: 0.55; cursor: progress; }
+.dx-chat__error { margin: 0; font-size: 12px; color: var(--ed-danger); }
+.dx-chat__error:empty { display: none; }
+.dx-chat__hint { margin: 0; font-size: 11px; color: var(--ed-stone); }
+
+
+/* มือถือ: ปุ่มเล็กลง · หน้าต่างเต็มจอ */
+@media (max-width: 560px) {
+  .dx-chat { right: 12px; bottom: 12px; }
+  .dx-chat__fab { width: 50px; height: 50px; }
+  .dx-chat.is-open { inset: 0; }
+  .dx-chat.is-open .dx-chat__panel { width: 100vw; height: 100dvh; border-radius: 0; border: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .dx-chat__fab { transition: none; } .dx-chat__fab:hover { transform: none; } }
+@media print { .dx-chat { display: none; } }

@@ -34,7 +34,9 @@ describe('ไฟล์ฐานข้อมูลรวม (database/export)', (
       one.runFile(tmp);
       const parts = new Engine('parts');
       for (const p of b.parts) parts.runFile(path.join(DB_DIR, p));
-      assert.deepEqual(one.dump(), parts.dump());
+      // created_at = เวลาที่รัน (DEFAULT CURRENT_TIMESTAMP) — สองรอบข้ามวินาทีได้ จึงไม่นำมาเทียบ (เดิมทำให้ test ล้มเป็นบางครั้ง)
+      const stable = (d) => Object.fromEntries(Object.entries(d).map(([t, rows]) => [t, rows.map(({ created_at: _c, ...r }) => r)]));
+      assert.deepEqual(stable(one.dump()), stable(parts.dump()));
       assert.ok(one.one('SELECT COUNT(*) AS n FROM products').n > 0);
       const orders = one.one('SELECT COUNT(*) AS n FROM orders').n;
       assert.equal(orders > 0, b.parts.includes('demo.sql'), 'มีธุรกรรมตัวอย่างเฉพาะไฟล์ demo');

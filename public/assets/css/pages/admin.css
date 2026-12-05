@@ -25,6 +25,7 @@
 .adm-ico[data-icon="bookings"] { --ico: url("/assets/images/admin/icons/bookings.svg"); }
 .adm-ico[data-icon="redemptions"] { --ico: url("/assets/images/admin/icons/redemptions.svg"); }
 .adm-ico[data-icon="contacts"] { --ico: url("/assets/images/admin/icons/contacts.svg"); }
+.adm-ico[data-icon="chat"] { --ico: url("/assets/images/admin/icons/chat.svg"); }
 .adm-ico[data-icon="products"] { --ico: url("/assets/images/admin/icons/products.svg"); }
 .adm-ico[data-icon="stock"] { --ico: url("/assets/images/admin/icons/stock.svg"); }
 .adm-ico[data-icon="taxonomy"] { --ico: url("/assets/images/admin/icons/taxonomy.svg"); }
@@ -491,3 +492,39 @@ dialog.dx-modal.adm-dialog--wide { width: min(760px, calc(100vw - 32px)); }
 .adm-cat-preview { display: grid; justify-items: start; gap: var(--ed-s-2); }
 .adm-cat-preview .adm-preview { width: 100%; aspect-ratio: 2 / 1; max-height: 220px; }
 .adm-cat-preview__none { width: 100%; height: auto; aspect-ratio: 2 / 1; max-height: 220px; font-size: var(--ed-t-sm); }
+
+/* ---- Live Chat (Phase 13.3) — รายการ | ห้อง · มือถือแสดงทีละส่วน ---- */
+.adm-chat { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: var(--ed-s-4); min-height: 560px; height: calc(100dvh - var(--adm-header-h) - 190px); }
+.adm-chat__list, .adm-chat__room { display: flex; flex-direction: column; min-height: 0; background: var(--ed-charcoal); border: 1px solid var(--ed-line); border-radius: 10px; }
+.adm-chat__list { gap: var(--ed-s-3); padding: var(--ed-s-3); }
+.adm-chat__search { display: flex; gap: var(--ed-s-2); }
+.adm-chat__search .ed-input { flex: 1; min-width: 0; }
+.adm-chat__rooms { flex: 1; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+.adm-chat__rooms button { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--ed-s-2); width: 100%; padding: var(--ed-s-3); text-align: left; font: inherit; color: var(--ed-ivory); background: transparent; border: 0; border-bottom: 1px solid var(--ed-line); cursor: pointer; }
+.adm-chat__rooms button:hover, .adm-chat__rooms button[aria-current] { background: rgba(139, 92, 246, 0.14); }
+.adm-chat__who { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-chat__when { font-size: 12px; color: var(--ed-stone); }
+.adm-chat__preview { grid-column: 1; font-size: 13px; color: var(--ed-stone); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-chat__unread { grid-column: 2; justify-self: end; min-width: 22px; padding: 0 6px; font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; color: #fff; background: #DC2626; border-radius: 10px; }
+.adm-chat__room { overflow: hidden; }
+.adm-chat__placeholder { margin: auto; }
+.adm-chat__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ed-s-2) var(--ed-s-3); padding: var(--ed-s-3) var(--ed-s-4); border-bottom: 1px solid var(--ed-line); background: var(--ed-graphite); }
+.adm-chat__head h2 { margin: 0; font-size: 16px; }
+.adm-chat__head .adm-chat__actions { margin-left: auto; display: flex; gap: var(--ed-s-2); }
+.adm-chat__back { display: none; }
+.adm-chat__log { flex: 1; display: flex; flex-direction: column; gap: var(--ed-s-2); padding: var(--ed-s-4); overflow-y: auto; }
+.adm-chat__msg { max-width: 75%; display: flex; flex-direction: column; gap: 2px; }
+.adm-chat__msg--admin { align-self: flex-end; align-items: flex-end; }
+.adm-chat__bubble { margin: 0; padding: 8px 12px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 12px; background: var(--ed-graphite); border: 1px solid var(--ed-line); }
+.adm-chat__msg--admin .adm-chat__bubble { color: #fff; background: linear-gradient(135deg, var(--ed-violet), #6D28D9); border: 0; }
+.adm-chat__meta { font-size: 11px; color: var(--ed-stone); }
+.adm-chat__more { align-self: center; }
+.adm-chat__form { display: flex; gap: var(--ed-s-2); align-items: flex-end; padding: var(--ed-s-3) var(--ed-s-4); border-top: 1px solid var(--ed-line); }
+.adm-chat__form textarea { flex: 1; min-height: 44px; max-height: 140px; resize: vertical; }
+@media (max-width: 860px) {
+  .adm-chat { grid-template-columns: 1fr; height: calc(100dvh - var(--adm-header-h) - 150px); }
+  .adm-chat__room { display: none; }
+  .adm-chat.is-room .adm-chat__list { display: none; }
+  .adm-chat.is-room .adm-chat__room { display: flex; }
+  .adm-chat__back { display: inline-flex; }
+}
